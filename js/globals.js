@@ -7,6 +7,8 @@ import mapI from './map.js';
 import MarkerGroup from './obj/MarkerGroup.js';
 import AgencyDatabase from './obj/AgencyDatabase.js';
 import ZoomToggler from './obj/ZoomToggler.js';
+import VehiclePopup from './obj/VehiclePopup.js';
+import RouteLayer from './obj/RouteLayer.js';
 
 export const map = mapI;
 
@@ -19,6 +21,9 @@ export const agency_database = new AgencyDatabase();
 
 export const transitVehicleLayer = new ZoomToggler(MAX_ZOOM_DEFINTE, 10.5, map);
 export const passengerVehicleLayer = new ZoomToggler(MAX_ZOOM_DEFINTE, 8.5, map);
+
+export const vehiclePopup = new VehiclePopup(map);
+export const routeLayer = new RouteLayer(map)
 
 export let settingsData = {
 	"bus_icon_layout":{
