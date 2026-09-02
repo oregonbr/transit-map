@@ -1,6 +1,6 @@
-import * as maplibregl from 'https://unpkg.com/maplibre-gl@^6.0.0/dist/maplibre-gl.mjs';
-export function createMap() {
-    const map = new maplibregl.Map({
+import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.mjs';
+
+export default new maplibregl.Map({
     container: 'map', // container id
     //style: 'https://tiles.openfreemap.org/styles/positron', // style URL
     style: {
@@ -25,7 +25,3 @@ export function createMap() {
     doubleClickZoom: false
 });
 
-    return map;
-}
-
-// ;p;
