@@ -1,5 +1,14 @@
-import { map, settingsData, G , agency_database,transitVehicleLayer, passengerVehicleLayer, updateZooms} from './js/globals.js';
-import {placeVehicleMarkers} from "./js/markers.js"
+import { map, settingsData, G , agency_database,transitVehicleLayer, passengerVehicleLayer, updateZooms, maplibregl, visableAgencies} from './js/globals.js';
+import { placeVehicleMarkers } from "./js/markers.js"
+import { setStartRegion } from './js/util.js';
+import AlertsButton from "./js/obj/UI/Button/AlertsButton.js"
+import LocationButton from "./js/obj/UI/Button/LocationButton.js"
+import SettingButton from "./js/obj/UI/Button/SettingButton.js"
+
+map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true},trackUserLocation: true}));
+map.addControl(new AlertsButton(), 'top-right');
+map.addControl(new LocationButton(), 'top-right');
+map.addControl(new SettingButton(), 'top-right');
 
 async function ini()
 {
@@ -7,7 +16,7 @@ async function ini()
     
     // stopInfoController.updateLayer()
     // stopAlertsController.updateLayer();
-    //visableAgencies.update()
+    visableAgencies.update()
 	getVehicles();
 
     setInterval(function () {
@@ -72,7 +81,7 @@ map.on('load', async () => {
     
 
     // set up location is required
-    ///await setStartRegion()
+    await setStartRegion(map)
 
     //setup database
     await agency_database.initialize()
@@ -88,58 +97,58 @@ map.on('load', async () => {
     });
 
     // transit dots
-    // map.addSource("vehicles-transit", {
-    //     type: "vector",
-    //     tiles: [
-    //         `https://data.oregonbr.com/vehicles/{z}/{x}/{y}.pbf?transit=${transitVehicleLayer.getZoomStatus()}&passenger=${passengerVehicleLayer.getZoomStatus()}
-    //         `
-    //     ]
-    // });
+    map.addSource("vehicles-transit", {
+        type: "vector",
+        tiles: [
+            `https://data.oregonbr.com/vehicles/{z}/{x}/{y}.pbf?transit=${transitVehicleLayer.getZoomStatus()}&passenger=${passengerVehicleLayer.getZoomStatus()}
+            `
+        ]
+    });
 
-    // setInterval(() => {
-    //     map.getSource("vehicles-transit").setTiles([
-    //         `https://data.oregonbr.com/vehicles/{z}/{x}/{y}.pbf?t=${Date.now()}`
-    //     ]);
-    // }, 15000);
+    setInterval(() => {
+        map.getSource("vehicles-transit").setTiles([
+            `https://data.oregonbr.com/vehicles/{z}/{x}/{y}.pbf?t=${Date.now()}`
+        ]);
+    }, 15000);
 
-    // let middle_pint = 4.5;
-    // let middle_pint_low = 8.4
-    // map.addLayer({
-    //     id: "vehicles-transit-layer_far",
-    //     type: "circle",
-    //     source: "vehicles-transit",
-    //     "source-layer": "vehicle_positions",
-    //     minzoom: 0,
-    //     maxzoom: middle_pint,
-    //     paint: {
-    //         "circle-radius": 1.5,
-    //         "circle-color": agency_database.getAllColors()
-    //     }
-    // });
-    //  map.addLayer({
-    //     id: "vehicles-transit-layer_mid",
-    //     type: "circle",
-    //     source: "vehicles-transit",
-    //     "source-layer": "vehicle_positions",
-    //     minzoom: middle_pint,
-    //     maxzoom: middle_pint_low,
-    //     paint: {
-    //         "circle-radius": 2,
-    //         "circle-color": agency_database.getAllColors()
-    //     }
-    // });
-    // map.addLayer({
-    //     id: "vehicles-transit-layer_near",
-    //     type: "circle",
-    //     source: "vehicles-transit",
-    //     "source-layer": "vehicle_positions",
-    //     minzoom: middle_pint_low,
-    //     maxzoom: 10.5,
-    //     paint: {
-    //         "circle-radius": 3,
-    //         "circle-color": agency_database.getAllColors()
-    //     }
-    // });
+    let middle_pint = 4.5;
+    let middle_pint_low = 8.4
+    map.addLayer({
+        id: "vehicles-transit-layer_far",
+        type: "circle",
+        source: "vehicles-transit",
+        "source-layer": "vehicle_positions",
+        minzoom: 0,
+        maxzoom: middle_pint,
+        paint: {
+            "circle-radius": 1.5,
+            "circle-color": agency_database.getAllColors()
+        }
+    });
+     map.addLayer({
+        id: "vehicles-transit-layer_mid",
+        type: "circle",
+        source: "vehicles-transit",
+        "source-layer": "vehicle_positions",
+        minzoom: middle_pint,
+        maxzoom: middle_pint_low,
+        paint: {
+            "circle-radius": 2,
+            "circle-color": agency_database.getAllColors()
+        }
+    });
+    map.addLayer({
+        id: "vehicles-transit-layer_near",
+        type: "circle",
+        source: "vehicles-transit",
+        "source-layer": "vehicle_positions",
+        minzoom: middle_pint_low,
+        maxzoom: 10.5,
+        paint: {
+            "circle-radius": 3,
+            "circle-color": agency_database.getAllColors()
+        }
+    });
 
 
     // for stop highlighting
@@ -247,14 +256,14 @@ map.on('load', async () => {
         updateZooms();
         //();
         getVehicles(false);
-        //visableAgencies.update()
+        visableAgencies.update()
     });
     map.on('click', function(e){
         let ele = e.originalEvent.target
 
         // close if not div
         if (ele.classList.contains("maplibregl-canvas")) {
-           // if(clickedVehicle) {clickedVehicle.close(); clickedVehicle = null; console.log("closed");}
+            if(G.clickedVehicle) {G.clickedVehicle.close(); G.clickedVehicle = null; console.log("closed");}
         }
     })
 });
