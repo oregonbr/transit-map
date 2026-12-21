@@ -15,7 +15,7 @@ CREATE TABLE agency (
     comments TEXT        
 );
 
-CREATE INDEX agency_code ON agency(code);
+CREATE UNIQUE INDEX agency_code ON agency(code);
 CREATE INDEX country_region_idx ON agency(country, region);
 CREATE INDEX agency_timezone ON agency(timezone_id);
 
@@ -33,7 +33,7 @@ FOREIGN KEY (timezone_id) REFERENCES timezone(id);
 CREATE TABLE vehicle (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     agency_id BIGINT REFERENCES agency(id),
-    vehicle_id VARCHAR(32),
+    vehicle_name VARCHAR(32), -- aka vehicle id
     manufacturer VARCHAR(64),
     model VARCHAR(64),
     length INT,
@@ -46,7 +46,6 @@ CREATE TABLE vehicle (
     notes TEXT
 );
 
-CREATE INDEX v_agency_idx ON vehicle (agency_id, vehicle_id);
 CREATE INDEX v_man_mod_idx ON vehicle (manufacturer, model);
 
 
@@ -65,11 +64,10 @@ CREATE TABLE static_agency (
     static_feed_id BIGINT REFERENCES static_feed(id),
     id VARCHAR(255),
     name VARCHAR(255),
-    timezone VARCHAR(63),
+    timezone_id INTEGER REFERENCES timezone(id),
     url VARCHAR(255),
 
     PRIMARY KEY(static_feed_id, id)
-
 );
 
 CREATE TABLE service (
@@ -99,13 +97,14 @@ CREATE TABLE calendar (
         ON DELETE CASCADE
 );
 
-CREATE INDEX m_idx ON calendar(monday);
-CREATE INDEX tu_idx ON calendar(tuesday);
-CREATE INDEX w_idx ON calendar(wednesday);
-CREATE INDEX th_idx ON calendar(thursday);
-CREATE INDEX f_idx ON calendar(friday);
-CREATE INDEX sa_idx ON calendar(saturday);
-CREATE INDEX su_idx ON calendar(sunday);
+-- unsure if nessesary
+-- CREATE INDEX m_idx ON calendar(monday);
+-- CREATE INDEX tu_idx ON calendar(tuesday);
+-- CREATE INDEX w_idx ON calendar(wednesday);
+-- CREATE INDEX th_idx ON calendar(thursday);
+-- CREATE INDEX f_idx ON calendar(friday);
+-- CREATE INDEX sa_idx ON calendar(saturday);
+-- CREATE INDEX su_idx ON calendar(sunday);
 
 CREATE TABLE calendar_date (
     static_feed_id BIGINT,
