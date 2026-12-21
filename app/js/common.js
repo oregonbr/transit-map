@@ -259,8 +259,8 @@ async function getExtJSON(link){
 
 async function getTokenNJT(feed){
 	const form = new FormData();
-	form.append("username", "catunchultun");
-	form.append("password", "ObRYtLo101.");
+	form.append("username", process.env.NJT_USER);
+	form.append("password", process.env.NJT_PASS);
 
 	const res = await fetch(
 		feed.auth_link, {method: "POST",body: form}

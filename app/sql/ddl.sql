@@ -6,7 +6,7 @@ CREATE TABLE agency (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     code VARCHAR(10),
     title VARCHAR(100),
-    title_short VARCHAR(10),
+    title_short VARCHAR(20),
     country VARCHAR(2),
     region VARCHAR(3),
     timezone_id INTEGER,
