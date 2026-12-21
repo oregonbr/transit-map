@@ -1,0 +1,238 @@
+import UIContent from "./UIContent.js";
+import { uiOverlay, visableAgencies , alertsDatabase, agency_database} from "../../../globals.js";
+
+export default class AlertsContent extends UIContent {
+    constructor(id) {
+        super(id)
+        this.alerts_list_id = "mapUIAlertList"
+        this.alerts_list = null;
+        this.header_list = null;
+
+        this.selected_agency = null
+    }
+    
+    initialize() {
+        let display = document.getElementById(this.id)
+        console.log(display)
+
+        let header_list = document.createElement('div')
+        header_list.classList.add("mapUIalertsAgencyTab", "no-scrollbar", 'hide')
+        this.header_list = header_list;
+
+        let alerts_container = document.createElement('div')
+        alerts_container.classList.add("mapUIalertsList")
+        this.alerts_list = alerts_container;
+        //alerts_container.id = this.alerts_list_id;
+
+        display.append(header_list, alerts_container)
+    }
+
+    updateContent() {
+        if(!this.alerts_list){this.initialize()}
+
+        //let data = alertsDatabase.getAlerts()
+        let visable = visableAgencies.getIsOnDisplay()
+
+        if(visable){
+            //console.log("show alerts", alertsDatabase.getVisableAlerts().length)
+            if(alertsDatabase.getVisableAlerts().length){this.refresh()}
+            else {this.createNoAlerts();}
+        }
+        else{
+            console.log('show closer')
+            this.createZoomToSee()
+        }
+        
+    }
+
+    createNoAlerts(){
+        this.hideHeader()
+
+        let main = document.createElement("div")
+        main.textContent = "There are no alerts at this moment"
+
+        this.alerts_list.replaceChildren(main)
+    }
+    createZoomToSee(){
+        this.hideHeader()
+
+        let main = document.createElement("div")
+        main.textContent = "Zoom Closer to see alerts"
+
+        this.alerts_list.replaceChildren(main)
+    }
+
+    createUpdaingData(){
+        let main = document.createElement("div")
+        main.textContent = "Fetching data"
+
+        let display = document.getElementById(this.id)
+        display.innerHTML = ''
+        display.append(main)
+    }
+
+    refresh(){
+        this.showHeader()
+        let visable_agencies = alertsDatabase.getVisableAlerts();
+        console.log(visable_agencies)
+
+        let p = []
+        for(let id of visable_agencies){
+            let y = this.createAgencyIcon(id)
+            p.push(y)
+        }
+
+        this.header_list.replaceChildren(...p)
+        //remove not here
+        // for(let r of agency_icons){
+        //     let o = r.id.split("-");
+        //     let id = o[1]
+        //     r.remove()            
+        //     // we don't have this one
+        //     // if (linearSearch(visable_agencies, id) == -1){
+        //     //     console.log("removed", id)
+        //     //     document.getElementById("alerts_agency_icon-" + id).remove()
+        //     // }
+        // }
+        
+        // add missing
+        
+
+    }
+
+    createAgencyIcon(agency_id){
+        let agency_info = agency_database.getAgencyData(agency_id)
+        //console.log(agency_info)
+
+        let agency_icon = document.createElement("div");
+        agency_icon.id = "alerts_agency_icon-" + agency_id;
+        agency_icon.classList.add('mapUIalertsAgencyIcon')
+        agency_icon.innerText = (agency_info.title_short) ? agency_info.title_short : agency_info.title;
+
+        agency_icon.style.backgroundColor = agency_info.color
+        agency_icon.style.color = "white"
+
+        agency_icon.addEventListener('click', ()=>{
+            this.selected_agency = agency_id
+            this.setAlert(this.selected_agency)
+            //alertsDatabase.fetchAgencyAlerts(agency_id, this.updateAlertsList);
+        })
+        return agency_icon;
+    }
+
+    async setAlert(id){
+        if(!alertsDatabase.hasAlerts(id)){
+            await alertsDatabase.fetchAgencyAlerts(id)
+        }
+
+        let value = alertsDatabase.getAgencyAlerts(id); 
+
+        let agency_container = this.alerts_list
+        agency_container.innerHTML = ''
+        console.log(agency_container)
+
+        let alerts = value.alerts
+        let routes = value.routes
+        // console.log(value)
+        for(const [route_id, value_alerts] of Object.entries(alerts)){
+            // let ele = document.createElement("div")
+            // ele.classList.add("mapUIAlertSegment")
+            //console.log(route_id, route_id != "null")
+            if(route_id != "null"){
+                let route_num = document.createElement("div")
+                route_num.classList.add("mapUIRouteHeader")
+
+                let numb = document.createElement("div")
+                numb.classList.add('number_icon', "lato-bold")
+                //console.log(routes[route_id].color)
+                numb.textContent = routes[route_id].short_name
+                numb.style.backgroundColor = "#"+routes[route_id].color
+                numb.style.color = "#"+routes[route_id].color_text
+
+                let rout = document.createElement("div")
+                rout.classList.add('lato-regular', "text")
+                rout.textContent = routes[route_id].long_name
+
+                route_num.append(numb, rout)
+
+                agency_container.append(route_num)
+            }
+
+            for (const route_alert of value_alerts){
+                let desc = document.createElement('div')
+
+                let t = ''
+                if(route_alert.header) t += `<h4>${route_alert.header}</h4>`
+                if(route_alert.description) t += `<p>${route_alert.description}</h4>`
+                desc.innerHTML = t;
+                agency_container.append(desc)
+            }
+            
+        }
+    }
+
+    updateAlertsList(){
+        //his = alertsUI;
+        if(alertsDatabase.hasAlerts(alertsUI.selected_agency)){
+            alertsUI.createUpdaingData();
+            return;
+        }
+
+        let value = alertsDatabase.getAgencyAlerts(alertsUI.selected_agency); 
+
+        let agency_container = document.getElementById(alertsUI.alerts_list_id)
+        agency_container.innerHTML = ''
+
+        let alerts = value.alerts
+        let routes = value.routes
+        // console.log(value)
+        for(const [route_id, value_alerts] of Object.entries(alerts)){
+            // let ele = document.createElement("div")
+            // ele.classList.add("mapUIAlertSegment")
+            //console.log(route_id, route_id != "null")
+            if(route_id != "null"){
+                let route_num = document.createElement("div")
+                route_num.classList.add("mapUIRouteHeader")
+
+                let numb = document.createElement("div")
+                numb.classList.add('number_icon', "lato-bold")
+                //console.log(routes[route_id].color)
+                numb.textContent = routes[route_id].short_name
+                numb.style.backgroundColor = "#"+routes[route_id].color
+                numb.style.color = "#"+routes[route_id].color_text
+
+                let rout = document.createElement("div")
+                rout.classList.add('lato-regular', "text")
+                rout.textContent = routes[route_id].long_name
+
+                route_num.append(numb, rout)
+
+                agency_container.append(route_num)
+            }
+
+            for (const route_alert of value_alerts){
+                let desc = document.createElement('div')
+
+                let t = ''
+                if(route_alert.header) t += `<h4>${route_alert.header}</h4>`
+                if(route_alert.description) t += `<p>${route_alert.description}</h4>`
+                desc.innerHTML = t;
+                agency_container.append(desc)
+            }
+            
+        }
+        
+    }
+
+    hideHeader(){
+        this.header_list.style.display = 'none'
+    }
+    showHeader(){
+        this.header_list.style.display = ''
+    }
+    show(){
+        uiOverlay.setSize("medium")
+        uiOverlay.setContent(this, "Service Alerts", this.id)
+        uiOverlay.displayPopout()
+    }
+}
