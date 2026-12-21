@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<head>
+    <title>Feed Attachments</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/private/css/admin/common/common.css">
+    
+</head>
+<body>
+    
+    <button onclick="sendChanges()">Send Changes</button>
+    <div class="container">
+        <h1>Static Feed Attachments</h1>
+        <table id="feed-list">
+            <thead>
+                <tr>
+                    <th>Feed ID</th>
+                    <th>Static agency Id</th>
+                    <th>Name</th>
+                    <th>Current Parent</th>
+                    <th>Change To</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+            </tbody>
+        </table>
+    </div>
+    <script src="/private/js/admin/common/common.js"></script>
+    <script src="/private/js/admin/static_feed_attach.js"></script>
+</body>

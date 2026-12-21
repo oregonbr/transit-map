@@ -1,0 +1,46 @@
+#backend_message{
+    gap: 6px;
+    flex-direction: column;
+    position: relative;
+    padding: 8px;
+    border-radius: 6px;
+    background-color: #29272f;
+    display: flex;
+    width: fit-content;
+
+    h4{
+        color:white;
+    }
+
+    .stats{
+        position:relative;
+        display:flex;
+        gap: 4px;
+        flex-direction:row;
+        flex-wrap: wrap;
+        width: fit-content;
+    }
+
+    .rt_live_time{
+        padding: 7px;
+        border: 2px solid black;
+        color: white;
+        /* background: #29272f; */
+        min-width: fit-content;
+        width: auto;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+
+        a{
+            color: #51e11b;
+            border: 2px solid black;
+            padding: 5px;
+        }
+    }
+}
+
+#actions{
+    
+}

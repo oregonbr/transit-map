@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<head>
+    <title>View Real Feed</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/private/css/admin/common/common.css">
+    <link rel="stylesheet" href="/private/css/admin/common/creates.css">
+    <link rel="stylesheet" href="/private/css/admin/real/view.css">
+    
+</head>
+<body>
+    <div class="container">
+        <h1 id="head"></h1>
+        <input type="text" id="type" data-table-name="agency_spec"></input><label for="type">Real Time Data Type</label><br>
+        <input type="text" id="display_type" data-table-name="agency_spec"></input><label for="display_type">Map Display Type</label><br>
+        <input type="text" id="vehicle_id_position" data-table-name="agency_spec"></input><label for="vehicle_id">Vehicle ID display Method</label><br>
+
+        <h3>Data Links</h3>
+        <input type="text" id="vehicles" data-table-name="agency_real_feed"></input><label for="vehicles">Vehicles</label><br>
+        <input type="text" id="trips" data-table-name="agency_real_feed"></input><label for="trips">Trips</label><br>
+        <input type="text" id="alerts" data-table-name="agency_real_feed"></input><label for="alerts">Alerts</label><br>
+        <input type="text" id="other" data-table-name="agency_real_feed"></input><label for="other">Other</label>
+        <br>
+        <br>
+        <button onclick="getVisualDate()">Visualize Data</button> 
+        <select name="data_selection" id="data_selection">
+            <option value="vehicles">Vehicles</option>
+            <option value="trips">Trips</option>
+            <option value="alerts">Alerts</option>
+            <option value="other">Other</option>
+        </select>
+        <br>
+        <textarea id="data_visualize_box" cols="100" rows="25"></textarea>
+    </div>
+    <script src="/private/js/admin/common/common.js"></script>
+    <script src="/private/js/admin/common/creates.js"></script>
+    <script src="/private/js/admin/real/view.js"></script>
+</body>

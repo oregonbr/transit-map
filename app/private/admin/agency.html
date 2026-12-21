@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<head>
+    <title>Web</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/private/css/admin/reset.css">
+    <link rel="stylesheet" href="/private/css/admin/common/admin-header.css">
+    <link rel="stylesheet" href="/private/css/admin/common/common.css">
+    <link rel="stylesheet" href="/private/css/admin/common/style.css">
+    <link rel="stylesheet" href="/private/css/admin/agency.css">
+    
+</head>
+<body>
+    <div class="containter">
+        <div id="header-location">
+        </div>
+        <div class="content-body">
+            <div class="agency-header agency-header">
+                <a id="prev_agency" onclick="" class="link">Previous Agency</a>
+                <div>
+                    <h1><a id="title_large"></a> Details  ID#<a id="agency_id_large"></a></h1>
+                </div>
+                <a id="next_agency" onclick="" class="link">Next Agency</a>
+            </div>
+            <div id="fourm_error">
+                <a id="be_fail" class="error none lato-bold">Backend failure!</a>
+                <a id="invalid_input" class="error none lato-bold"></a>
+            </div>
+            <div class="agency-details flex-row">
+                <label for="title">Title</label><input type="text" id="title" onchange="changedBox"></input>
+                <label for="title_stort">Short</label><input type="text" id="title_short" onchange="changedBox"></input>
+            </div>
+            <br>
+            
+            <br>
+            <div id="code_section">
+                <label for="code">Internal Code</label><input type="text" id="code">
+                <label for="mdb">Mobility Database ref</label><input type="text" id="mdb">
+                <label for="tl">Transit.land ref</label><input type="text" id="tl">
+            </div>
+            <div>
+                <p>Country: <a id="country"></a> | Region: <a id="region"></a> | Timezone: <a id="timezone"></a></p>
+            </div> 
+            <div class="color-editor">      
+                <h3>Color</h3>
+                <div id="color_container">
+                    <div id="color_inputs">
+                        <input type="color" id="color" name="color">
+                        <input type="color" id="color_text" name="color_text">
+                    </div>
+                    <div id="icon_container">
+                        <div id="icon_long" class="lato-bold"></div>
+                        <div id="icon_short" class="lato-bold none"></div>
+                    </div>
+                </div>
+            </div> 
+            <div id=color_map class="none"></div>
+            <div id="attached_feed_preview">
+                <p>Static Feed Id: <a id="static_feed_id"></a> | Real Feed Id: <a id="real_feed_id"></a></p>
+            </div>
+            <div id="attached_feed_container" class="none">
+
+            </div>
+            <div>
+                <button id="update_db" class="btn-submit" onclick="sendUpdates()">Update</button>
+                <button id="update_db" class="btn-submit" onclick="resetPage()">Reset</button>
+            </div>
+        </div>
+        
+
+        <!-- <h3>Agency Specifications</h3>
+        <input type="text" id="real_type" data-table-name="agency_spec"></input><label for="real_type">Real Time Data Type</label><br>
+        <input type="text" id="display_type" data-table-name="agency_spec"></input><label for="display_type">Map Display Type</label><br>
+        <input type="text" id="vehicle_id" data-table-name="agency_spec"></input><label for="vehicle_id">Vehicle ID display Method</label><br>
+
+        <h3>Data Links</h3>
+        <input type="text" id="static" data-table-name="agency_static_feed"></input><label for="static">Static</label><br>
+        <input type="text" id="vehicles" data-table-name="agency_real_feed"></input><label for="vehicles">Vehicles</label><br>
+        <input type="text" id="trips" data-table-name="agency_real_feed"></input><label for="trips">Trips</label><br>
+        <input type="text" id="alerts" data-table-name="agency_real_feed"></input><label for="alerts">Alerts</label><br>
+        <input type="text" id="other" data-table-name="agency_real_feed"></input><label for="other">Other</label>
+        <br>
+        <br>
+        <button onclick="">Visualize Data</button> 
+        <select name="data_selection" id="data_selection">
+            <option value="vehicles">Vehicles</option>
+            <option value="trips">Trips</option>
+            <option value="alerts">Alerts</option>
+            <option value="other">Other</option>
+        </select>
+        <br>
+        <textarea id="data_visualize_box" cols="100" rows="25"></textarea> -->
+        
+    </div>
+    <script src="/private/js/admin/common/common.js"></script>
+    <script src="/private/js/admin/agency.js"></script>
+</body>

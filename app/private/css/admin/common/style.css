@@ -1,0 +1,10 @@
+h1 {
+    font-family: "Lato", serif;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 2em;
+}
+
+.btn-submit {
+    width:fit-content;
+}

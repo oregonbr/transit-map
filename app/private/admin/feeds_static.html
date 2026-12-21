@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<head>
+    <title>Static Feed viewport</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/private/css/admin/common/common.css">
+    <link rel="stylesheet" href="/private/css/admin/feeds_static.css">
+</head>
+<body>
+    <div class="container">
+        <div id="actions">
+            <a href="/admin/feed_static_attach">View Feed attachments</a>
+            <button id="update_all" onclick="updateAllFeeds()">Update All</button>
+            <label for="download">Download new Data</label><input id="download" type="checkbox" checked>
+            <label for="cleardb">Clear DB</label><input id="cleardb" type="checkbox">
+        </div>
+        <table id="feed-list">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Url</th>
+                    <th>Last Updated</th>
+                    <th>Mobility DB</th>
+                    <th>Transit.land</th>
+                    <th>Comments</th>
+                    <th>Actions</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+            </tbody>
+        </table>
+    </div>
+    <script src="/private/js/admin/common/common.js"></script>
+    <script src="/private/js/admin/feeds_static.js"></script>
+</body>

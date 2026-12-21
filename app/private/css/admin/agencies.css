@@ -1,0 +1,31 @@
+#agencies-list{
+    width:fit-content;
+    .title{
+        display: flex;
+        flex-direction: row;
+        gap:4px;
+        align-items: center;
+    }
+    
+    a {
+        font-size:20px;
+        color: black;
+        padding:4px;
+        text-decoration: none;
+        border-radius: 4px;
+    }
+    a:hover{
+        background-color: rgb(209, 209, 209);
+        text-decoration: underline;
+    }
+    td {
+        width: fit-content;
+        padding:4px;
+    }
+    .icon{
+        display:flex;
+        padding: 6px;
+        border-radius: 10px;
+        width:fit-content;
+    }
+}

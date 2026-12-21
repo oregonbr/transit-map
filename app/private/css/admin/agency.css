@@ -1,0 +1,32 @@
+#color_container{
+    display: flex;
+    flex-direction: row;
+    gap:10px
+}
+#icon_container{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap:5px;
+    font-size:49px;
+    div{
+        padding: 11px;
+        border-radius: 20px;
+    }
+}
+.changed{
+    color:red;
+    background-color: #dbdedf;
+}
+
+ .error{
+    color:red;
+    font-size: 20px;
+ }
+
+ .agency-header{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<head>
+    <title>Add content</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/private/css/admin/common.css">
+    <link rel="stylesheet" href="/private/css/admin/common/creates.css">
+    <link rel="stylesheet" href="/private/css/admin/add_feeds.css">
+    
+</head>
+<body>
+    <div class="container">
+        <h1>Add content</h1>
+        <h4>Site agencies</h4>
+        <a id="incomplete_error" class="none error">Somting not filled</a>
+        <div><button onclick="sendData()">Send Content</button></div>
+        <div id="site_agencies" class="content_box">
+            <div id="sa_actions flex-row">
+                <button id="add_agency" onclick="addSiteAgency()">Add Agency</button>
+                <div id="code_exist" class="none error">Code esists!</div>
+            </div>
+            <div id="sa_content" class="content">
+            </div>
+        </div>
+        <h4>Static Feeds</h4>
+        <div id="static_feeds" class="content_box">
+            <div id="sf_actions">
+                <button id="add_static" onclick="addStaticFeed()">Add Static</button>
+            </div>
+            <div id="sf_content" class="content">                
+            </div>
+        </div>
+        <h4>Real feeds for the static</h4>
+        <div id="real_feeds" class="content_box">
+            <div id="rf_actions">
+                <button id="add_real" onclick="addRealFeed()">Add Real feeds</button>
+            </div>
+            <div id="rf_content" class="content">
+            </div>
+        </div>        
+    </div>
+    <script src="/private/js/admin/common.js"></script>
+    <script src="/private/js/admin/common/creates.js"></script>
+    <script src="/private/js/admin/add_feeds.js"></script>
+</body>

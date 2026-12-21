@@ -1,0 +1,117 @@
+:root {
+  --displaysize-l: 1024px;
+  --displaysize-xl: 1280px;
+  --display-size-2xl: 1536px;
+}
+
+.none{display:none;}
+.error{color:red;}
+.lato-thin {
+  font-family: "Lato", serif;
+  font-weight: 100;
+  font-style: normal;
+}
+
+.lato-light {
+  font-family: "Lato", serif;
+  font-weight: 300;
+  font-style: normal;
+}
+
+.lato-regular {
+  font-family: "Lato", serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.lato-bold {
+  font-family: "Lato", serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.lato-black {
+  font-family: "Lato", serif;
+  font-weight: 900;
+  font-style: normal;
+}
+
+.lato-thin-italic {
+  font-family: "Lato", serif;
+  font-weight: 100;
+  font-style: italic;
+}
+
+.lato-light-italic {
+  font-family: "Lato", serif;
+  font-weight: 300;
+  font-style: italic;
+}
+
+.lato-regular-italic {
+  font-family: "Lato", serif;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.lato-bold-italic {
+  font-family: "Lato", serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.lato-black-italic {
+  font-family: "Lato", serif;
+  font-weight: 900;
+  font-style: italic;
+}
+
+.container{
+  position:relative;
+  display:flex;
+  flex-direction: column;
+}
+.content-body{
+  top: 10px;;
+  position:relative;
+  width:100%;
+  margin:auto;
+  gap:5px;
+  display:flex;
+  flex-direction: column;
+  padding:20px;
+}
+
+ @media (min-width: 1024px) {
+      .content-body{
+          max-width: 1024px;
+      }
+  }
+
+  /* xl */
+  @media (min-width: 1280px) {
+      .content-body {
+          max-width: 1280px;
+      }
+  }
+  /* 2xl */
+  @media (min-width: 1536px) {
+      .content-body {
+          max-width: 1536px;
+      }
+  }
+
+.flex-row{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap:4px;
+    flex-wrap: wrap;
+}
+.flex-col{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap:4px;
+    flex-wrap: wrap;
+}

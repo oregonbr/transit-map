@@ -1,5 +1,7 @@
 BEGIN;
 
+CREATE EXTENSION postgis;
+
 CREATE TABLE agency (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     code VARCHAR(10),
@@ -129,7 +131,7 @@ CREATE TABLE upcomming_service (
 
     CONSTRAINT upcomming_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
-        REFERENCES service (static_feed_id, service_id)
+        REFERENCES service (static_feed_id, id)
         ON DELETE CASCADE
 );
 
@@ -368,7 +370,7 @@ CREATE TABLE static_site_agency (
     static_agency_id VARCHAR(255),
     site_agency_id BIGINT,
 
-    PRIMARY KEY (static_feed_id, static_agency_id, site_agency_id)
+    PRIMARY KEY (static_feed_id, static_agency_id, site_agency_id),
 
     CONSTRAINT ssa_fk
         FOREIGN KEY (static_feed_id, static_agency_id)
@@ -377,3 +379,5 @@ CREATE TABLE static_site_agency (
         FOREIGN KEY (site_agency_id)
         REFERENCES agency(id)
 );
+
+COMMIT;
