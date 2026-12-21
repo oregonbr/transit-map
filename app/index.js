@@ -75,5 +75,7 @@ app.post('/ad-login', async (req, res) => {
 
 const stopsRouter = require("./js/router_stops.js");
 app.use("/stops", stopsRouter)
+const beRouter = require("./js/router_backend.js")
+app.use("/be", beRouter)
 
 app.listen(3000, () => console.log("listening on port 3000"))

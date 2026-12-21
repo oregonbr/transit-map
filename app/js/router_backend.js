@@ -1,9 +1,9 @@
-import express from "express";
+const express = require('express');
 
 const db = require('../db.js');
-const s = require('./js/static_gtfs_main.js');
-const real = require('./js/real_gtfs_main.js');
-const com = require("./js/common.js");
+const s = require('./static_gtfs_main.js');
+const real = require('./real_gtfs_main.js');
+const com = require("./common.js");
 
 const router = express.Router();
 
@@ -465,4 +465,4 @@ router.get("/rt_parse_times", (req, res) => {
     res.json(o)
 })
 
-export default router;
+module.exports = router;
