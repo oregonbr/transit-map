@@ -47,7 +47,7 @@ CREATE TABLE vehicle (
 );
 
 CREATE INDEX v_agency_idx ON vehicle (agency_id, vehicle_id);
-CREARE INDEX v_man_mod_idx ON vehicle (manufacturer, model);
+CREATE INDEX v_man_mod_idx ON vehicle (manufacturer, model);
 
 
 -- static entities
@@ -111,11 +111,11 @@ CREATE TABLE calendar_date (
     static_feed_id BIGINT,
     service_id VARCHAR(255),
     date int,
-    exception_type tinyint,
+    exception_type smallint,
     PRIMARY KEY(static_feed_id, service_id, date),
     CONSTRAINT calendar_date_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
-        REFERENCES calendar (static_feed_id, id)
+        REFERENCES service (static_feed_id, id)
         ON DELETE CASCADE
 );
 
@@ -186,7 +186,7 @@ CREATE TABLE route_direction (
 );
 
 CREATE TABLE shape (
-    static_feed_id BIGINT REFERENCES static_feed(id),
+    static_feed_id BIGINT REFERENCES static_feed(id) ON DELETE CASCADE,
     id VARCHAR(255),
     geom geometry(LineString, 4326),
     static_agency_id VARCHAR(255),
@@ -201,7 +201,7 @@ CREATE TABLE shape (
 CREATE INDEX shape_geom_idx ON shape USING GIST (geom);
 
 CREATE TABLE stop (
-    static_feed_id BIGINT REFERENCES static_feed(id),
+    static_feed_id BIGINT REFERENCES static_feed(id) ON DELETE CASCADE,
     id VARCHAR(255),
     geom geometry(Point, 4326),
     name VARCHAR(255),
@@ -229,7 +229,7 @@ CREATE TABLE trip (
     PRIMARY KEY(static_feed_id, id),
     CONSTRAINT trip_ssi_fk
         FOREIGN KEY (static_feed_id, service_id)
-        REFERENCES service(static_feed_id, id),
+        REFERENCES service(static_feed_id, id) ON DELETE CASCADE,
 
     CONSTRAINT trip_static_fk
         FOREIGN KEY (static_feed_id, route_id)
@@ -237,7 +237,7 @@ CREATE TABLE trip (
 
     CONSTRAINT trip_shape_fk
         FOREIGN KEY (static_feed_id, shape_id)
-        REFERENCES shape(static_feed_id, shape_id)
+        REFERENCES shape(static_feed_id, id)
 );
 
 CREATE INDEX trip_idx ON trip(static_feed_id, service_id, route_id);
@@ -246,7 +246,7 @@ CREATE INDEX trip_idx3 ON trip(static_feed_id, block_id);
 CREATE INDEX trip_idx4 ON trip(static_feed_id, service_id, block_id);
 
 CREATE TABLE trip_stop (
-    static_feed_id BIGINT REFERENCES static_feed(id),
+    static_feed_id BIGINT,
     trip_id VARCHAR(255),
     sequence INTEGER,
     stop_id VARCHAR(255),
@@ -257,7 +257,7 @@ CREATE TABLE trip_stop (
     PRIMARY KEY(static_feed_id, trip_id, sequence),
     CONSTRAINT trip_stop_trips_fk
         FOREIGN KEY (static_feed_id, trip_id)
-        REFERENCES trip(static_feed_id, id),
+        REFERENCES trip(static_feed_id, id) ON DELETE CASCADE,
 
     CONSTRAINT trip_stop_id_fk
         FOREIGN KEY (static_feed_id, stop_id)
@@ -297,15 +297,16 @@ CREATE TABLE real_feed_auth (
 
 CREATE TABLE vehicle_position (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    real_feed_id BIGINT REFERENCES real_feed(id),
-    vehicle_id VARCHAR(64),
+    real_feed_id BIGINT NOT NULL REFERENCES real_feed(id),
+    vehicle_id VARCHAR(64) NOT NULL,
     trip_id VARCHAR(255),
+    route_id VARCHAR(255)
     start_date INTEGER,
-    speed INTEGER,
+    speed DOUBLE PRECISION,
     bearing INTEGER,
     geom geometry(Point, 4326),
+    site_vehicle_id BIGINT REFERENCES vehicle(id)
     last_updated BIGINT,
-    route_id VARCHAR(255)
 );
 
 CREATE UNIQUE INDEX vp_idx ON vehicle_position(real_feed_id, vehicle_id);
@@ -335,6 +336,7 @@ CREATE TABLE alert_informed (
     CONSTRAINT alert_informed_fk
         FOREIGN KEY (real_feed_id, alert_id)
         REFERENCES alert(real_feed_id, id)
+        ON DELETE CASCADE
 );
 
 CREATE UNIQUE INDEX alert_informed_fk 
@@ -373,10 +375,4 @@ CREATE TABLE static_site_agency (
     CONSTRAINT ssa_fk2
         FOREIGN KEY (site_agency_id)
         REFERENCES agency(id)
-);
--- to connect real feed vehicles to a site vehicle
-CREATE TABLE vehicle_feed_site (
-    site_vehicle_id BIGINT REFERENCES vehicle(id),
-    real_vehicle_id BIGINT REFERENCES vehicle_position(id),
-    PRIMARY KEY (site_vehicle_id, real_vehicle_id)
 );
