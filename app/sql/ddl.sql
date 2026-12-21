@@ -24,9 +24,9 @@ CREATE TABLE timezone (
 
 -- add fk
 ALTER TABLE agency ADD CONSTRAINT fk_agency_timezone
-FOREIGN KEY (timezone_id) REFERENCES time;
+FOREIGN KEY (timezone_id) REFERENCES timezone(id);
 
-CREATE TABLE vehicle_info (
+CREATE TABLE vehicle (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     agency_id BIGINT REFERENCES agency(id),
     vehicle_id VARCHAR(32),
@@ -42,7 +42,7 @@ CREATE TABLE vehicle_info (
     notes TEXT
 );
 
-CREATE INDEX vinfo_agency_idx ON vehicle_info (agency_id, vehicle_id);
+CREATE INDEX v_agency_idx ON vehicle (agency_id, vehicle_id);
 
 
 -- static entities
@@ -57,22 +57,26 @@ CREATE TABLE static_feed (
 );
 
 CREATE TABLE static_agency (
-    static_feed_id BIGINT PRIMARY KEY REFERENCES static_feed(id),
-    id VARCHAR(255) PRIMARY KEY,
+    static_feed_id BIGINT REFERENCES static_feed(id),
+    id VARCHAR(255),
     name VARCHAR(255),
     timezone VARCHAR(63),
-    url VARCHAR(255)
+    url VARCHAR(255),
+
+    PRIMARY KEY(static_feed_id, id)
+
 );
 
 CREATE TABLE service (
-    static_feed_id BIGINT PRIMARY KEY REFERENCES static_feed(id),
-    id VARCHAR(255) PRIMARY KEY,
+    static_feed_id BIGINT REFERENCES static_feed(id),
+    id VARCHAR(255),
     last_updated BIGINT,
+    PRIMARY KEY(static_feed_id, id)
 );
 
 CREATE TABLE calendar (
-    static_feed_id BIGINT PRIMARY KEY,
-    service_id VARCHAR(255) PRIMARY KEY,
+    static_feed_id BIGINT,
+    service_id VARCHAR(255),
     monday BOOLEAN,
     tuesday BOOLEAN,
     wednesday BOOLEAN,
@@ -83,24 +87,26 @@ CREATE TABLE calendar (
     start_date INTEGER,
     end_date INTEGER,
 
+    PRIMARY KEY(static_feed_id, service_id)
     CONSTRAINT calendar_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
-        REFERENCES calendar (static_feed_id, service_id)
+        REFERENCES service (static_feed_id, service_id)
         ON DELETE CASCADE
 );
 
 CREATE TABLE calendar_date (
-    static_feed_id BIGINT PRIMARY KEY,
-    service_id VARCHAR(255) PRIMARY KEY,
+    static_feed_id BIGINT,
+    service_id VARCHAR(255),
     date int,
     exception_type tinyint,
+    PRIMARY KEY(static_feed_id, service_id)
     CONSTRAINT calendar_date_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
         REFERENCES calendar (static_feed_id, service_id)
         ON DELETE CASCADE
 );
 
-CREATE TABLE upcomming_service_id (
+CREATE TABLE upcomming_service (
     static_feed_id BIGINT,
     days_from_today INTEGER,
     service_id VARCHAR(255),
@@ -113,17 +119,19 @@ CREATE TABLE upcomming_service_id (
 );
 
 CREATE INDEX upcomming_serv_ids_idx 
-    ON upcoming_service_id (static_feed_id, days_from_today, service_id);
+    ON upcomming_service (static_feed_id, days_from_today, service_id);
 
 CREATE TABLE route (
-    static_feed_id BIGINT PRIMARY KEY REFERENCES static_feed(id),
-    id VARCHAR(255) PRIMARY KEY,
+    static_feed_id BIGINT REFERENCES static_feed(id),
+    id VARCHAR(255),
     static_agency_id VARCHAR(255),
     short_name VARCHAR(255),
     long_name VARCHAR(255),
     type int,
     color varchar(7) DEFAULT '#000000',
-    color_text VARCHAR(7) DEFAULT '#FFFFFF'
+    color_text VARCHAR(7) DEFAULT '#FFFFFF',
+
+    PRIMARY KEY(static_feed_id, id),
 
     CONSTRAINT routes_static_agency_fk
         FOREIGN KEY (static_feed_id, static_agency_id)
@@ -131,13 +139,15 @@ CREATE TABLE route (
 );
 
 CREATE TABLE route_mod (
-    static_feed_id BIGINT PRIMARY KEY,
-    route_id VARCHAR(255) PRIMARY KEY,
+    static_feed_id BIGINT,
+    route_id VARCHAR(255),
     short_name VARCHAR(255) DEFAULT NULL,
     long_name VARCHAR(255) DEFAULT NULL,
     type int DEFAULT NULL,
     color varchar(7) DEFAULT NULL,
-    color_text VARCHAR(7) DEFAULT NULL
+    color_text VARCHAR(7) DEFAULT NULL,
+    
+    PRIMARY KEY(static_feed_id, route_id),
 
     CONSTRAINT route_mod_fk
         FOREIGN KEY (static_feed_id, route_id)
@@ -145,21 +155,25 @@ CREATE TABLE route_mod (
 );
 
 CREATE TABLE route_direction (
-    static_feed_id BIGINT PRIMARY KEY,
-    route_id VARCHAR(255) PRIMARY KEY,
-    id INTEGER PRIMARY KEY,
+    static_feed_id BIGINT,
+    route_id VARCHAR(255),
+    id INTEGER,
     name VARCHAR(255),
+
+    PRIMARY KEY(static_feed_id, route_id, id)
 
     CONSTRAINT route_dir_fk
         FOREIGN KEY (static_feed_id, route_id)
         REFERENCES route(static_feed_id, id)
 );
 
-CREATE TABLE shapes (
-    static_feed_id BIGINT PRIMARY KEY REFERENCES static_feed(id),
-    id VARCHAR(255) PRIMARY KEY,
+CREATE TABLE shape (
+    static_feed_id BIGINT REFERENCES static_feed(id),
+    id VARCHAR(255),
     geom geometry(LineString, 4326),
     static_agency_id VARCHAR(255),
+
+    PRIMARY KEY(static_feed_id, id),
 
     CONSTRAINT shapes_static_agency_fk
         FOREIGN KEY (static_feed_id, static_agency_id)
@@ -167,18 +181,20 @@ CREATE TABLE shapes (
 );
 
 CREATE TABLE stop (
-    static_feed_id BIGINT PRIMARY KEY REFERENCES static_feed(id),
+    static_feed_id BIGINT REFERENCES static_feed(id),
     id VARCHAR(255) PRIMARY KEY,
     geom geometry(Point, 4326),
-    name VARCHAR(255)
+    name VARCHAR(255),
     code VARCHAR(255),
     parent VARCHAR(255) DEFAULT NULL,
-    timezone VARCHAR(63)
+    timezone VARCHAR(63),
+
+    PRIMARY KEY(static_feed_id, id)
 );
 
 CREATE TABLE trip (
-    static_feed_id BIGINT PRIMARY KEY REFERENCES static_feed(id),
-    id VARCHAR(255) PRIMARY KEY,
+    static_feed_id BIGINT REFERENCES static_feed(id),
+    id VARCHAR(255),
     route_id VARCHAR(255),
     headsign VARCHAR(255),
     start_time INTEGER,
@@ -188,6 +204,7 @@ CREATE TABLE trip (
     block_id VARCHAR(255),
     last_updated BIGINT,
 
+    PRIMARY KEY(static_feed_id, id)
     CONSTRAINT trip_ssi_fk
         FOREIGN KEY (static_feed_id, service_id)
         REFERENCES service(static_feed_id, id),
@@ -207,14 +224,15 @@ CREATE INDEX trip_idx3 ON trip(static_feed_id, block_id);
 CREATE INDEX trip_idx4 ON trip(static_feed_id, service_id, block_id);
 
 CREATE TABLE trip_stop (
-    static_feed_id BIGINT PRIMARY KEY REFERENCES static_feed(id),
-    trip_id VARCHAR(255) PRIMARY KEY,
-    sequence INTEGER PRIMARY KEY,
+    static_feed_id BIGINT REFERENCES static_feed(id),
+    trip_id VARCHAR(255),
+    sequence INTEGER,
     stop_id VARCHAR(255),
-    arrival_time time,
-    departure_time time,
+    arrival_time INTEGER,
+    departure_time INTEGER,
     stop_headsign VARCHAR(255),
 
+    PRIMARY KEY(static_feed_id, trip_id, sequence)
     CONSTRAINT trip_stop_trips_fk
         FOREIGN KEY (static_feed_id, trip_id)
         REFERENCES trip(static_feed_id, id),
@@ -236,11 +254,98 @@ CREATE TABLE real_feed (
     parent_static_agency_id VARCHAR(255),
     update BOOLEAN DEFAULT FALSE,
     display BOOLEAN DEFAULT FALSE,
-    format VARCHAR(15)
+    format VARCHAR(15),
     display_type VARCHAR(15),
     vehicle_id_setup VARCHAR(15),
 
     CONSTRAINT real_static_fk
         FOREIGN KEY (static_feed_id, parent_static_agency_id)
         REFERENCES static_agency(static_feed_id, id)
+);
+
+CREATE TABLE real_feed_auth (
+    real_feed_id BIGINT PRIMARY KEY REFERENCES real_feed(id),
+    token VARCHAR(255),
+    auth_link VARCHAR(255),
+    valid_auth_link VARCHAR(255),
+    expires BIGINT
+);
+
+CREATE TABLE vehicle_position (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    real_feed_id BIGINT REFERENCES real_feed(id),
+    vehicle_id VARCHAR(64),
+    trip_id VARCHAR(255),
+    start_date INTEGER,
+    speed INTEGER,
+    bearing INTEGER,
+    geom geometry(Point, 4326),
+    last_updated BIGINT,
+    route_id VARCHAR(255)
+);
+
+CREATE INDEX vp_idx ON vehicle_position(real_feed_id, vehicle_id);
+
+CREATE TABLE alert (
+    real_feed_id BIGINT REFERENCES real_feed(id),
+    id VARCHAR(255),
+    header text,
+    description text,
+    severity_level INTEGER,
+    url TEXT,
+    cause INTEGER,
+    effect INTEGER,
+    active_start BIGINT,
+    active_end BIGINT,
+    timestamp BIGINT,
+    PRIMARY KEY(real_feed_id, id)
+);
+CREATE TABLE alert_informed (
+    real_feed_id BIGINT,
+    alert_id VARCHAR(255),
+    route_id VARCHAR(255),
+    stop_id VARCHAR(255),
+    timestamp BIGINT,
+
+    PRIMARY KEY(real_feed_id, alert_id),
+    CONSTRAINT alert_informed_fk
+        FOREIGN KEY (real_feed_id, alert_id)
+        REFERENCES alert(real_feed_id, id)
+);
+
+CREATE TABLE trip_update (
+    real_feed_id BIGINT,
+    trip_id VARCHAR(255),
+    sequence INTEGER DEFAULT -1,
+    trip_tag VARCHAR(64),
+    stop_id  VARCHAR(64),
+    new_arrival_time BIGINT,
+    new_departure_time BIGINT,
+    arrival_delay int DEFAULT NULL,
+    departure_delay INT DEFAULT NULL,
+    last_updated BIGINT
+    PRIMARY KEY(real_feed_id, trip_id, sequence, trip_tag, stop_id)
+);
+
+CREATE INDEX trip_up_idx ON trip_update(real_feed_id, trip_id, departure_time);
+CREATE INDEX trip_up_idx2 ON trip_update(real_feed_id, trip_id, arrival_time);
+
+-- relations
+
+CREATE TABLE static_site_agency (
+    static_feed_id INTEGER,
+    static_agency_id VARCHAR(255),
+    site_agency_id BIGINT,
+
+    CONSTRAINT ssa_fk
+        FOREIGN KEY (static_feed_id, parent_static_agency_id)
+        REFERENCES static_agency(static_feed_id, id),
+    CONSTRAINT ssa_fk2
+        FOREIGN KEY (site_agency_id)
+        REFERENCES agency(id)
+);
+-- to connect real feed vehicles to a site vehicle
+CREATE TABLE vehicle_feed_site (
+    real_vehicle_id BIGINT PRIMARY KEY REFERENCES vehicle_position(id),
+    site_vehicle_id BIGINT PRIMARY KEY REFERENCES vehicle(id)
 );
