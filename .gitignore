@@ -1,1 +1,3 @@
 !.gitignore
+connect.txt
+.env
