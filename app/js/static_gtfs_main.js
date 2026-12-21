@@ -104,7 +104,7 @@ const getStaticFeedAttachments = async () => {
         ON ssa.static_feed_id = sa.static_feed_id
         AND ssa.static_agency_id = sa.id;
     `
-    let d = await db.getMySql().query(query)
+    let d = (await db.pgPool().query(query)).rows
     return d
 }
 

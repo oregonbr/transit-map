@@ -8,35 +8,44 @@ const com = require("./common.js");
 const router = express.Router();
 
 router.get("/agencies", async (req, res )=> {
-    let ageQuery = "SELECT * FROM agencies";
-    
-    let [o] = await db.getMySql().query(ageQuery)
-
-    res.json(o)
+    let ageQuery = "SELECT * FROM agency";
+    try {
+        let o = await db.pgPool().query(ageQuery)
+        console.log(o)
+        res.status(200).json(o.rows);
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({status:"error", message: e})
+    }
 })
 
 router.post('/agency', async (req, res) => {
     let agency = req.body.id
 
     let query = `
-        SELECT * FROM agencies a
+        SELECT * FROM agency a
 
         LEFT JOIN static_site_agency ssa
-        ON a.agency_id = ssa.parent_agency_id
-        WHERE agency_id = ?
+        ON a.site_agency_id = ssa.parent_agency_id
+        WHERE a.site_agency_id = $1
     `
 
-    let [d] = await db.getMySql().query(query, [agency])
-
-    res.json(d[0])
+    try {
+        let o = await db.pgPool().query(query, [agency])
+        res.status(200).json(o.rows)
+    } catch (e) {
+        res.status(500).json({status:"error", message: e})
+    }
 })
 
 router.get('/static_feeds', async (req, res) => {
-    let ageQuery = `SELECT * FROM static_feeds`;
-    
-    let [o] = await db.getMySql().query(ageQuery)
-
-    res.json(o)
+    let ageQuery = `SELECT * FROM static_feed`;
+    try {
+        let o = await db.pgPool().query(ageQuery)
+        res.status(200).json(o.row)
+    } catch (e) {
+        res.status(500).json({status:"error", message: e})
+    }
 })
 
 router.get("/static_feeds/attachments", async (req,res) => {
@@ -46,21 +55,26 @@ router.get("/static_feeds/attachments", async (req,res) => {
 })
 
 router.get("/real_feeds", async(req, res)=>{
-	let ageQuery = `SELECT * FROM real_feeds`;
+	let ageQuery = `SELECT * FROM real_feed`;
 
-	let [o] = await db.getMySql().query(ageQuery)
-
-	res.json(o)
+	try {
+        let o = await db.pgPool().query(ageQuery)
+        res.status(200).json(o.rows)
+    } catch (e) {
+        res.status(500).json({status:"error", message: e})
+    }
 })
 
-router.post("/be/real_feed", async(req, res)=>{
+router.post("/real_feed", async(req, res)=>{
     const {id} = req.body
 
-    let feed = `SELECT * FROM real_feeds WHERE id = ?`;
-
-    let [[o]] = await db.getMySql().query(feed, [id])
-
-    res.json(o)
+    let feed = `SELECT * FROM real_feeds WHERE id = $1`;
+    try {
+        let o = await db.pgPool().query(feed, [id])
+        res.status(200).json(o.rows)
+    } catch (e) {
+        res.status(500).json({status:"error", message: e})
+    }
 })
 
 router.get("/avaiable_feeds/:feed", async (req, res) => {
