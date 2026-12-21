@@ -112,7 +112,7 @@ CREATE TABLE calendar_date (
     service_id VARCHAR(255),
     date int,
     exception_type tinyint,
-    PRIMARY KEY(static_feed_id, service_id, date, exception_type),
+    PRIMARY KEY(static_feed_id, service_id, date),
     CONSTRAINT calendar_date_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
         REFERENCES calendar (static_feed_id, id)
@@ -202,7 +202,7 @@ CREATE INDEX shape_geom_idx ON shape USING GIST (geom);
 
 CREATE TABLE stop (
     static_feed_id BIGINT REFERENCES static_feed(id),
-    id VARCHAR(255) PRIMARY KEY,
+    id VARCHAR(255),
     geom geometry(Point, 4326),
     name VARCHAR(255),
     code VARCHAR(255),
@@ -226,7 +226,7 @@ CREATE TABLE trip (
     block_id VARCHAR(255),
     last_updated BIGINT,
 
-    PRIMARY KEY(static_feed_id, id)
+    PRIMARY KEY(static_feed_id, id),
     CONSTRAINT trip_ssi_fk
         FOREIGN KEY (static_feed_id, service_id)
         REFERENCES service(static_feed_id, id),
@@ -237,7 +237,7 @@ CREATE TABLE trip (
 
     CONSTRAINT trip_shape_fk
         FOREIGN KEY (static_feed_id, shape_id)
-        REFERENCES route(static_feed_id, shape_id)
+        REFERENCES shape(static_feed_id, shape_id)
 );
 
 CREATE INDEX trip_idx ON trip(static_feed_id, service_id, route_id);
@@ -254,7 +254,7 @@ CREATE TABLE trip_stop (
     departure_time INTEGER,
     stop_headsign VARCHAR(255),
 
-    PRIMARY KEY(static_feed_id, trip_id, sequence)
+    PRIMARY KEY(static_feed_id, trip_id, sequence),
     CONSTRAINT trip_stop_trips_fk
         FOREIGN KEY (static_feed_id, trip_id)
         REFERENCES trip(static_feed_id, id),
@@ -263,6 +263,8 @@ CREATE TABLE trip_stop (
         FOREIGN KEY (static_feed_id, stop_id)
         REFERENCES stop(static_feed_id, id)
 );
+
+CREATE INDEX trip_stops_fk ON trip_stop(static_feed_id, stop_id, departure_time);
 
 -- real feed stuff
 
@@ -281,7 +283,7 @@ CREATE TABLE real_feed (
     vehicle_id_setup VARCHAR(15),
 
     CONSTRAINT real_static_fk
-        FOREIGN KEY (static_feed_id, parent_static_agency_id)
+        FOREIGN KEY (parent_static_id, parent_static_agency_id)
         REFERENCES static_agency(static_feed_id, id)
 );
 
@@ -306,7 +308,7 @@ CREATE TABLE vehicle_position (
     route_id VARCHAR(255)
 );
 
-CREATE INDEX vp_idx ON vehicle_position(real_feed_id, vehicle_id);
+CREATE UNIQUE INDEX vp_idx ON vehicle_position(real_feed_id, vehicle_id);
 CREATE INDEX vehicle_position_geom_idx ON vehicle_position USING GIST (geom);
 
 CREATE TABLE alert (
@@ -330,28 +332,33 @@ CREATE TABLE alert_informed (
     stop_id VARCHAR(255),
     timestamp BIGINT,
 
-    PRIMARY KEY(real_feed_id, alert_id),
     CONSTRAINT alert_informed_fk
         FOREIGN KEY (real_feed_id, alert_id)
         REFERENCES alert(real_feed_id, id)
 );
 
+CREATE UNIQUE INDEX alert_informed_fk 
+    ON alert_informed(real_feed_id, alert_id, route_id, stop_id);
+
+CREATE INDEX informed_stop ON alert_informed(real_feed_id, stop_id);
+CREATE INDEX informed_route ON alert_informed(real_feed_id, route_id);
+
 CREATE TABLE trip_update (
-    real_feed_id BIGINT,
+    real_feed_id BIGINT REFERENCES real_feed(id),
     trip_id VARCHAR(255),
-    sequence INTEGER DEFAULT -1,
-    trip_tag VARCHAR(64),
-    stop_id  VARCHAR(64),
+    sequence INTEGER NOT NULL DEFAULT -1,
+    trip_tag VARCHAR(64) NOT NULL,
+    stop_id  VARCHAR(64) DEFAULT '',
     new_arrival_time BIGINT,
     new_departure_time BIGINT,
     arrival_delay int DEFAULT NULL,
     departure_delay INT DEFAULT NULL,
-    last_updated BIGINT
+    last_updated BIGINT NOT NULL,
     PRIMARY KEY(real_feed_id, trip_id, sequence, trip_tag, stop_id)
 );
 
-CREATE INDEX trip_up_idx ON trip_update(real_feed_id, trip_id, departure_time);
-CREATE INDEX trip_up_idx2 ON trip_update(real_feed_id, trip_id, arrival_time);
+CREATE INDEX trip_up_idx ON trip_update(real_feed_id, trip_id, new_departure_time);
+CREATE INDEX trip_up_idx2 ON trip_update(real_feed_id, trip_id, new_arrival_time);
 
 -- relations
 
@@ -361,7 +368,7 @@ CREATE TABLE static_site_agency (
     site_agency_id BIGINT,
 
     CONSTRAINT ssa_fk
-        FOREIGN KEY (static_feed_id, parent_static_agency_id)
+        FOREIGN KEY (static_feed_id, static_agency_id)
         REFERENCES static_agency(static_feed_id, id),
     CONSTRAINT ssa_fk2
         FOREIGN KEY (site_agency_id)
@@ -369,6 +376,7 @@ CREATE TABLE static_site_agency (
 );
 -- to connect real feed vehicles to a site vehicle
 CREATE TABLE vehicle_feed_site (
-    real_vehicle_id BIGINT PRIMARY KEY REFERENCES vehicle_position(id),
-    site_vehicle_id BIGINT PRIMARY KEY REFERENCES vehicle(id)
+    site_vehicle_id BIGINT REFERENCES vehicle(id),
+    real_vehicle_id BIGINT REFERENCES vehicle_position(id),
+    PRIMARY KEY (site_vehicle_id, real_vehicle_id)
 );
