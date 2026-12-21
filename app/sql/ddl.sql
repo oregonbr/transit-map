@@ -130,7 +130,7 @@ CREATE TABLE upcomming_service (
 
     CONSTRAINT upcomming_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
-        REFERENCES calendar (static_feed_id, service_id)
+        REFERENCES service (static_feed_id, service_id)
         ON DELETE CASCADE
 );
 
@@ -212,7 +212,7 @@ CREATE TABLE stop (
     PRIMARY KEY(static_feed_id, id)
 );
 
-CREATE INDEX stop_geom_idx ON stop USING GIST (geom);
+CREATE INDEX stop_geom_idx ON stop USING GIST ((geom::geography));
 
 CREATE TABLE trip (
     static_feed_id BIGINT REFERENCES static_feed(id),
@@ -274,7 +274,7 @@ CREATE TABLE real_feed (
     trips VARCHAR(255),
     alerts VARCHAR(255), 
     other VARCHAR(255) DEFAULT NULL,
-    parent_static_id INTEGER,
+    parent_static_id BIGINT,
     parent_static_agency_id VARCHAR(255),
     update BOOLEAN DEFAULT FALSE,
     display BOOLEAN DEFAULT FALSE,
@@ -300,13 +300,13 @@ CREATE TABLE vehicle_position (
     real_feed_id BIGINT NOT NULL REFERENCES real_feed(id),
     vehicle_id VARCHAR(64) NOT NULL,
     trip_id VARCHAR(255),
-    route_id VARCHAR(255)
+    route_id VARCHAR(255),
     start_date INTEGER,
     speed DOUBLE PRECISION,
-    bearing INTEGER,
+    bearing real,
     geom geometry(Point, 4326),
-    site_vehicle_id BIGINT REFERENCES vehicle(id)
-    last_updated BIGINT,
+    site_vehicle_id BIGINT REFERENCES vehicle(id),
+    last_updated BIGINT
 );
 
 CREATE UNIQUE INDEX vp_idx ON vehicle_position(real_feed_id, vehicle_id);
@@ -350,7 +350,7 @@ CREATE TABLE trip_update (
     trip_id VARCHAR(255),
     sequence INTEGER NOT NULL DEFAULT -1,
     trip_tag VARCHAR(64) NOT NULL,
-    stop_id  VARCHAR(64) DEFAULT '',
+    stop_id  VARCHAR(255) DEFAULT '',
     new_arrival_time BIGINT,
     new_departure_time BIGINT,
     arrival_delay int DEFAULT NULL,
@@ -365,9 +365,11 @@ CREATE INDEX trip_up_idx2 ON trip_update(real_feed_id, trip_id, new_arrival_time
 -- relations
 
 CREATE TABLE static_site_agency (
-    static_feed_id INTEGER,
+    static_feed_id BIGINT,
     static_agency_id VARCHAR(255),
     site_agency_id BIGINT,
+
+    PRIMARY KEY (static_feed_id, static_agency_id, site_agency_id)
 
     CONSTRAINT ssa_fk
         FOREIGN KEY (static_feed_id, static_agency_id)

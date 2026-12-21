@@ -1,3 +1,4 @@
 !.gitignore
 connect.txt
 .env
+node_modules
