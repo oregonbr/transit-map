@@ -15,6 +15,10 @@ CREATE TABLE agency (
     comments TEXT        
 );
 
+CREATE INDEX agency_code ON agency(code);
+CREATE INDEX country_region_idx ON agency(country, region);
+CREATE INDEX agency_timezone ON agency(timezone_id);
+
 CREATE TABLE timezone (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR(63),
@@ -43,6 +47,7 @@ CREATE TABLE vehicle (
 );
 
 CREATE INDEX v_agency_idx ON vehicle (agency_id, vehicle_id);
+CREARE INDEX v_man_mod_idx ON vehicle (manufacturer, model);
 
 
 -- static entities
@@ -68,7 +73,7 @@ CREATE TABLE static_agency (
 );
 
 CREATE TABLE service (
-    static_feed_id BIGINT REFERENCES static_feed(id),
+    static_feed_id BIGINT REFERENCES static_feed(id) ON DELETE CASCADE,
     id VARCHAR(255),
     last_updated BIGINT,
     PRIMARY KEY(static_feed_id, id)
@@ -87,24 +92,35 @@ CREATE TABLE calendar (
     start_date INTEGER,
     end_date INTEGER,
 
-    PRIMARY KEY(static_feed_id, service_id)
+    PRIMARY KEY(static_feed_id, service_id),
     CONSTRAINT calendar_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
-        REFERENCES service (static_feed_id, service_id)
+        REFERENCES service(static_feed_id, id)
         ON DELETE CASCADE
 );
+
+CREATE INDEX m_idx ON calendar(monday);
+CREATE INDEX tu_idx ON calendar(tuesday);
+CREATE INDEX w_idx ON calendar(wednesday);
+CREATE INDEX th_idx ON calendar(thursday);
+CREATE INDEX f_idx ON calendar(friday);
+CREATE INDEX sa_idx ON calendar(saturday);
+CREATE INDEX su_idx ON calendar(sunday);
 
 CREATE TABLE calendar_date (
     static_feed_id BIGINT,
     service_id VARCHAR(255),
     date int,
     exception_type tinyint,
-    PRIMARY KEY(static_feed_id, service_id)
+    PRIMARY KEY(static_feed_id, service_id, date, exception_type),
     CONSTRAINT calendar_date_service_fk 
         FOREIGN KEY (static_feed_id, service_id)
-        REFERENCES calendar (static_feed_id, service_id)
+        REFERENCES calendar (static_feed_id, id)
         ON DELETE CASCADE
 );
+
+CREATE INDEX date_exp_idx ON calendar_date(date, exception_type);
+CREATE INDEX cal_dates_idx ON calendar_date(static_feed_id, service_id);
 
 CREATE TABLE upcomming_service (
     static_feed_id BIGINT,
@@ -118,7 +134,7 @@ CREATE TABLE upcomming_service (
         ON DELETE CASCADE
 );
 
-CREATE INDEX upcomming_serv_ids_idx 
+CREATE UNIQUE INDEX upcomming_serv_ids_idx 
     ON upcomming_service (static_feed_id, days_from_today, service_id);
 
 CREATE TABLE route (
@@ -152,6 +168,7 @@ CREATE TABLE route_mod (
     CONSTRAINT route_mod_fk
         FOREIGN KEY (static_feed_id, route_id)
         REFERENCES route(static_feed_id, id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE route_direction (
@@ -160,11 +177,12 @@ CREATE TABLE route_direction (
     id INTEGER,
     name VARCHAR(255),
 
-    PRIMARY KEY(static_feed_id, route_id, id)
+    PRIMARY KEY(static_feed_id, route_id, id),
 
     CONSTRAINT route_dir_fk
         FOREIGN KEY (static_feed_id, route_id)
         REFERENCES route(static_feed_id, id)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE shape (
@@ -180,6 +198,8 @@ CREATE TABLE shape (
         REFERENCES static_agency(static_feed_id, id)
 );
 
+CREATE INDEX shape_geom_idx ON shape USING GIST (geom);
+
 CREATE TABLE stop (
     static_feed_id BIGINT REFERENCES static_feed(id),
     id VARCHAR(255) PRIMARY KEY,
@@ -191,6 +211,8 @@ CREATE TABLE stop (
 
     PRIMARY KEY(static_feed_id, id)
 );
+
+CREATE INDEX stop_geom_idx ON stop USING GIST (geom);
 
 CREATE TABLE trip (
     static_feed_id BIGINT REFERENCES static_feed(id),
@@ -285,6 +307,7 @@ CREATE TABLE vehicle_position (
 );
 
 CREATE INDEX vp_idx ON vehicle_position(real_feed_id, vehicle_id);
+CREATE INDEX vehicle_position_geom_idx ON vehicle_position USING GIST (geom);
 
 CREATE TABLE alert (
     real_feed_id BIGINT REFERENCES real_feed(id),
