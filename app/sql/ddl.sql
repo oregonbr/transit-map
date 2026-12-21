@@ -56,7 +56,7 @@ CREATE TABLE static_feed (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     url VARCHAR(255) NOT NULL,
     mdb VARCHAR(16),
-    tl VARCHAR(16),
+    tl VARCHAR(64),
     update BOOLEAN, -- do auto update?
     last_updated BIGINT DEFAULT 0,
     comments TEXT
