@@ -70,7 +70,7 @@ const upsertGTFSFeed = async (feed_id, download_new_data = true, clean_database 
         WHERE id = $1
     `
 
-    let data = await db.getMySql().query(query, [feed_id])
+    let data = await db.pgPool().query(query, [feed_id])
     let feed = data.rows[0]
     //console.log(feed)
 
@@ -149,7 +149,7 @@ async function upsertParseGTFSFeed(
     let post;
 
     try{
-        post = db.pgPool("p")
+        post = await db.pgPool().connect()
 
         await post.query("BEGIN")
         // TODO update
@@ -160,29 +160,29 @@ async function upsertParseGTFSFeed(
         let route_agency_map = {}
         let shape_route_map = {}
 
-        let main_agency_id = await updateAgency(feed_id, mysql, post)
-        await updateRoutes(feed_id, mysql, route_agency_map, main_agency_id)
-        await updateStops(feed_id, post, mysql)
-        await updateCalendar(feed_id, mysql, seconds)
-        await updateTrips(feed_id, mysql, seconds, shape_route_map, route_agency_map)
-        await updateShapes(feed_id, post, shape_route_map, route_agency_map)
-        await updateTripStops(feed_id, mysql)
+        // get a key map of timezones
+        let timezones = await com.getTimzoneMap(post);
+
+        let main_agency_id = await updateAgency(feed_id, post, timezones)
+        await updateRoutes(feed_id, post, route_agency_map, main_agency_id)
+        await updateStops(feed_id, post)
+        await updateCalendar(feed_id, post, seconds)
+        //await updateTrips(feed_id, post, seconds, shape_route_map, route_agency_map)
+        //await updateShapes(feed_id, post, shape_route_map, route_agency_map)
+        //await updateTripStops(feed_id, mysql)
 
         let setUpdated = `UPDATE ${STATIC_FEED_TABLE} 
         SET last_updated = ${seconds} 
         WHERE id = ${feed_id}`
 
-        await mysql.query(setUpdated)
+        //await mysql.query(setUpdated)
 
-        await post.query("COMMIT")
-        await mysql.commit()
+        await post.query("ROLLBACK")
     } catch(e) {
         console.error(e)
-        if(mysql) mysql.rollback()
-        if(post) post.query("ROLLBACK")
+        if(post) await post.query("ROLLBACK")
     }
     finally{
-        if(mysql) mysql.release()
         if(post) post.release()
     }
 
@@ -195,46 +195,25 @@ async function upsertParseGTFSFeed(
  * @param {int} feed_id 
  * @param {Pool} mysql 
  */
-async function updateAgency(feed_id, mysql, post){
+async function updateAgency(feed_id, post, timezones){
     let agency = await com.getGTFSFile(feed_id, "agency.txt")
-    let agencyValues;
     let posValues; 
     let main_agency_id = "1"
+    let row_count = 1;
     if(!agency){
-        agencyValues = [[feed_id, main_agency_id, null, null]];
         posValues = [feed_id, main_agency_id, null]
     }
     else {
-        let d = dp.parseAgency(feed_id, agency);
-        agencyValues = d[0]
-        posValues = d[1]
-        main_agency_id = d[2]
+        [posValues, main_agency_id, row_count] = dp.parseAgency(feed_id, agency, timezones);
     }
-    
-    let query = `
-        INSERT INTO ${STATIC_AGENCIES_TABLE}
-        (static_feed_id, id, name, timezone)
-        VALUES ?
-        ON DUPLICATE KEY UPDATE
-            name = VALUES(name),
-            timezone = VALUES(timezone)
-    `
-
-    await mysql.query(query, [agencyValues])
 
     /// postgres parse
-    let add = []
-    let p = 1;
-    const CONSTMULT = 3
-    for(let j = 0; j < (posValues.length)/ CONSTMULT; j++){
-        add.push(`($${p++},$${p++}, $${p++})`)
-    }
 
     let pquery = `
-        INSERT INTO ${STATIC_AGENCIES_TABLE}
-        (static_feed_id, agency_id, name)
-        VALUES ${add.join(',')}
-        ON CONFLICT (static_feed_id, agency_id)
+        INSERT INTO static_agency
+        (static_feed_id, id, name)
+        VALUES ${db.pgPlaceholder(row_count, 3)}
+        ON CONFLICT (static_feed_id, id)
         DO UPDATE SET
             name = EXCLUDED.name
     `
@@ -243,34 +222,35 @@ async function updateAgency(feed_id, mysql, post){
     return main_agency_id;
 }
 
-async function updateRoutes(feed_id, clients, route_agency_map, main_agency_id){
+async function updateRoutes(feed_id, pg, route_agency_map, main_agency_id){
     // get the file
     let routes = await com.getGTFSFile(feed_id, "routes.txt")
 
     // get parsed
     let routesValues = dp.parseRoutes(feed_id, routes, route_agency_map, main_agency_id);
-    let routessql = `INSERT INTO ${STATIC_ROUTES_TABLE} 
-        (static_feed_id, route_id, static_agency_id, type, short_name, long_name, color, color_text)
-        VALUES ? 
-        ON DUPLICATE KEY UPDATE
-            short_name = VALUES(short_name),
-            long_name = VALUES(long_name),
-            static_agency_id = VALUES(static_agency_id),
-            type = VALUES(type),
-            color = VALUES(color),
-            color_text = VALUES(color_text);
+    let routessql = `INSERT INTO route
+        (static_feed_id, id, static_agency_id, type, short_name, long_name, color, color_text)
+        VALUES ${db.pgPlaceholder(routesValues.length, routesValues[0].length)}
+        ON CONFLICT (static_feed_id, id)
+        DO UPDATE SET
+            short_name = EXCLUDED.short_name,
+            long_name = EXCLUDED.long_name,
+            static_agency_id = EXCLUDED.static_agency_id,
+            type = EXCLUDED.type,
+            color = EXCLUDED.color,
+            color_text = EXCLUDED.color_text;
         `
     // mysql query
-    await clients.query(routessql, [routesValues])
+    await pg.query(routessql, routesValues.flat())
 }
 
 
 /**
  * Update the calendar for agency
  * @param {integer} agency_id id of agency
- * @param {Pool} clients mysql
+ * @param {Pool} pg postgres
  */
-async function updateCalendar(feed_id, clients, seconds){
+async function updateCalendar(feed_id, pg, seconds){
     // create set
     let sid_set = new Set()
 
@@ -289,13 +269,14 @@ async function updateCalendar(feed_id, clients, seconds){
     try{
         if(calendar || calendarDates){
             let values = dp.getAllServiceIDs(feed_id, calendar, calendarDates, seconds, sid_set)
-            let mysql = `INSERT INTO ${STATIC_SERVICE_IDS_TABLE} 
-            (static_feed_id, service_id, last_updated)
-            VALUES ? 
-            ON DUPLICATE KEY UPDATE
-                last_updated = VALUES(last_updated)
+            let mysql = `INSERT INTO service
+            (static_feed_id, id, last_updated)
+            VALUES ${db.pgPlaceholder(values.length, values[0].length)}
+            ON CONFLICT (static_feed_id, id)
+            DO UPDATE SET
+                last_updated = EXCLUDED.last_updated
                 `                
-            await clients.query(mysql, [values])
+            await pg.query(mysql, values.flat)
         }
     } 
     catch(e){
@@ -306,20 +287,21 @@ async function updateCalendar(feed_id, clients, seconds){
         if(!calendarValues.length) {return}
         let calendarSQL = `INSERT INTO ${STATIC_CALENDAR_TABLE} 
             (static_feed_id, service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start, end)
-            VALUES ? 
-            ON DUPLICATE KEY UPDATE
-                monday = VALUES(monday),
-                tuesday = VALUES(tuesday),
-                wednesday = VALUES(wednesday),
-                thursday = VALUES(thursday),
-                friday = VALUES(friday),
-                saturday = VALUES(saturday),
-                sunday = VALUES(sunday),
-                start = VALUES(start),
-                end = VALUES(end)
+            VALUES ${db.pgPlaceholder(calendarDatesValues.length, calendarDatesValues[0].length)} 
+            ON CONFLICT (static_feed_id, service_id)
+            DO UPDATE SET
+                monday = EXCLUDED.monday,
+                tuesday = EXCLUDED.tuesday,
+                wednesday = EXCLUDED.wednesday,
+                thursday = EXCLUDED.thursday,
+                friday = EXCLUDED.friday,
+                saturday = EXCLUDED.saturday,
+                sunday = EXCLUDED.sunday,
+                start = EXCLUDED.start,
+                end = EXCLUDED.end
                 `
                 
-        await clients.query(calendarSQL, [calendarValues])
+        await pg.query(calendarSQL, calendarValues.flat)
     }
     
 
@@ -327,13 +309,14 @@ async function updateCalendar(feed_id, clients, seconds){
     if(calendarDates){
         let calendarDatesSQL = `INSERT INTO ${STATIC_CALENDAR_DATES_TABLE} 
             (static_feed_id, service_id, date, exception_type)
-            VALUES ? 
-            ON DUPLICATE KEY UPDATE
-                exception_type = VALUES(exception_type),
-                date = VALUES(date)
+            VALUES ${db.pgPlaceholder(calendarDatesValues.length, calendarDatesValues[0].length)}
+            ON CONFLICT (static_feed_id, service_id)
+            DO UPDATE SET
+                exception_type = EXCLUDED.exception_type,
+                date = EXCLUDED.date
                 `
 
-        if(calendarDatesValues.length){await clients.query(calendarDatesSQL, [calendarDatesValues])}
+        if(calendarDatesValues.length){await pg.query(calendarDatesSQL, calendarDatesValues.flat)}
     }
 }
 
@@ -350,13 +333,14 @@ async function updateTrips(feed_id, clients, seconds, shape_route_map, route_age
     let tripsSQL = `INSERT INTO ${STATIC_TRIPS_TABLE} 
         (static_feed_id,trip_id, route_id, service_id, block_id, shape_id, headsign, last_updated)
         VALUES ? 
-        ON DUPLICATE KEY UPDATE
-            block_id = VALUES(block_id),
-            route_id = VALUES(route_id),
-            headsign = VALUES(headsign),
-            shape_id = VALUES(shape_id),
-            service_id = VALUES(service_id),
-            last_updated = VALUES(last_updated)   `
+        ON CONFLICT (static_feed_id,trip_id)
+        DO UPDATE SET
+            block_id = EXCLUDED.block_id),
+            route_id = EXCLUDED.route_id),
+            headsign = EXCLUDED.headsign),
+            shape_id = EXCLUDED.shape_id),
+            service_id = EXCLUDED.service_id),
+            last_updated = EXCLUDED.last_updated)   `
     await clients.query(tripsSQL, [tripsValues])
 }
 
@@ -372,10 +356,10 @@ async function updateTripStops(feed_id, clients, set) {
         (static_feed_id, trip_id, sequence, stop_id, arrival, departure, stop_headsign)
         VALUES ? 
         ON DUPLICATE KEY UPDATE
-            stop_id = VALUES(stop_id),
-            arrival = VALUES(arrival),
-            departure = VALUES(departure),
-            stop_headsign = VALUES(stop_headsign)`
+            stop_id = EXCLUDED.stop_id),
+            arrival = EXCLUDED.arrival),
+            departure = EXCLUDED.departure),
+            stop_headsign = EXCLUDED.stop_headsign)`
      
     // so large, to be done in chunks for memory
     const CHUNK_SIZE = 1000;
@@ -389,9 +373,9 @@ async function updateTripStops(feed_id, clients, set) {
         (static_feed_id, trip_id, start_time, end_time, headsign)
         VALUES ?
         ON DUPLICATE KEY UPDATE
-            start_time = VALUES(start_time),
-            end_time = VALUES(end_time),
-            headsign = COALESCE(VALUES(headsign), headsign);
+            start_time = EXCLUDED.start_time),
+            end_time = EXCLUDED.end_time),
+            headsign = COALESCE(EXCLUDED.headsign), headsign);
             
             `
             
@@ -407,12 +391,12 @@ async function updateTripStops(feed_id, clients, set) {
  * @param {integer} agency_id agency id
  * @param {postgres} clientp pool
  */
-async function updateStops(feed_id, clientp, clients) {
+async function updateStops(feed_id, clientp) {
     let stops = await com.getGTFSFile(feed_id, "stops.txt");
-    let [stopData, mysqlStops] = dp.parseStops(feed_id, stops);
+    let stopData = dp.parseStops(feed_id, stops);
     try{
         const CHUNK_SIZE = 500;
-        const CONSTMULT = 4
+        const CONSTMULT = 8;
 
         //upload postgres
         for (let i = 0; i < stopData.length; i += (CHUNK_SIZE * CONSTMULT)) {
@@ -422,31 +406,21 @@ async function updateStops(feed_id, clientp, clients) {
 
             let p = 1;
             for(let j = 0; j < (chunk.length)/ CONSTMULT; j++){
-                arr.push(`($${p++}, $${p++},ST_SetSRID(ST_MakePoint($${p++}, $${p++}), 4326))`)
+                arr.push(`($${p++}, $${p++},ST_SetSRID(ST_MakePoint($${p++}, $${p++}), 4326), $${p++},$${p++},$${p++},$${p++})`)
             }
+
             const sql = `
-                INSERT INTO ${STATIC_STOPS_TABLE} (static_feed_id, stop_id, geom)
-                VALUES ${arr.join(',')}
-                ON CONFLICT (static_feed_id, stop_id)
+                INSERT INTO stop (static_feed_id, id, geom, name, code, parent, timezone)
+                VALUES ${arr.join(",")}
+                ON CONFLICT (static_feed_id, id)
                 DO UPDATE SET
-                    geom = EXCLUDED.geom
+                    geom = EXCLUDED.geom,
+                    timezone = EXCLUDED.timezone,
+                    name = EXCLUDED.name,
+                    code = EXCLUDED.code,
+                    parent = EXCLUDED.parent
                 `;
             await clientp.query(sql, chunk);
-        }
-        
-        //upload mysql
-        let mysqlStopQuery = `INSERT INTO ${STATIC_STOPS_TABLE}
-        (static_feed_id, stop_id, lng, lat, name, timezone)
-        VALUES ?
-        ON DUPLICATE KEY UPDATE
-            lng = VALUES(lng),
-            lat = VALUES(lat),
-            timezone = VALUES(timezone),
-            name = VALUES(name)`
-
-        for (let i = 0; i < mysqlStops.length; i += 500) {
-            const chunk = mysqlStops.slice(i, i + 500);
-            await clients.query(mysqlStopQuery, [chunk]);
         }
     }
     catch(e){

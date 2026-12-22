@@ -23,7 +23,7 @@ function pgPool() {
 /**
  * this function is for creating nodejs 'pg' library placeholders for inserting data
  */
-function placeholderFunction(row, columns)
+function pgPlaceholder(row, columns)
 {
     // main container to hold rows
     const stringify = [];
@@ -56,5 +56,5 @@ function placeholderFunction(row, columns)
 
 module.exports = {
     pgPool,
-	placeholderFunction
+	pgPlaceholder
 }

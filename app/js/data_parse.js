@@ -457,7 +457,7 @@ function alertsTriMetParse(feed, alertsData, timestamp){
 }
 // +++++++++++++++++++++ STATIC GTFS PARSE +++++++++++++++++
 
-function parseAgency(feed_id, data){
+function parseAgency(feed_id, data, timezones){
     data[0] = data[0].replaceAll('\"', '');
     let fl = data[0].split(regex)
 
@@ -468,11 +468,11 @@ function parseAgency(feed_id, data){
     const HAS_AGENCY_COL = (idIndex != -1)
 
     let returnValues = []
-    let postReturn= []
 
     let id_counter = 1;
 
-    let main = null
+    let main_id = null
+    let row_count = 0;
 
     for(let i = 1; i < data.length;i++){
         if(data[i] == ''){continue;}
@@ -488,18 +488,18 @@ function parseAgency(feed_id, data){
         
 
         let name = line[nameIndex]
-        let time = line[timezoneIndex];
+        let time = timezones[line[timezoneIndex]];
 
         let final_data = [feed_id, agency_id ,name, time]
         final_data = purifyArray(final_data)
 
-        if(!main) main = final_data[1]
+        if(!main_id) main_id = final_data[1]
 
-        returnValues.push(final_data)
-        postReturn.push(final_data[0], final_data[1], final_data[2])
+        returnValues.push(final_data[0], final_data[1], final_data[2])
+        row_count++;
     }
 
-    return [returnValues, postReturn, main];
+    return [returnValues, main_id, row_count];
 }
 
 function parseRoutes(feed_id, data, route_agency_map, main_agency_id) {
@@ -557,30 +557,28 @@ function parseStops(feed_id, data){
     let parentIndex = fL.indexOf("parent_station");
 
     let stopData = [];
-    let stopMysql = [];
-    let p = 1;
 
     for(let i = 1; i < data.length; i++){
         if(data[i] == ''){continue;}
         let stop = data[i].split(regex);
+        stop = purifyArray(stop);
 
-        let stopId = stop[stopIdIndex].replaceAll('\"','')
+        let stopId = stop[stopIdIndex];
         let stopLon = stop[lonIndex].replaceAll('\"','');
         let stopLat = stop[latIndex].replaceAll('\"','');
+        let code = stop[codeIndex];
+        let parent = stop[parentIndex];
 
         if(stopLon == '') stopLon = 0;
         if(stopLat == '') stopLat = 0;
         let time = (timezoneIndex !=- 1)? stop[timezoneIndex]: null
         if(time == ""){time = null}
 
-        let d = [feed_id, stopId, stopLon,stopLat, stop[nameIndex], time]
-        d = purifyArray(d)
+        let pgis_point = `'ST_SetSRID(ST_MakePoint(${Number(stopLon)}, $${Number(stopLat)}), 4326))'`
 
-        //elementReal.push(stopId);
-        stopData.push(d[0], d[1], d[2], d[3]);
-        stopMysql.push(d)
+        stopData.push(feed_id, stopId, Number(stopLon), Number(stopLat), stop[nameIndex], code, parent, time);
     }
-    return [stopData, stopMysql]
+    return stopData
 }
 function parseShapes(feed_id, data, shape_route_map, route_agency_map){
     data[0] = data[0].replaceAll("\"","")

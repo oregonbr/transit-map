@@ -399,6 +399,22 @@ async function getFetchData(feed){
     }
 }
 
+// stuff-------------
+/**
+ * Get a map of timezone name to id
+ * @param {Pool} client pg client
+ * @returns key name of timezone ids
+ */
+async function getTimzoneMap(client) {
+	let y = (await client.query("SELECT id, name FROM timezone;")).rows;
+
+	let out = {};
+	for(const row of y) {
+		out[row.name] = row.id;
+	}
+	return out;
+}
+
 // ================ SORT NORMAL==================
 function merge(leftArr, rightArr){
 	let out = []
@@ -499,5 +515,6 @@ module.exports = {
 	parseStartDate,
 	mergeSortIn,
 	mergeSort,
-	getSwiftProto
+	getSwiftProto,
+	getTimzoneMap
 }

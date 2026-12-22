@@ -81,5 +81,10 @@ app.use("/stops", stopsRouter)
 const beRouter = require("./js/router_backend.js")
 app.use("/be", beRouter)
 
+app.get("/test", async (req, res)=>{
+	await static.upsertGTFSFeed(2)
+	res.json({"sd": "ds"})
+})
+
 
 app.listen(3000, () => console.log("listening on port 3000"))
