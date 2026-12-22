@@ -1,3 +1,7 @@
+/** 
+ * this is router for stop information 
+ */
+
 const express = require('express');
 
 const db = require('../db.js');

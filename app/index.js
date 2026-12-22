@@ -79,6 +79,7 @@ app.post('/ad-login', async (req, res) => {
 
 app.use("/stops", require("./js/router_stops.js"));
 app.use("/map", require("./js/router_map.js"));
+app.use("/vehicles", require("./js/router_vehicles.js"));
 app.use("/be", require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
@@ -348,46 +349,6 @@ app.get("/agencyData", async(req, res)=>{
 
 	res.json(o)
 
-})
-
-
-app.get('/vehicles/:z/:x/:y.pbf', async (req, res)=>{
-	const z = Number(req.params.z);
-	const x = Number(req.params.x);
-	const y = Number(req.params.y);
-
-	const sql = `
-		SELECT ST_AsMVT(tile, 'vehicle_positions', 4096, 'geom') AS mvt
-		FROM (
-		SELECT
-			real_feed_id,
-			vehicle_id,
-			trip_id,
-			ST_AsMVTGeom(
-				ST_Transform(geom, 3857),
-				ST_TileEnvelope($1, $2, $3),
-				4096,
-				512,
-				true
-			) AS geom
-		FROM vehicle_position
-		WHERE geom && ST_Transform(ST_TileEnvelope($1,$2,$3), 4326)
-		 AND last_updated > NOW() - INTERVAL '90 seconds'
-		) AS tile ;
-	`;
-	res.set('Content-Type', 'application/x-protobuf');
-	res.set('Cache-Control', 'public, max-age=10');
-	res.set("Expires", "15")
-
-	try {
-		const { rows } = await db.pgPool().query(sql, [z, x, y]);
-		const tile = rows[0].mvt;
-		
-		res.status(200).send(tile || Buffer.alloc(0));
-	} catch (err) {
-		console.error(err);
-		return res.status(500).send('Tile error');
-	}
 })
 
 // get shape

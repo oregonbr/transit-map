@@ -323,7 +323,7 @@ async function getVehicles(timed = false){
 	}
 
 	// get data
-	const res = await fetch(`https://data.oregonbr.com/vehicles2?${params}`);
+	const res = await fetch(`https://data.oregonbr.com/vehicles/screen?${params}`);
 	G.mappedVehicles = await res.json();
     console.log(G.mappedVehicles)
 	placeVehicleMarkers(timed);
