@@ -7,6 +7,13 @@ module.exports = {
             watch_delay: 1000,
             ignore_watch : ["node_modules", "gtfs", "public", "private", "router"]
         },
+        {
+            script: 'cron.js',
+            name: "data-cron.obr",
+            watch: false,
+            watch_delay: 1000,
+            ignore_watch : ["node_modules", "gtfs", "public", "private", "router" ]
+        }
         // {
         //     script: 'websocket.js',
         //     watch: true,

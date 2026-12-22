@@ -275,11 +275,11 @@ async function getTokenNJT(feed){
 		
 		if(feed.type == "njt-bus"){
 			let addHours = (24 * 60 * 60) - 34
-			await db.getMySql().query(q, [UserToken, now + addHours, feed.id])
+			await db.pgPool().query(q, [UserToken, now + addHours, feed.id])
 		}
 		else if(feed.type == "njt-rail"){
 			let addHours = (3 * 60 * 60) - 34
-			await db.getMySql().query(q, [UserToken, now + addHours, feed.id])
+			await db.pgPool().query(q, [UserToken, now + addHours, feed.id])
 		}
 	}
 	else{console.error("NOT AUTHOR", feed.auth_link,e); }

@@ -319,25 +319,25 @@ async function upsertVehicles() {
         let sqlquery = `
         SELECT 
             rf.id,
-            rf.type, 
+            rf.format AS type, 
 			rf.vehicles AS link, 
-            rf.vehicle_id_position AS vehicle_id,
+            rf.vehicle_id_setup AS vehicle_id,
 			rfa.token, 
 			rfa.auth_link, 
 			rfa.valid_auth_link,
 			rfa.expires 
-        FROM ${REAL_FEED_TABLE} rf
-        LEFT JOIN real_feeds_auth rfa 
+        FROM real_feed rf
+        LEFT JOIN real_feed_auth rfa 
             ON rfa.real_feed_id = rf.id
         WHERE vehicles IS NOT NULL
-        AND enable_update = 1
+        AND update = true
        `
           
-        let [feeds] = await db.getMySql().query(sqlquery);
+        let feeds = await db.pgPool().query(sqlquery);
 
         // if the clients exist
         let o = [];
-        for (let feed of feeds){
+        for (let feed of feeds.rows){
             o.push(upsertVehicle(feed));
         }
         //return d;
@@ -346,14 +346,14 @@ async function upsertVehicles() {
 
         rt_vehicle_parse_time = performance.now() - startTime;
         rt_vehicle_parse_date = new Date()
-        com.sendToWS("rt_parse", "ok", "newVehicleParseTime", {time_ms: rt_vehicle_parse_time, date: rt_vehicle_parse_date})
+        //com.sendToWS("rt_parse", "ok", "newVehicleParseTime", {time_ms: rt_vehicle_parse_time, date: rt_vehicle_parse_date})
     }
     catch(e){
         console.error(e, new Date())
-        com.sendToWS("rt_parse", "nok", "newVehicleParseTime", {
-            message: "something went wrong",
-            error: e
-        })
+        // com.sendToWS("rt_parse", "nok", "newVehicleParseTime", {
+        //     message: "something went wrong",
+        //     error: e
+        // })
     }
     
 }
@@ -393,7 +393,7 @@ async function postVehicles(parsed, feed_id){
             arr.push(`($${c++},$${c++},$${c++},$${c++},$${c++},$${c++},TO_TIMESTAMP($${c++}),ST_SetSRID(ST_MakePoint($${c++}, $${c++}), 4326), $${c++})`)
         }
 
-        let upsert = `INSERT INTO new_vehicle_positions (real_feed_id, vehicle_id,trip_id,route_id,bearing,speed,timestamp,geom, start_date)
+        let upsert = `INSERT INTO vehicle_position (real_feed_id, vehicle_id,trip_id,route_id,bearing,speed,last_updated,geom, start_date)
         VALUES ${arr.join(',')}
         ON CONFLICT (real_feed_id, vehicle_id)
         DO UPDATE SET
@@ -401,12 +401,12 @@ async function postVehicles(parsed, feed_id){
             route_id = EXCLUDED.route_id,
             bearing = EXCLUDED.bearing,
             speed = EXCLUDED.speed,
-            timestamp = EXCLUDED.timestamp,
+            last_updated = EXCLUDED.last_updated,
             geom = EXCLUDED.geom,
             start_date = EXCLUDED.start_date;`
 
         try{
-            await db.getPost().query(upsert, chunk)
+            await db.pgPool().query(upsert, chunk)
         }catch(e){
             console.error(feed_id, "\n",e, upsert, new Date())
         }

@@ -83,7 +83,7 @@ const beRouter = require("./js/router_backend.js")
 app.use("/be", beRouter)
 
 app.get("/test", async (req, res)=>{
-	await static.upsertGTFSFeed(2)
+	await real.upsertVehicles();
 	res.json({"sd": "ds"})
 })
 
