@@ -87,10 +87,11 @@ const getAgencyFeedAttachment = async () => {
 }
 const getStaticFeedAttachments = async () => {
     let query =   `
-        SELECT sa.static_feed_id, sa.id, sa.name, ssa.parent_agency_id FROM static_agency sa
+        SELECT sa.static_feed_id, sa.id, sa.name, ssa.site_agency_id FROM static_agency sa
         LEFT JOIN static_site_agency ssa
-        ON ssa.static_feed_id = sa.static_feed_id
-        AND ssa.static_agency_id = sa.id;
+            ON ssa.static_feed_id = sa.static_feed_id
+            AND ssa.static_agency_id = sa.id
+        ORDER BY sa.static_feed_id ASC;
     `
     let d = (await db.pgPool().query(query)).rows
     return d
@@ -98,17 +99,17 @@ const getStaticFeedAttachments = async () => {
 
 const getAgencyNoFeedAttachments = async () => {
     let query = `
-        SELECT a.id, a.code FROM agencies a
+        SELECT a.id, a.code FROM agency a
 
         LEFT JOIN static_site_agency ssa
-        ON a.agency_id = ssa.parent_agency_id
-        ORDER BY a.agency_id ASC
+        ON a.id = ssa.site_agency_id
+        ORDER BY a.id ASC
     `
 
     let d=(await db.pgPool().query(query)).rows
     let cont = {}
     for(const r of d){
-        cont[r.agency_id] = r.code
+        cont[r.id] = r.code
     }
     return cont
 }

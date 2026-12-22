@@ -32,18 +32,21 @@ function populate(feeds, a){
     for(const feed of feeds){
         let main = document.createElement("tr")
         main.id = `static*${feed.id}`
+        main.classList.add("highlight")
 
         let id = createCell(feed.static_feed_id)
 
         let agency_id = createCell(feed.id)
         let name= createCell(feed.name)
 
-        let cur = createCell(feed.parent_agency_id)
+        let currenttext = (feed.site_agency_id)? feed.site_agency_id : "N/A"
+
+        let cur = createCell(currenttext)
     
         let options = []
         options.push(createSelectorOptions(null, ''))
         for(const [key, value] of Object.entries(a)){
-            options.push(createSelectorOptions(key, key, value))
+            options.push(createSelectorOptions(key, value, key))
         }
 
         let sele = createSelector(`selector*${feed.static_feed_id}*${feed.id}`, options)

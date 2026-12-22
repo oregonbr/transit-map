@@ -1,0 +1,17 @@
+module.exports = {
+    apps : [
+        {
+            script: 'index.js',
+            name: "data.obr",
+            watch: true,
+            watch_delay: 1000,
+            ignore_watch : ["node_modules", "gtfs", "public", "private", "router"]
+        },
+        // {
+        //     script: 'websocket.js',
+        //     watch: true,
+        //     watch_delay: 1000,
+        //     ignore_watch : ["node_modules", "gtfs", "public", "private", "router" ]
+        // }
+    ]
+};

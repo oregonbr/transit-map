@@ -339,48 +339,6 @@ app.post("/be/ud/agency/add", async (req, res) => {
 	await db.getMySql().query(y, [code, title, title_short, mdb, tl,country, region,zone])
 })
 
-app.post('/be/ud/static_feed/attachments', async (req, res)=>{
-	let {updates} = req.body
-	try {
-
-		let query = `INSERT INTO static_site_agency 
-		(static_feed_id, static_agency_id, parent_agency_id)
-		VALUES ?
-		ON DUPLICATE KEY UPDATE
-			parent_agency_id = VALUES(parent_agency_id)
-		 `
-
-		await db.getMySql().query(query, [updates])
-
-		res.json({status:"ok"})
-
-	} catch(e) {
-		console.error(e)
-		res.json({status:"nok"})
-	}
-})
-
-app.post('/be/ud/real/feed_attachments', async (req, res)=>{
-	let updates = req.body.updates
-	try {
-
-		let query = `INSERT INTO ${REAL_FEED_TABLE} 
-		(id, parent_static_id)
-		VALUES ?
-		ON DUPLICATE KEY UPDATE
-			parent_static_id =VALUES(parent_static_id)
-		 `
-
-		await db.getMySql().query(query, [updates])
-
-		res.json({status:"ok"})
-
-	} catch(e) {
-		console.error(e)
-		res.json({status:"nok"})
-	}
-})
-
 /****************************************************************
  * 							INFO GETTERS						*
  ****************************************************************/
@@ -888,41 +846,38 @@ app.post("/getStopArrivals", async(req, res)=>{
 
 app.get("/agencies/main", async(req, res)=>{
 	let q = `
-		SELECT rf.id AS real_feed_id, ssa.parent_agency_id
-		FROM real_feeds rf
+		SELECT rf.id AS real_feed_id, ssa.site_agency_id
+		FROM real_feed rf
 
 		JOIN static_site_agency ssa
-		ON (
-			rf.parent_static_id = ssa.static_feed_id
-			AND
-			rf.parent_static_agency_id IS NULL
-			)
-		OR (
+		ON  (
 			rf.parent_static_id = ssa.static_feed_id
 			AND rf.parent_static_agency_id = ssa.static_agency_id
 		)
 	`
-	let mysql = await db.getClient('s')
-	let [o] = await mysql.query(q)
+	let mysql = await db.pgPool().connect();
+	let o = await mysql.query(q)
 
 	let agency_real_site_map = {}
-	for(const r of o){
+	for(const r of o.rows){
 		agency_real_site_map[r.real_feed_id] = r.parent_agency_id
 	}
 
 	const agency_query = `
-		SELECT a.agency_id, a.code, a.title, a.title_short, a.color, a.timezone, ssa.static_feed_id FROM agencies a
+		SELECT a.id, a.code, a.title, a.title_short, a.color, t.name, ssa.static_feed_id FROM agency a
 		LEFT JOIN static_site_agency ssa
-			ON ssa.parent_agency_id = a.agency_id
+			ON ssa.site_agency_id = a.id
+		LEFT JOIN timezone t
+			ON t.id = a.timezone_id
 
 		`;
-	const [a] = await mysql.query(agency_query)
+	const a = await mysql.query(agency_query)
 	mysql.release()
 
 	let agencies = {}
-	for(const agency of a){
-		agencies[agency.agency_id] = agency
-		delete agencies[agency.agency_id].agency_id
+	for(const agency of a.rows){
+		agencies[agency.id] = agency
+		delete agencies[agency.id].id
 	}
 	res.json({agencies, agency_real_site_map})
 
