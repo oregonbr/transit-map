@@ -707,7 +707,7 @@ app.get('/vehicles2', async (req, res)=>{
 			// 	routeQuery, 
 			// 	routes_values.flat()
 			// )
-			hold.push(t)
+			//hold.push(t)
 		}
 		const results = await Promise.all(hold)
 		let index = 0

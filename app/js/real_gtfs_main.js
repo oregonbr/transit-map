@@ -6,7 +6,7 @@ const {Worker} = require("worker_threads")
 const trips_worker = new Worker("./worker.js")
 
 
-const REAL_FEED_TABLE = "real_feeds"
+const REAL_FEED_TABLE = "real_feed"
 const RT_TRIPS = "rt_trip_stops"
 const RT_ALERTS = "alerts"
 const RT_ALERTS_INFORMED = "alerts_informed"
@@ -318,14 +318,14 @@ async function upsertVehicles() {
     try{
         let sqlquery = `
         SELECT 
-            rf.id,
+            rf.id::integer,
             rf.format AS type, 
 			rf.vehicles AS link, 
             rf.vehicle_id_setup AS vehicle_id,
 			rfa.token, 
 			rfa.auth_link, 
 			rfa.valid_auth_link,
-			rfa.expires 
+			rfa.expires::bigint
         FROM real_feed rf
         LEFT JOIN real_feed_auth rfa 
             ON rfa.real_feed_id = rf.id
