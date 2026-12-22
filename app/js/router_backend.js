@@ -12,7 +12,7 @@ const beudRouter = require("./router_be_update.js")
 router.use("/ud", beudRouter)
 
 router.get("/agencies", async (req, res )=> {
-    let ageQuery = "SELECT * FROM agency";
+    let ageQuery = "SELECT * FROM agency ORDER BY id";
     try {
         let o = await db.pgPool().query(ageQuery)
         console.log(o)
@@ -43,7 +43,7 @@ router.post('/agency', async (req, res) => {
 })
 
 router.get('/static_feeds', async (req, res) => {
-    let ageQuery = `SELECT * FROM static_feed`;
+    let ageQuery = `SELECT * FROM static_feed ORDER BY id`;
     try {
         let o = await db.pgPool().query(ageQuery)
         res.status(200).json(o.rows)

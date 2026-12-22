@@ -574,8 +574,6 @@ function parseStops(feed_id, data){
         let time = (timezoneIndex !=- 1)? stop[timezoneIndex]: null
         if(time == ""){time = null}
 
-        let pgis_point = `'ST_SetSRID(ST_MakePoint(${Number(stopLon)}, $${Number(stopLat)}), 4326))'`
-
         stopData.push(feed_id, stopId, Number(stopLon), Number(stopLat), stop[nameIndex], code, parent, time);
     }
     return stopData

@@ -8,8 +8,14 @@ const router = express.Router();
 
 router.post('/static_feed/parse', async (req, res) =>{
 	let id = req.body.static_feed_id
-	static.upsertGTFSFeed(id)
+	s.upsertGTFSFeed(id)
 	res.json({status:"ok"})
+})
+
+router.post('/static_feeds/all', async (req, res) => {
+    let {download_new_data, clean_database} = req.body
+    s.upsertGTFSFeeds(download_new_data, clean_database)
+    res.json({status:"ok"})
 })
 
 module.exports = router;
