@@ -31,6 +31,7 @@ CREATE TABLE timezone (
 -- add fk
 ALTER TABLE agency ADD CONSTRAINT fk_agency_timezone
 FOREIGN KEY (timezone_id) REFERENCES timezone(id);
+CREATE UNIQUE INDEX timezone_name_idx ON timezone(name);
 
 CREATE TABLE vehicle (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
