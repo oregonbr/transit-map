@@ -10,7 +10,7 @@ export function placeVehicleMarkers(timed = false){
 	const currentUTC = Math.floor(Date.now() / 1000);
 	//console.log(G.mappedVehicles)
 	for(let v of G.mappedVehicles){
-		let real_feed_id = v.real_feed_id		
+		let {real_feed_id, lon, lat} = v;		
 		let v_id = v.vehicle_id
 		const time = (Math.floor(new Date(v.timestamp).getTime()) / 1000);
 		//console.log("d", time - currentUTC, time ,currentUTC, v.last_updated)
@@ -27,9 +27,6 @@ export function placeVehicleMarkers(timed = false){
              v_id = v_id.split("_")
              v_id = v_id[2]
          }
-
-		let lon = v.lon;
-		let lat = v.lat;
 
 		let trip_type = 3;	// default to bus for lights
 		let trip_short_name = null

@@ -80,6 +80,7 @@ app.post('/ad-login', async (req, res) => {
 app.use("/stops", require("./js/router_stops.js"));
 app.use("/map", require("./js/router_map.js"));
 app.use("/vehicles", require("./js/router_vehicles.js"));
+app.use("/trips", require("./js/router_trips.js"));
 app.use("/be", require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
@@ -354,14 +355,13 @@ app.get("/agencyData", async(req, res)=>{
 // get shape
 app.post("/shape", async (req, res) => {
 	const {static_feed_id, shape_id} = req.body;
-	console.log(static_feed_id,shape_id, req.body)
 	let result;
 	try{
 		let shapesQuery = `
 				SELECT ST_AsGeoJSON(geom) AS geojson
 				FROM shape
 				WHERE static_feed_id = $1
-				AND shape_id = $2`
+				AND id = $2`
 
 		result = await db.pgPool().query(shapesQuery, [static_feed_id, shape_id]);
 	}
@@ -374,332 +374,134 @@ app.post("/shape", async (req, res) => {
 
 // get vehicles in bounding box
 // will not return geojson!
-app.get('/vehicles', async (req, res)=>{
+// app.get('/vehicles', async (req, res)=>{
 	
-	const [minLng, minLat, maxLng, maxLat ] = req.query.bbox.split(",");
-	const {onScreen, selected, stale_time} = req.query;
-	//console.log(req.query)
+// 	const [minLng, minLat, maxLng, maxLat ] = req.query.bbox.split(",");
+// 	const {onScreen, selected, stale_time} = req.query;
+// 	//console.log(req.query)
 
-	let or = '';
-	let conditions = []
-	let values = []
-	// bbox
-	values.push(minLng, minLat, maxLng, maxLat);
-	conditions.push(`(geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
+// 	let or = '';
+// 	let conditions = []
+// 	let values = []
+// 	// bbox
+// 	values.push(minLng, minLat, maxLng, maxLat);
+// 	conditions.push(`(geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
 
-	// optional
-	if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
-	if(stale_time){values.push(Number(stale_time)*60);
-		conditions.push(`vp.timestamp >= NOW() - ($${values.length} * INTERVAL '1 second')`);}
+// 	// optional
+// 	if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
+// 	if(stale_time){values.push(Number(stale_time)*60);
+// 		conditions.push(`vp.timestamp >= NOW() - ($${values.length} * INTERVAL '1 second')`);}
 
-	if(selected){
-		let d = selected.split('-');
-		let real_feed_id = Number(d[0]);
-		let vehicle_id = d[1];
-		values.push(real_feed_id, vehicle_id)
-		or = `OR (real_feed_id = $${values.length -1}::integer AND vehicle_id = $${values.length}::text)`
+// 	if(selected){
+// 		let d = selected.split('-');
+// 		let real_feed_id = Number(d[0]);
+// 		let vehicle_id = d[1];
+// 		values.push(real_feed_id, vehicle_id)
+// 		or = `OR (real_feed_id = $${values.length -1}::integer AND vehicle_id = $${values.length}::text)`
 
-	}
+// 	}
 
-    const query = `
-		SELECT
-			real_feed_id,
-			vehicle_id,
-			trip_id,
-			route_id,
-			bearing,
-			timestamp,
-			start_date,
-			ST_X(geom) AS lon,
-			ST_Y(geom) AS lat
-		FROM vehicle_position vp
-		LEFT JOIN real_feed rf
-			ON rf.id = vp.real_feed_id
-		WHERE (${conditions.join(" AND ")})
-		${or}
-    `;
-	//console.log(query)
-	let postgre;
-	let result
-	try{
-		result = await db.pgPool().query(query, values);
+//     const query = `
+// 		SELECT
+// 			real_feed_id,
+// 			vehicle_id,
+// 			trip_id,
+// 			route_id,
+// 			bearing,
+// 			timestamp,
+// 			start_date,
+// 			ST_X(geom) AS lon,
+// 			ST_Y(geom) AS lat
+// 		FROM vehicle_position vp
+// 		LEFT JOIN real_feed rf
+// 			ON rf.id = vp.real_feed_id
+// 		WHERE (${conditions.join(" AND ")})
+// 		${or}
+//     `;
+// 	//console.log(query)
+// 	let postgre;
+// 	let result
+// 	try{
+// 		result = await db.pgPool().query(query, values);
 		
-	}
-	catch(e){
-		console.error(e, query);
-		return res.status(500).send('Tile error');
-	}
-	finally{
-		if(postgre) postgre.release();
-	}
+// 	}
+// 	catch(e){
+// 		console.error(e, query);
+// 		return res.status(500).send('Tile error');
+// 	}
+// 	finally{
+// 		if(postgre) postgre.release();
+// 	}
 
-	// FINAL JSON	
-	let returnJson = {
-		vehicles: result.rows
-	}
+// 	// FINAL JSON	
+// 	let returnJson = {
+// 		vehicles: result.rows
+// 	}
 
-	// if data was recieved
-	if (!result) {return res.json(returnJson)};
+// 	// if data was recieved
+// 	if (!result) {return res.json(returnJson)};
 
-	// get trip_ids
-	let trips_set = new Set()
-	for(const row of result.rows){
-		if(row.trip_id != null){
-			let o = row.real_feed_id+ "*" +row.trip_id
-			trips_set.add(o);
-		}
-	}
-	// get trip data
-	if(trips_set.size){
-		let pairs = []
-		for(const key of trips_set){
-			const [real_feed_id, trip_id] = key.split("*");
-  			pairs.push([Number(real_feed_id), trip_id]);
-		}
+// 	// get trip_ids
+// 	let trips_set = new Set()
+// 	for(const row of result.rows){
+// 		if(row.trip_id != null){
+// 			let o = row.real_feed_id+ "*" +row.trip_id
+// 			trips_set.add(o);
+// 		}
+// 	}
+// 	// get trip data
+// 	if(trips_set.size){
+// 		let pairs = []
+// 		for(const key of trips_set){
+// 			const [real_feed_id, trip_id] = key.split("*");
+//   			pairs.push([Number(real_feed_id), trip_id]);
+// 		}
 
-		const placeholders = pairs.map(() => "(?, ?)").join(",");
-		const values = pairs.flat();
-		let mysql;
-		try{
-			// const [tripRows] = await db.getMySql().query(`
-			// SELECT 
-			// 	t.static_feed_id,
-			// 	t.trip_id, 
-			// 	t.route_id, 
-			// 	t.block_id,
-			// 	t.shape_id,
-			// 	t.headsign,
-			// 	t.start_time,
-			// 	t.end_time,
-			// 	r.short_name, 
-			// 	r.long_name,
-			// 	r.type,
-			// 	r.color,
-			// 	r.color_text,
-			// 	EXISTS (
-			// 		SELECT 1
-			// 		FROM alerts_informed ai
-			// 		WHERE rf.parent_static_id = t.static_feed_id
-			// 		AND ai.route_id = t.route_id
-			// 	) AS has_alert
+// 		const placeholders = pairs.map(() => "(?, ?)").join(",");
+// 		const values = pairs.flat();
+// 		let mysql;
+// 		try{
+// 			// const [tripRows] = await db.getMySql().query(`
+// 			// SELECT 
+// 			// 	t.static_feed_id,
+// 			// 	t.trip_id, 
+// 			// 	t.route_id, 
+// 			// 	t.block_id,
+// 			// 	t.shape_id,
+// 			// 	t.headsign,
+// 			// 	t.start_time,
+// 			// 	t.end_time,
+// 			// 	r.short_name, 
+// 			// 	r.long_name,
+// 			// 	r.type,
+// 			// 	r.color,
+// 			// 	r.color_text,
+// 			// 	EXISTS (
+// 			// 		SELECT 1
+// 			// 		FROM alerts_informed ai
+// 			// 		WHERE rf.parent_static_id = t.static_feed_id
+// 			// 		AND ai.route_id = t.route_id
+// 			// 	) AS has_alert
 
-			// FROM trips t
-			// JOIN routes r
-			// 	ON t.static_feed_id = r.static_feed_id
-			// 	AND t.route_id = r.route_id
-			// JOIN real_feeds rf
-			// 	ON rf.parent_static_id = t.static_feed_id
+// 			// FROM trips t
+// 			// JOIN routes r
+// 			// 	ON t.static_feed_id = r.static_feed_id
+// 			// 	AND t.route_id = r.route_id
+// 			// JOIN real_feeds rf
+// 			// 	ON rf.parent_static_id = t.static_feed_id
 
-			// WHERE (rf.id, t.trip_id) IN (${placeholders})
-			// ORDER BY t.trip_id;
-			// `, values);
-			// returnJson.trips = tripRows
-		}
-		catch(e){
-			console.error("Mysql vehicle trips fetch \n" ,e)
-		}
-	}
-    res.json(returnJson);
-})
+// 			// WHERE (rf.id, t.trip_id) IN (${placeholders})
+// 			// ORDER BY t.trip_id;
+// 			// `, values);
+// 			// returnJson.trips = tripRows
+// 		}
+// 		catch(e){
+// 			console.error("Mysql vehicle trips fetch \n" ,e)
+// 		}
+// 	}
+//     res.json(returnJson);
+// })
 
-app.get('/vehicles2', async (req, res)=>{
-	
-	const [minLng, minLat, maxLng, maxLat ] = req.query.bbox.split(",");
-	const {onScreen, selected, stale_time} = req.query;
-	//console.log(req.query)
-
-	let or = '';
-	let conditions = []
-	let values = []
-	// bbox
-	values.push(minLng, minLat, maxLng, maxLat);
-	conditions.push(`(geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
-
-	// optional
-	if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
-	if(stale_time){values.push(Number(stale_time)*60);
-		conditions.push(`vp.last_updated >= NOW() - ($${values.length} * INTERVAL '1 second')`);}
-
-	if(selected){
-		let d = selected.split('-');
-		let real_feed_id = Number(d[0]);
-		let vehicle_id = d[1];
-		values.push(real_feed_id, vehicle_id)
-		or = `OR (real_feed_id = $${values.length -1}::integer AND vehicle_id = $${values.length}::text)`
-
-	}
-
-    const query = `
-		SELECT
-			real_feed_id,
-			parent_static_id::integer AS s_id,
-			vehicle_id,
-			trip_id,
-			route_id,
-			bearing,
-			last_updated,
-			start_date,
-			ST_X(geom) AS lon,
-			ST_Y(geom) AS lat
-		FROM vehicle_position vp
-		LEFT JOIN real_feed rf
-			ON rf.id = vp.real_feed_id
-		WHERE (${conditions.join(" AND ")})
-		${or}
-    `;
-	let vehicles
-	try{
-		vehicles = await db.pgPool().query(query, values);
-		vehicles = vehicles.rows
-		if (!vehicles) {return res.status().json([]);};
-	}
-	catch(e){
-		console.error(e, query);
-		return res.status(500).send('Tile error');
-	}
-
-	// get trip_ids
-	const trips_map = new Map()
-	const routes_map = new Map()
-	for(const row of vehicles){
-		if(row.trip_id){
-			const key = row.s_id+ "*" +row.trip_id;
-			//console.log(row.s_id, typeof row.s_id);
-			trips_map.set(key, [Number(row.s_id), row.trip_id])
-		}
-		else if(row.route_id){
-			const key = row.s_id+"*"+row.route_id;
-			routes_map.set(key, [row.s_id, row.route_id])
-		}
-	}
-
-	let trips_values =[...trips_map.values()]
-	let routes_values = [...routes_map.values()]
-
-	const tripPH = trips_values.map(() => "(?,?)").join(",");
-	const routePH = routes_values.map(() => "(?,?)").join(",");
-
-	let mysql;
-	let trips_data= [];
-	let route_data= [];
-	let tripQuery= ''
-	let routeQuery  =''
-	try{
-		let hold =[]
-		//mysql = await db.getClient("s")
-		
-		if(trips_values.length){
-			tripQuery = `SELECT 
-				t.static_feed_id AS s_id,
-				t.trip_id AS t_id, 
-				t.route_id AS r_id, 
-				t.block_id,
-				t.shape_id,
-				t.headsign,
-				r.short_name, 
-				r.long_name,
-				r.type,
-				r.color,
-				r.color_text,
-				EXISTS (
-					SELECT 1
-					FROM alerts_informed ai
-					LEFT JOIN real_feeds rf
-						ON rf.id = ai.real_feed_id
-					WHERE rf.parent_static_id = t.static_feed_id
-						AND ai.route_id = t.route_id
-				) AS has_alert
-
-			FROM trips t
-			JOIN routes r
-				ON r.static_feed_id = t.static_feed_id
-				AND r.route_id = t.route_id
-			WHERE (t.static_feed_id, t.trip_id) IN (${tripPH})
-			ORDER BY t.trip_id;`
-			// let p = mysql.query(
-			// 	tripQuery, 
-			// 	trips_values.flat()
-			// );
-			//hold.push(p)
-
-		}
-		if(routes_values.length){
-			routeQuery = `
-				SELECT 
-					r.static_feed_id AS s_id,
-					r.route_id AS id,
-					r.short_name, 
-					r.long_name,
-					r.type,
-					r.color,
-					r.color_text,
-					EXISTS (
-						SELECT 1
-						FROM alerts_informed ai
-						LEFT JOIN real_feeds rf
-							ON rf.id = ai.real_feed_id
-						WHERE rf.parent_static_id = r.static_feed_id
-							AND ai.route_id = r.route_id
-					) AS has_alert
-				FROM routes r
-				JOIN real_feeds rf
-					ON rf.parent_static_id = r.static_feed_id
-				WHERE (r.static_feed_id, r.route_id) IN (${routePH})
-				ORDER BY r.route_id;`
-			
-			// let t = mysql.query(
-			// 	routeQuery, 
-			// 	routes_values.flat()
-			// )
-			//hold.push(t)
-		}
-		const results = await Promise.all(hold)
-		let index = 0
-		//if(trips_values.length){trips_data = results[index++][0];}
-		//if(routes_values.length){route_data = results[index][0]}
-
-	}
-	catch(e){
-		console.error("vehicles error, 3434", e)
-		res.status(500).json([])
-		return;
-	}
-	finally{
-		if(mysql) mysql.release()
-	}
-
-	let full_trips_map = new Map()
-	for(const t of trips_data){
-		const key = t.s_id + "*"+t.t_id;
-		full_trips_map.set(key, t)
-	}
-
-	let full_routes_map = new Map()
-	for(const r of route_data){
-		const key = r.s_id + "*"+r.id
-		full_routes_map.set(key, r)
-	}
-
-	const vehiclesOut = vehicles.map(v => {;
-		if(v.trip_id){
-			let o = full_trips_map.get(v.s_id +"*"+v.trip_id)
-			if(!o) return v;
-			let {s_id,t_id,r_id,block_id,shape_id,headsign,short_name,long_name,type,color,color_text, has_alert} = o
-			let route = {s_id,id:r_id, short_name,long_name,type,color,color_text, has_alert}
-			 
-			let trip = {s_id,id:t_id,block_id, shape_id,headsign}
-			v = {...v, trip, route}
-		}
-		else if(v.route_id) {
-			let route = full_routes_map.get(v.s_id +"*"+v.route_id)
-			if(!route) return v;
-			v = {...v, route}
-		}
-		return v;
-	});
-
-    res.status(200).json(vehiclesOut);
-})
 
 // get arrival at a stop
 app.post("/getStopArrivals", async(req, res)=>{

@@ -56,7 +56,7 @@ export default class VehiclePopup {
 
 		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
 		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let updated = this.createLastUpdated(clicked.timestamp)
+		let updated = this.createLastUpdated(clicked.last_updated)
 
 		main.append(head, title, v_id,updated)
 
@@ -77,7 +77,7 @@ export default class VehiclePopup {
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let block = this.createBlockId(clicked.s_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
-		let updated = this.createLastUpdated(clicked.timestamp)
+		let updated = this.createLastUpdated(clicked.last_updated)
 		let delay = this.createDelay(clicked.trip)
 
 		main.append(headsign, title, v_id,block, alerts,delay, updated)
@@ -94,7 +94,7 @@ export default class VehiclePopup {
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
 
-		let updated = this.createLastUpdated(clicked.timestamp)
+		let updated = this.createLastUpdated(clicked.last_updated)
 
 		main.append(headsign, title, v_id,alerts, updated)
 		
@@ -110,7 +110,7 @@ export default class VehiclePopup {
 		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let block = this.createBlockId(clicked.s_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
-		let updated = this.createLastUpdated(clicked.timestamp)
+		let updated = this.createLastUpdated(clicked.last_updated)
 
 		main.append(headsign, title, v_id,block, updated)
 		this.popup.setDOMContent(main)

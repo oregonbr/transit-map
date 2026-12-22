@@ -101,18 +101,22 @@ function vehicleTriMetParse(feed, data){
         if(v.expires < cur_time){
             continue;
         }
-    
+        // get vehicle id
         let vId = v.vehicleID;
 
+        // if duplicate, move on
         if(inVeh.has(vId)){continue;}
-        inVeh.add(vId)
+        inVeh.add(vId) // add to set
 
         let r = v.routeNumber;   // routes
         let tId = null;
         let tStart = null;
 
+        // keep track if dead heading to no add trip id
+        const IS_DEADHEADING = (r == '921' || r == '922')
+
         // check if on route
-        if(r != 921 || r != 922){
+        if(!IS_DEADHEADING){
             tId = v.tripID;
             tStart = com.epochToYMD(v.serviceDate).join('');
         }

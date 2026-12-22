@@ -1,3 +1,62 @@
+/**
+ * Basic get api request
+ * @param {String} link Link to fetch data from
+ * @returns JSON
+ */
+async function fetchGet(link) {
+    return new Promise ((res, rej)=>{
+        fetch(link).then(responce => {
+            if (!responce.ok) {console.log(`HTTP error! status: ${responce.status}`, link);}
+			return responce.json();
+        })
+        .then(json => {
+            res(json); // return result
+        })
+        .catch(e => {
+            // reject result
+            console.error(e)
+            rej(e);
+        })
+    })
+}
+
+/**
+ * Get backend data
+ * @param {String} route to backend endpoint
+ * @returns json data
+ */
+export async function fetchGetBackend(route) {
+    return await fetchGet(`https://data.oregonbr.com/` + route)
+}
+
+async function fetchPost(link, params) {
+    const postData = JSON.stringify(params);
+    return new Promise ((res, rej)=>{
+        fetch(link, {
+            method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: postData
+        })
+        .then(responce => {
+            if (!responce.ok) {console.log(`HTTP error! status: ${responce.status}`, link);}
+			return responce.json();
+        })
+        .then(json => {
+            res(json); // return result
+        })
+        .catch(e => {
+            // reject result
+            console.error(e)
+            rej(e);
+        })
+    })
+}
+
+export async function fetchPostBackend(route, params) {
+    return await fetchPost(`https://data.oregonbr.com/` + route, params)
+}
+
+
 async function getLink(link, params)
 {
 	const postData = JSON.stringify(params);

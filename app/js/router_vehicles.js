@@ -77,21 +77,33 @@ router.get('/screen', async (req, res) => {
             real_feed_id::integer,
             sf.id::integer AS static_feed_id,
             vehicle_id,
-            vp.trip_id,
-            COALESCE(vp.route_id, trip.route_id) AS route_id,
             bearing,
             vp.last_updated,
-            start_date,
+            start_date::text,
             ST_X(geom) AS lon,
             ST_Y(geom) AS lat,
-            COALESCE(route_mod.short_name, route.short_name) AS route_short_name,
-            COALESCE(route_mod.long_name, route.long_name) AS route_long_name,
-            COALESCE(route_mod.color, route.color) AS route_color,
-            COALESCE(route_mod.color_text, route.color_text) AS route_color_text,
-            COALESCE(route_mod.type, route.type) AS route_type,
-            trip.block_id AS trip_block_id,
-            trip.headsign AS trip_headsign,
-            trip.shape_id AS trip_shape_id
+            CASE -- build a trip element
+                WHEN vp.trip_id IS NOT NULL THEN
+                    jsonb_build_object (
+                        'id', vp.trip_id,
+                        'block_id', trip.block_id,
+                        'headsign', trip.headsign,
+                        'shape_id', trip.shape_id
+                    )
+                ELSE NULL
+            END AS trip,
+            CASE -- build route element
+                WHEN COALESCE(vp.route_id, trip.route_id) IS NOT NULL THEN
+                    jsonb_build_object (
+                        'id', COALESCE(vp.route_id, trip.route_id),
+                        'short_name', COALESCE(route_mod.short_name, route.short_name),
+                        'long_name', COALESCE(route_mod.long_name, route.long_name),
+                        'color', COALESCE(route_mod.color, route.color),
+                        'color_text', COALESCE(route_mod.color_text, route.color_text),
+                        'type', COALESCE(route_mod.type, route.type)
+                )
+                ELSE NULL
+            END AS route
         FROM vehicle_position vp
         LEFT JOIN real_feed rf
             ON rf.id = vp.real_feed_id

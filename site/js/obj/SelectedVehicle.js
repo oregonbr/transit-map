@@ -42,9 +42,12 @@ export default class SelectedVehicle {
 			vehiclePopup.setLngLat([this.lon, this.lat])
 			vehiclePopup.openPopup();
 
+			let static_feed_id = this.static_feed_id;
+			let shape_id = this.trip.shape_id;
+
 			let col = []
 			col.push(util.getClickedVehicleInfo(this.route.s_id, this.trip.id, this.start_date, this.vehicle_id))
-			col.push(util.getClickedVehicleShape(this.s_id, this.trip.shape_id))
+			col.push(util.fetchPostBackend("/shape",{static_feed_id, shape_id}))
 			let [trip_content, shape] = await Promise.all(col)
 
 			this.trip_content = trip_content;
