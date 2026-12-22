@@ -303,7 +303,7 @@ CREATE TABLE vehicle_position (
     trip_id VARCHAR(255),
     route_id VARCHAR(255),
     start_date INTEGER,
-    speed DOUBLE PRECISION,
+    speed real,
     bearing real,
     geom geometry(Point, 4326),
     site_vehicle_id BIGINT REFERENCES vehicle(id),
