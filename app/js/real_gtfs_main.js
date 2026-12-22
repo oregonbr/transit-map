@@ -25,18 +25,18 @@ async function upsertTrips(){
     // get agencies to parse
     let sqlquery = `
         SELECT 
-            rf.id,
-            rf.type, 
+            rf.id ::integer,
+            rf.format AS type, 
 			rf.trips AS link, 
 			rfa.token, 
 			rfa.auth_link, 
 			rfa.valid_auth_link,
 			rfa.expires 
-        FROM ${REAL_FEED_TABLE} rf
-        LEFT JOIN real_feeds_auth rfa 
+        FROM real_feed rf
+        LEFT JOIN real_feed_auth rfa 
             ON rfa.real_feed_id = rf.id
         WHERE trips IS NOT NULL
-        AND enable_update = 1
+        AND update = true
     `
     const seconds = Math.floor(Date.now() / 1000); // get epoch time as timestamp for trips
     const date = new Date();
@@ -45,15 +45,13 @@ async function upsertTrips(){
     //console.time("tripsParse-"+date);
     let mysql;
     try{
-        mysql = await db.getClient("s")
-        let [feeds] = await mysql.query(sqlquery)
+        mysql = await db.pgPool().connect();
+        let feeds = await mysql.query(sqlquery)
 
         let d = [];
-        for(feed of feeds){
+        for(let feed of feeds.rows){
             let o;
-            try{
-                o = upsertTrip(feed, seconds, mysql)
-            }
+            try {o = upsertTrip(feed, seconds, mysql)}
             catch(e){
                 console.error("Real Feed ID:",feed.id, "\n",e, new Date())
             }
@@ -122,26 +120,26 @@ async function upsertTrip(feed, seconds, mysql) {
     
 }
 
-async function postTrips(data, feed_id, mysql){
-    let upsertQuery = `
-        INSERT INTO ${RT_TRIPS} 
-        (real_feed_id, trip_id, trip_tag, stop_sequence, stop_id, arrival_time, departure_time, last_updated)
-        VALUES ?
-        ON DUPLICATE KEY UPDATE
-            arrival_time=VALUES(arrival_time),
-            departure_time=VALUES(departure_time),
-            last_updated=VALUES(last_updated);
-    `
+async function postTrips(data, feed_id, mysql){        
     try{
         //perform in chuncks
         const CHUNK_SIZE = 500
-        if(data.length > CHUNK_SIZE){
-            for (let i = 0; i < data.length; i += CHUNK_SIZE) {
-                const chunk = data.slice(i, i + CHUNK_SIZE);
-                await mysql.query(upsertQuery, [chunk]);
-            }
+        for (let i = 0; i < data.length; i += CHUNK_SIZE) {
+            const chunk = data.slice(i, i + CHUNK_SIZE);
+
+            let upsertQuery = `
+                INSERT INTO trip_update
+                (real_feed_id, trip_id, trip_tag, sequence, stop_id, new_arrival_time, new_departure_time, last_updated)
+                VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}
+                ON CONFLICT (real_feed_id, trip_id, trip_tag, sequence, stop_id)
+                DO UPDATE SET
+                    new_arrival_time=EXCLUDED.new_arrival_time,
+                    new_departure_time=EXCLUDED.new_departure_time,
+                    last_updated=EXCLUDED.last_updated;
+            `
+
+            await mysql.query(upsertQuery, chunk.flat());
         }
-        else{await mysql.query(upsertQuery, [data])}
     }
     catch(e){
         console.error("trips usert error, real feed:", feed_id, e, new Date())

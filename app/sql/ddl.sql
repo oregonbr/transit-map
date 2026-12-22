@@ -349,15 +349,15 @@ CREATE INDEX informed_route ON alert_informed(real_feed_id, route_id);
 CREATE TABLE trip_update (
     real_feed_id BIGINT REFERENCES real_feed(id),
     trip_id VARCHAR(255),
-    sequence INTEGER NOT NULL DEFAULT -1,
     trip_tag VARCHAR(64) NOT NULL,
+    sequence INTEGER NOT NULL DEFAULT -1,
     stop_id  VARCHAR(255) DEFAULT '',
     new_arrival_time BIGINT,
     new_departure_time BIGINT,
     arrival_delay int DEFAULT NULL,
     departure_delay INT DEFAULT NULL,
     last_updated BIGINT NOT NULL,
-    PRIMARY KEY(real_feed_id, trip_id, sequence, trip_tag, stop_id)
+    PRIMARY KEY(real_feed_id, trip_id, trip_tag, sequence, stop_id)
 );
 
 CREATE INDEX trip_up_idx ON trip_update(real_feed_id, trip_id, new_departure_time);

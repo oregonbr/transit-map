@@ -84,7 +84,7 @@ app.use("/trips", require("./js/router_trips.js"));
 app.use("/be", require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
-	await real.upsertVehicles();
+	await real.upsertTrips();
 	res.json({"sd": "ds"})
 })
 
