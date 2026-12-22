@@ -387,9 +387,9 @@ app.get('/vehicles/:z/:x/:y.pbf', async (req, res)=>{
 				512,
 				true
 			) AS geom
-		FROM new_vehicle_positions
+		FROM vehicle_position
 		WHERE geom && ST_Transform(ST_TileEnvelope($1,$2,$3), 4326)
-		 AND timestamp > NOW() - INTERVAL '90 seconds'
+		 AND last_updated > NOW() - INTERVAL '90 seconds'
 		) AS tile ;
 	`;
 	res.set('Content-Type', 'application/x-protobuf');
@@ -397,7 +397,7 @@ app.get('/vehicles/:z/:x/:y.pbf', async (req, res)=>{
 	res.set("Expires", "15")
 
 	try {
-		const { rows } = await db.getPost().query(sql, [z, x, y]);
+		const { rows } = await db.pgPool().query(sql, [z, x, y]);
 		const tile = rows[0].mvt;
 		
 		res.status(200).send(tile || Buffer.alloc(0));
@@ -406,51 +406,6 @@ app.get('/vehicles/:z/:x/:y.pbf', async (req, res)=>{
 		return res.status(500).send('Tile error');
 	}
 })
-// get the shapes in an area
-// used for testing
-app.get('/shapes/:z/:x/:y.pbf', async (req, res) => {
-	const { z, x, y } = req.params;
-
-	let client;
-	try {
-		const query = `
-		WITH tile AS (
-			SELECT ST_TileEnvelope($1, $2, $3) AS geom
-		)
-		SELECT ST_AsMVT(mvtgeom, 'shapes', 4096, 'geom') AS tile
-		FROM (
-			SELECT
-			agency_id,
-			shape_id,
-			ST_AsMVTGeom(
-				ST_Transform(s.geom, 3857),
-				tile.geom,
-				4096,
-				64,
-				true
-			) AS geom
-			FROM shapes s, tile
-			WHERE ST_Intersects(
-			s.geom,
-			ST_Transform(tile.geom, 4326)
-			)
-		) AS mvtgeom;
-		`;
-
-		const { rows } = await db.getMySql().query(query, [z, x, y]);
-
-		res.setHeader('Content-Type', 'application/x-protobuf');
-		res.send(rows[0].tile);
-
-	} catch (err) {
-		console.error(err);
-		res.status(500).send('Tile generation failed');
-	}
-	finally {
-		if(client) client.release()
-
-	}
-});
 
 // get shape
 app.post("/shape", async (req, res) => {
@@ -460,11 +415,11 @@ app.post("/shape", async (req, res) => {
 	try{
 		let shapesQuery = `
 				SELECT ST_AsGeoJSON(geom) AS geojson
-				FROM shapes
+				FROM shape
 				WHERE static_feed_id = $1
 				AND shape_id = $2`
 
-		result = await db.getPost().query(shapesQuery, [static_feed_id, shape_id]);
+		result = await db.pgPool().query(shapesQuery, [static_feed_id, shape_id]);
 	}
 	catch(e){
 		console.error("shape Error \n", e)
@@ -513,8 +468,8 @@ app.get('/vehicles', async (req, res)=>{
 			start_date,
 			ST_X(geom) AS lon,
 			ST_Y(geom) AS lat
-		FROM new_vehicle_positions vp
-		LEFT JOIN real_feeds rf
+		FROM vehicle_position vp
+		LEFT JOIN real_feed rf
 			ON rf.id = vp.real_feed_id
 		WHERE (${conditions.join(" AND ")})
 		${or}
@@ -523,7 +478,7 @@ app.get('/vehicles', async (req, res)=>{
 	let postgre;
 	let result
 	try{
-		result = await db.getPost().query(query, values);
+		result = await db.pgPool().query(query, values);
 		
 	}
 	catch(e){
@@ -562,39 +517,39 @@ app.get('/vehicles', async (req, res)=>{
 		const values = pairs.flat();
 		let mysql;
 		try{
-			const [tripRows] = await db.getMySql().query(`
-			SELECT 
-				t.static_feed_id,
-				t.trip_id, 
-				t.route_id, 
-				t.block_id,
-				t.shape_id,
-				t.headsign,
-				t.start_time,
-				t.end_time,
-				r.short_name, 
-				r.long_name,
-				r.type,
-				r.color,
-				r.color_text,
-				EXISTS (
-					SELECT 1
-					FROM alerts_informed ai
-					WHERE rf.parent_static_id = t.static_feed_id
-					AND ai.route_id = t.route_id
-				) AS has_alert
+			// const [tripRows] = await db.getMySql().query(`
+			// SELECT 
+			// 	t.static_feed_id,
+			// 	t.trip_id, 
+			// 	t.route_id, 
+			// 	t.block_id,
+			// 	t.shape_id,
+			// 	t.headsign,
+			// 	t.start_time,
+			// 	t.end_time,
+			// 	r.short_name, 
+			// 	r.long_name,
+			// 	r.type,
+			// 	r.color,
+			// 	r.color_text,
+			// 	EXISTS (
+			// 		SELECT 1
+			// 		FROM alerts_informed ai
+			// 		WHERE rf.parent_static_id = t.static_feed_id
+			// 		AND ai.route_id = t.route_id
+			// 	) AS has_alert
 
-			FROM trips t
-			JOIN routes r
-				ON t.static_feed_id = r.static_feed_id
-				AND t.route_id = r.route_id
-			JOIN real_feeds rf
-				ON rf.parent_static_id = t.static_feed_id
+			// FROM trips t
+			// JOIN routes r
+			// 	ON t.static_feed_id = r.static_feed_id
+			// 	AND t.route_id = r.route_id
+			// JOIN real_feeds rf
+			// 	ON rf.parent_static_id = t.static_feed_id
 
-			WHERE (rf.id, t.trip_id) IN (${placeholders})
-			ORDER BY t.trip_id;
-			`, values);
-			returnJson.trips = tripRows
+			// WHERE (rf.id, t.trip_id) IN (${placeholders})
+			// ORDER BY t.trip_id;
+			// `, values);
+			// returnJson.trips = tripRows
 		}
 		catch(e){
 			console.error("Mysql vehicle trips fetch \n" ,e)
@@ -619,7 +574,7 @@ app.get('/vehicles2', async (req, res)=>{
 	// optional
 	if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
 	if(stale_time){values.push(Number(stale_time)*60);
-		conditions.push(`vp.timestamp >= NOW() - ($${values.length} * INTERVAL '1 second')`);}
+		conditions.push(`vp.last_updated >= NOW() - ($${values.length} * INTERVAL '1 second')`);}
 
 	if(selected){
 		let d = selected.split('-');
@@ -638,21 +593,21 @@ app.get('/vehicles2', async (req, res)=>{
 			trip_id,
 			route_id,
 			bearing,
-			timestamp,
+			last_updated,
 			start_date,
 			ST_X(geom) AS lon,
 			ST_Y(geom) AS lat
-		FROM new_vehicle_positions vp
-		LEFT JOIN real_feeds rf
+		FROM vehicle_position vp
+		LEFT JOIN real_feed rf
 			ON rf.id = vp.real_feed_id
 		WHERE (${conditions.join(" AND ")})
 		${or}
     `;
 	let vehicles
 	try{
-		vehicles = await db.getPost().query(query, values);
+		vehicles = await db.pgPool().query(query, values);
 		vehicles = vehicles.rows
-		if (!vehicles) {return res.status().json([]); return;};
+		if (!vehicles) {return res.status().json([]);};
 	}
 	catch(e){
 		console.error(e, query);
@@ -687,7 +642,7 @@ app.get('/vehicles2', async (req, res)=>{
 	let routeQuery  =''
 	try{
 		let hold =[]
-		mysql = await db.getClient("s")
+		//mysql = await db.getClient("s")
 		
 		if(trips_values.length){
 			tripQuery = `SELECT 
@@ -717,11 +672,11 @@ app.get('/vehicles2', async (req, res)=>{
 				AND r.route_id = t.route_id
 			WHERE (t.static_feed_id, t.trip_id) IN (${tripPH})
 			ORDER BY t.trip_id;`
-			let p = mysql.query(
-				tripQuery, 
-				trips_values.flat()
-			);
-			hold.push(p)
+			// let p = mysql.query(
+			// 	tripQuery, 
+			// 	trips_values.flat()
+			// );
+			//hold.push(p)
 
 		}
 		if(routes_values.length){
@@ -748,21 +703,22 @@ app.get('/vehicles2', async (req, res)=>{
 				WHERE (r.static_feed_id, r.route_id) IN (${routePH})
 				ORDER BY r.route_id;`
 			
-			let t = mysql.query(
-				routeQuery, 
-				routes_values.flat()
-			)
+			// let t = mysql.query(
+			// 	routeQuery, 
+			// 	routes_values.flat()
+			// )
 			hold.push(t)
 		}
 		const results = await Promise.all(hold)
 		let index = 0
-		if(trips_values.length){trips_data = results[index++][0];}
-		if(routes_values.length){route_data = results[index][0]}
+		//if(trips_values.length){trips_data = results[index++][0];}
+		//if(routes_values.length){route_data = results[index][0]}
 
 	}
 	catch(e){
 		console.error("vehicles error, 3434", e)
 		res.status(500).json([])
+		return;
 	}
 	finally{
 		if(mysql) mysql.release()
@@ -860,7 +816,7 @@ app.get("/agencies/main", async(req, res)=>{
 
 	let agency_real_site_map = {}
 	for(const r of o.rows){
-		agency_real_site_map[r.real_feed_id] = r.parent_agency_id
+		agency_real_site_map[r.real_feed_id] = r.site_agency_id
 	}
 
 	const agency_query = `
@@ -868,9 +824,7 @@ app.get("/agencies/main", async(req, res)=>{
 		LEFT JOIN static_site_agency ssa
 			ON ssa.site_agency_id = a.id
 		LEFT JOIN timezone t
-			ON t.id = a.timezone_id
-
-		`;
+			ON t.id = a.timezone_id`;
 	const a = await mysql.query(agency_query)
 	mysql.release()
 
@@ -919,7 +873,7 @@ app.post("/agencies/in-view", async(req, res)=> {
 })
 app.post("/agencies/in-view-center", async(req, res)=> {
 	const {lng, lat} = req.body;
-
+	return
     try {
         const query = `
             WITH center AS (
@@ -929,7 +883,7 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 				)::geography AS geom
 			)
 			SELECT DISTINCT sh.static_feed_id, sh.static_agency_id
-			FROM shapes sh, center c
+			FROM shape sh, center c
 			WHERE ST_DWithin(
 				sh.geom::geography,
 				c.geom,
@@ -937,7 +891,7 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 			);
         `;
 
-        const { rows } = await db.getPost().query(query, [lng,lat]);
+        const { rows } = await db.pgPool().query(query, [lng,lat]);
 		let cont = []
 		for(const row of rows){
 			cont.push([row.static_feed_id, row.static_agency_id])
