@@ -3,7 +3,7 @@ const db = require('../db.js');
 const router = express.Router();
 
 router.get("/code/:code", async(req, res)=>{
-    let code = req.params.code;
+    const code = req.params.code;
 
     if (!/^[A-Za-z]{1,15}$/.test(code)) {
         return res.status(400).json({ status: "error", message: "Invalid code" });
@@ -19,12 +19,21 @@ router.get("/code/:code", async(req, res)=>{
     }
 })
 router.get("/tag/:tag", async(req, res)=>{
-    let tag = req.params.tag;
-    let ageQuery = "SELECT * FROM map_location WHERE tag = $1";
+    const tag = req.params.tag;
 
-    let [o] = (await db.pgPool().query(ageQuery, [tag])).rows
+    if (!/^[A-Za-z]{1,15}$/.test(tag)) {
+        return res.status(400).json({ status: "error", message: "Invalid code" });
+    }
 
-    res.json(o)
+    const ageQuery = "SELECT * FROM map_location WHERE tag = $1";
+
+    try {
+        let o = (await db.pgPool().query(ageQuery, [tag])).rows
+        res.status(200).json(o);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e})
+    }
 })
 
 module.exports = router;

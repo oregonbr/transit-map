@@ -57,7 +57,7 @@ export default class LocationContent extends UIContent {
     async populateTabDropdown(type){
         // is missing data
         if(!this.data[type]){
-            let d = await fetch("https://data.oregonbr.com/getMapLocations/" + type)
+            let d = await fetch("https://data.oregonbr.com/map/tag/" + type)
             this.data[type] = await d.json();
         }
 
