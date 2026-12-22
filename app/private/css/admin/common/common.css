@@ -6,6 +6,9 @@
 
 .none{display:none;}
 .error{color:red;}
+.highlight:hover{
+  background-color: #c8c9ca;
+}
 .lato-thin {
   font-family: "Lato", serif;
   font-weight: 100;

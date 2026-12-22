@@ -18,4 +18,49 @@ router.post('/static_feeds/all', async (req, res) => {
     res.json({status:"ok"})
 })
 
+
+router.post('/static_feed/attachments', async (req, res)=>{
+    let {updates} = req.body
+    try {
+
+        let query = `INSERT INTO static_site_agency 
+        (static_feed_id, static_agency_id, site_agency_id)
+        VALUES ${db.pgPlaceholder(updates.length, updates[0].length)}
+        ON CONFLICT (static_feed_id, static_agency_id)
+        DO UPDATE SET
+            site_agency_id = EXCLUDED.site_agency_id
+         `
+
+        await db.pgPool().query(query, updates.flat())
+
+        res.status(200).json({status:"ok"})
+
+    } catch(e) {
+        console.error(e)
+        res.status(500).json({status:"error", message:e})
+    }
+})
+
+
+router.post('/real/feed_attachments', async (req, res)=>{
+    let updates = req.body.updates
+    try {
+
+        let query = `INSERT INTO real_feed
+        (id, parent_static_id)
+        VALUES ?
+        ON DUPLICATE KEY UPDATE
+            parent_static_id =VALUES(parent_static_id)
+         `
+
+        await db.getMySql().query(query, [updates])
+
+        res.json({status:"ok"})
+
+    } catch(e) {
+        console.error(e)
+        res.json({status:"nok"})
+    }
+})
+
 module.exports = router;

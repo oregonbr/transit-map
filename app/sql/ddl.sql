@@ -370,7 +370,7 @@ CREATE TABLE static_site_agency (
     static_agency_id VARCHAR(255),
     site_agency_id BIGINT,
 
-    PRIMARY KEY (static_feed_id, static_agency_id, site_agency_id),
+    PRIMARY KEY (static_feed_id, static_agency_id),
 
     CONSTRAINT ssa_fk
         FOREIGN KEY (static_feed_id, static_agency_id)

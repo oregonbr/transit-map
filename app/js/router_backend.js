@@ -53,7 +53,7 @@ router.get('/static_feeds', async (req, res) => {
 })
 
 router.get("/static_feeds/attachments", async (req,res) => {
-    let [static_feeds]=await s.getStaticFeedAttachments();
+    let static_feeds=await s.getStaticFeedAttachments();
     let available_site_agencies = await s.getAgencyNoFeedAttachments();
     res.json({static_feeds,available_site_agencies})
 })
@@ -85,53 +85,69 @@ router.get("/avaiable_feeds/:feed", async (req, res) => {
     let feed = req.params.feed;
     if(feed == "agencies") {
         let query = `
-            SELECT a.agency_id, a.code FROM agencies a
+            SELECT a.agency_id, a.code FROM agency a
 
             LEFT JOIN static_site_agency ssa
-            ON a.agency_id = ssa.parent_agency_id
-            WHERE ssa.parent_agency_id IS NULL
-            ORDER BY a.agency_id ASC
+            ON a.id = ssa.static_agency_id
+            WHERE ssa.static_agency_id IS NULL
+            ORDER BY a.id ASC
         `
 
-        let [d]=await db.getMySql().query(query)
+        let d=await db.pgPool().query(query)
         const cont = {};
-        for(const r of d){
+        for(const r of d.rows){
             cont[r.agency_id] = r.code
         }
         res.json(cont)
     }
     else if(feed=="real"){
         let query = `
-            SELECT rf.id, rf.type FROM real_feeds rf
+            SELECT rf.id, rf.type FROM real_feed rf
 
             WHERE rf.parent_static_id IS NULL
             ORDER BY rf.id ASC
         `
 
-        let [d]=await db.getMySql().query(query)
+        let d=await db.pgPool().query(query)
         const cont = {};
-        for(const r of d){
+        for(const r of d.rows){
             cont[r.id] = r.type
         }
         res.json(cont)
     }
     else if(feed == "static"){
         let query = `
-            SELECT sf.id, sf.mdb FROM static_feeds sf
-            LEFT JOIN real_feeds rf
-            ON rf.parent_static_id = sf.id
+            SELECT sf.id, sf.mdb FROM static_feed sf
+            LEFT JOIN real_feed rf
+                ON rf.parent_static_id = sf.id
             WHERE rf.parent_static_id IS NULL
             ORDER BY sf.id ASC
         `
 
-        let [d]=await db.getMySql().query(query)
+        let d=await db.pgPool().query(query)
         const cont = {};
-        for(const r of d){
+        for(const r of d.rows){
             cont[r.id] = r.mdb
         }
         res.json(cont)
     }
+    else if(feed == "static_agencies"){
+        let query = `
+            SELECT ssa.static_feed_id, ssa.static_agency_id FROM static_site_agency ssa
+            LEFT JOIN real_feed rf
+                ON rf.parent_static_id = ssa.static_feed_id
+                AND rf.parent_static_agency_id = ssa.static_agency_id
+            WHERE rf.parent_static_id IS NULL
+            ORDER BY ssa.static_feed_id ASC
+        `
 
+        let d = await db.pgPool().query(query)
+        const cont = [];
+        for(const r of d.rows){
+            cont.push(`${r.static_feed_id}-${r.static_agency_id}`)
+        }
+        res.json(cont)
+    }
     else{
         res.json({status:"err"})
     }

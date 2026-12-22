@@ -1,6 +1,6 @@
 async function ini(){
     let d = await getBackend("real_feeds")
-    let a = await getBackend('avaiable_feeds/static')
+    let a = await getBackend('avaiable_feeds/static_agencies')
     console.log(d,a)
     populate(d, a)
 
@@ -12,6 +12,7 @@ function populate(feeds, list){
     for(const feed of feeds){
         let main = document.createElement("tr")
         main.id = `real-${feed.id}`
+        main.classList.add("highlight");
 
         let real_info = document.createElement("a")
         real_info.href = `/admin/real/view.html?id=${feed.id}`
@@ -29,8 +30,8 @@ function populate(feeds, list){
         
         let o = []
         o.push(createSelectorOptions('null', ''))
-        for(const [static_id, mdb] of Object.entries(list)){
-            let y = createSelectorOptions(static_id, static_id, mdb)
+        for(const row of list){
+            let y = createSelectorOptions(row, row)
             o.push(y)
         }
 
@@ -134,15 +135,15 @@ async function updateFeed(e){
     for (const y of t){
         let h = y.id.split("-")
         let real_id = h[2]
-        let parent_id = y.value
-        if(y.value != "null") updates.push([real_id, parent_id])
+        let [static_feed_id, static_agency_id] = y.value.split('-')
+        if(y.value != "null") updates.push([real_id, static_feed_id, static_agency_id])
     }
 
     console.log(updates)
     if(!updates.length){return}
-    let y = await postBackend("ud/real/feed_attachments", {updates})
+    //let y = await postBackend("ud/real/feed_attachments", {updates})
 
-    if(y.status == "ok"){window.location.reload();}
+    //if(y.status == "ok"){window.location.reload();}
 }
 
 

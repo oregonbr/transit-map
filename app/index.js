@@ -339,48 +339,6 @@ app.post("/be/ud/agency/add", async (req, res) => {
 	await db.getMySql().query(y, [code, title, title_short, mdb, tl,country, region,zone])
 })
 
-app.post('/be/ud/static_feed/attachments', async (req, res)=>{
-	let {updates} = req.body
-	try {
-
-		let query = `INSERT INTO static_site_agency 
-		(static_feed_id, static_agency_id, parent_agency_id)
-		VALUES ?
-		ON DUPLICATE KEY UPDATE
-			parent_agency_id = VALUES(parent_agency_id)
-		 `
-
-		await db.getMySql().query(query, [updates])
-
-		res.json({status:"ok"})
-
-	} catch(e) {
-		console.error(e)
-		res.json({status:"nok"})
-	}
-})
-
-app.post('/be/ud/real/feed_attachments', async (req, res)=>{
-	let updates = req.body.updates
-	try {
-
-		let query = `INSERT INTO ${REAL_FEED_TABLE} 
-		(id, parent_static_id)
-		VALUES ?
-		ON DUPLICATE KEY UPDATE
-			parent_static_id =VALUES(parent_static_id)
-		 `
-
-		await db.getMySql().query(query, [updates])
-
-		res.json({status:"ok"})
-
-	} catch(e) {
-		console.error(e)
-		res.json({status:"nok"})
-	}
-})
-
 /****************************************************************
  * 							INFO GETTERS						*
  ****************************************************************/
@@ -888,25 +846,25 @@ app.post("/getStopArrivals", async(req, res)=>{
 
 app.get("/agencies/main", async(req, res)=>{
 	let q = `
-		SELECT rf.id AS real_feed_id, ssa.parent_agency_id
+		SELECT rf.id AS real_feed_id, ssa.site_agency_id
 		FROM real_feeds rf
 
 		JOIN static_site_agency ssa
 		ON (
-			rf.parent_static_id = ssa.static_feed_id
+			rf.static_feed_id = ssa.static_feed_id
 			AND
 			rf.parent_static_agency_id IS NULL
 			)
 		OR (
-			rf.parent_static_id = ssa.static_feed_id
+			rf.static_feed_id = ssa.static_feed_id
 			AND rf.parent_static_agency_id = ssa.static_agency_id
 		)
 	`
-	let mysql = await db.getClient('s')
-	let [o] = await mysql.query(q)
+	let mysql = await db.pgPool();
+	let o = await mysql.query(q)
 
 	let agency_real_site_map = {}
-	for(const r of o){
+	for(const r of o.rows){
 		agency_real_site_map[r.real_feed_id] = r.parent_agency_id
 	}
 
