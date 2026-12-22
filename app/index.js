@@ -77,10 +77,9 @@ app.post('/ad-login', async (req, res) => {
   	res.status(401).send('Invalid login');
 });
 
-const stopsRouter = require("./js/router_stops.js");
-app.use("/stops", stopsRouter)
-const beRouter = require("./js/router_backend.js")
-app.use("/be", beRouter)
+app.use("/stops", require("./js/router_stops.js"));
+app.use("/map", require("./js/router_map.js"));
+app.use("/be", require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
 	await real.upsertVehicles();
@@ -351,22 +350,6 @@ app.get("/agencyData", async(req, res)=>{
 
 })
 
-app.get("/getMapLocation/:code", async(req, res)=>{
-	let code = req.params.code;
-	let ageQuery = "SELECT lng, lat, zoom FROM map_locations WHERE code = ?";
-
-	let [o] = await db.getMySql().query(ageQuery, [code])
-
-	res.json(o)
-})
-app.get("/getMapLocations/:tag", async(req, res)=>{
-	let tag = req.params.tag;
-	let ageQuery = "SELECT * FROM map_locations USE INDEX (loc_tag_idx) WHERE tag = ?";
-
-	let [o] = await db.getMySql().query(ageQuery, [tag])
-
-	res.json(o)
-})
 
 app.get('/vehicles/:z/:x/:y.pbf', async (req, res)=>{
 	const z = Number(req.params.z);

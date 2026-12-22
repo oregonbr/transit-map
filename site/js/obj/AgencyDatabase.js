@@ -63,7 +63,6 @@ export default class AgencyDatabase {
 	 * @returns hex color
 	 */
 	getColor(id){
-		console.log(this)
 		return this.agencies[id].color ?? "#000000"
 	}
 

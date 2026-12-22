@@ -380,4 +380,15 @@ CREATE TABLE static_site_agency (
         REFERENCES agency(id)
 );
 
+CREATE TABLE map_location (
+    code varchar(15) PRIMARY KEY,
+    lng DOUBLE PRECISION NOT NULL,
+    lat DOUBLE PRECISION NOT NULL,
+    zoom INTEGER NOT NULL, 
+    name VARCHAR(63) NOT NULL,
+    tag VARCHAR(15) NOT NULL
+);
+
+CREATE INDEX ml_idx ON map_location("tag");
+
 COMMIT;

@@ -262,7 +262,7 @@ export async function setStartRegion(map){
 
 	if(!hasStartRegion){return}
 	let regionName = urlParams.get('region');
-	let location = await fetch(`https://data.oregonbr.com/getMapLocation/${regionName}`)
+	let location = await fetch(`https://data.oregonbr.com/map/code/${regionName}`)
 	location = await location.json()
 
 	const lng = location[0].lng
