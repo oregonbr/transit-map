@@ -44,9 +44,12 @@ export default class SelectedVehicle {
 
 			let static_feed_id = this.static_feed_id;
 			let shape_id = this.trip.shape_id;
+			let trip_id = this.trip.id;
+			let start_date = this.start_date;
+			let vehicle_id = this.vehicle_id;
 
 			let col = []
-			col.push(util.getClickedVehicleInfo(this.route.s_id, this.trip.id, this.start_date, this.vehicle_id))
+			col.push(util.fetchPostBackend("/trips/getInfo", {static_feed_id, trip_id, start_date, vehicle_id}))
 			col.push(util.fetchPostBackend("/shape",{static_feed_id, shape_id}))
 			let [trip_content, shape] = await Promise.all(col)
 

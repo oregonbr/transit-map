@@ -120,6 +120,7 @@ function vehicleTriMetParse(feed, data){
             tId = v.tripID;
             tStart = com.epochToYMD(v.serviceDate).join('');
         }
+        else { r = null;} // Yeah this needs a fix
 
         const lon= v.longitude;
         const lat= v.latitude;
