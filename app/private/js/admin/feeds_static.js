@@ -96,7 +96,7 @@ async function updateFeed(e){
 
     let id = ele.id.split("-")
     let static_feed_id = id[3]
-
+    console.log(static_feed_id)
     let msg = document.getElementById(`static-message-${static_feed_id}`)
     msg.innerText = "feed is sent for updating"
     postBackend("ud/static_feed/parse", {static_feed_id})

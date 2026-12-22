@@ -66,12 +66,12 @@ const upsertGTFSFeeds = async (download_new_data = true, clean_database = false)
 const upsertGTFSFeed = async (feed_id, download_new_data = true, clean_database = false) => {
     const seconds = Math.floor(Date.now() / 1000); // get epoch time as timestamp
     let query = `
-        SELECT id, url FROM ${STATIC_FEED_TABLE}
-        WHERE id = ?
+        SELECT id, url FROM static_feed
+        WHERE id = $1
     `
 
-    let [data] = await db.getMySql().query(query, [feed_id])
-    let feed = data[0]
+    let data = await db.getMySql().query(query, [feed_id])
+    let feed = data.rows[0]
     //console.log(feed)
 
     try {
@@ -96,10 +96,9 @@ const getAgencyFeedAttachment = async () => {
 
     return d
 }
-
 const getStaticFeedAttachments = async () => {
     let query =   `
-        SELECT sa.static_feed_id, sa.id, sa.name, ssa.parent_agency_id FROM ${STATIC_AGENCIES_TABLE} sa
+        SELECT sa.static_feed_id, sa.id, sa.name, ssa.parent_agency_id FROM static_agency sa
         LEFT JOIN static_site_agency ssa
         ON ssa.static_feed_id = sa.static_feed_id
         AND ssa.static_agency_id = sa.id;
@@ -110,14 +109,14 @@ const getStaticFeedAttachments = async () => {
 
 const getAgencyNoFeedAttachments = async () => {
     let query = `
-        SELECT a.agency_id, a.code FROM agencies a
+        SELECT a.id, a.code FROM agencies a
 
         LEFT JOIN static_site_agency ssa
         ON a.agency_id = ssa.parent_agency_id
         ORDER BY a.agency_id ASC
     `
 
-    let [d]=await db.getMySql().query(query)
+    let d=(await db.pgPool().query(query)).rows
     let cont = {}
     for(const r of d){
         cont[r.agency_id] = r.code
@@ -147,23 +146,19 @@ async function upsertParseGTFSFeed(
     }
 
     // decalre clients
-    let mysql;
     let post;
 
     try{
-        mysql = await db.getClient("s")
-        post = await db.getClient("p")
+        post = db.pgPool("p")
 
-        await mysql.beginTransaction()
-
+        await post.query("BEGIN")
+        // TODO update
         if(clean_database){
-            await clearAllTables(feed_id, mysql, post)
+            //await clearAllTables(feed_id, mysql, post) 
         }
 
         let route_agency_map = {}
         let shape_route_map = {}
-        
-        await post.query("BEGIN")
 
         let main_agency_id = await updateAgency(feed_id, mysql, post)
         await updateRoutes(feed_id, mysql, route_agency_map, main_agency_id)

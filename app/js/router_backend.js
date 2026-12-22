@@ -7,6 +7,10 @@ const com = require("./common.js");
 
 const router = express.Router();
 
+// update elements
+const beudRouter = require("./router_be_update.js")
+router.use("/ud", beudRouter)
+
 router.get("/agencies", async (req, res )=> {
     let ageQuery = "SELECT * FROM agency";
     try {
@@ -42,7 +46,7 @@ router.get('/static_feeds', async (req, res) => {
     let ageQuery = `SELECT * FROM static_feed`;
     try {
         let o = await db.pgPool().query(ageQuery)
-        res.status(200).json(o.row)
+        res.status(200).json(o.rows)
     } catch (e) {
         res.status(500).json({status:"error", message: e})
     }

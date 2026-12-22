@@ -3,6 +3,7 @@ const url = `${window.location.origin}/be/`
 async function postBackend(route, postData = {})
 {
     const params = JSON.stringify(postData);
+	console.log(params, url + route)
 	return new Promise((res, rej) => {
 		fetch(url + route, {
 			method: 'POST',

@@ -19,15 +19,15 @@ function populateAgencies(agencies){
     // iterate each
     for(let agency of agencies){
         let main = document.createElement("tr");
-        main.id = `agency-${agency.agency_id}`
+        main.id = `agency-${agency.id}`
 
         let id = document.createElement('td');
-        id.innerText = agency.agency_id;
+        id.innerText = agency.id;
 
         // create title interactive
         let title = document.createElement('td');
         let titleLink = document.createElement("a")
-        titleLink.href = `/admin/agency/?id=${agency.agency_id}`
+        titleLink.href = `/admin/agency/?id=${agency.id}`
         titleLink.textContent = agency.title
         title.append(titleLink)
 

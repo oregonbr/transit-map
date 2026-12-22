@@ -12,6 +12,9 @@ const static = require('./js/static_gtfs_main.js');
 const real = require('./js/real_gtfs_main.js');
 const ma = require('./js/main.js');
 
+app.use(express.json());
+app.use(cors({ origin: true })); // enable origin cors
+
 // ===============Site admin================
 app.use(express.urlencoded({ extended: true }))
 app.use(
@@ -77,5 +80,6 @@ const stopsRouter = require("./js/router_stops.js");
 app.use("/stops", stopsRouter)
 const beRouter = require("./js/router_backend.js")
 app.use("/be", beRouter)
+
 
 app.listen(3000, () => console.log("listening on port 3000"))
