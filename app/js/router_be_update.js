@@ -47,19 +47,21 @@ router.post('/real/feed_attachments', async (req, res)=>{
     try {
 
         let query = `INSERT INTO real_feed
-        (id, parent_static_id)
-        VALUES ?
-        ON DUPLICATE KEY UPDATE
-            parent_static_id =VALUES(parent_static_id)
+        (id, parent_static_id, parent_static_agency_id) OVERRIDING SYSTEM VALUE
+        VALUES ${db.pgPlaceholder(updates.length, updates[0].length)}
+        ON CONFLICT (id)
+        DO UPDATE SET
+            parent_static_id = EXCLUDED.parent_static_id,
+            parent_static_agency_id = EXCLUDED.parent_static_agency_id
          `
 
-        await db.getMySql().query(query, [updates])
+        await db.pgPool().query(query, updates.flat())
 
-        res.json({status:"ok"})
+        res.status(200).json({status:"ok"})
 
     } catch(e) {
         console.error(e)
-        res.json({status:"nok"})
+        res.status(500).json({status:"error", message: e})
     }
 })
 

@@ -59,7 +59,7 @@ router.get("/static_feeds/attachments", async (req,res) => {
 })
 
 router.get("/real_feeds", async(req, res)=>{
-	let ageQuery = `SELECT * FROM real_feed`;
+	let ageQuery = `SELECT * FROM real_feed ORDER BY id ASC`;
 
 	try {
         let o = await db.pgPool().query(ageQuery)
@@ -144,7 +144,7 @@ router.get("/avaiable_feeds/:feed", async (req, res) => {
         let d = await db.pgPool().query(query)
         const cont = [];
         for(const r of d.rows){
-            cont.push(`${r.static_feed_id}-${r.static_agency_id}`)
+            cont.push(`${r.static_feed_id}*${r.static_agency_id}`)
         }
         res.json(cont)
     }

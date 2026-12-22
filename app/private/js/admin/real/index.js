@@ -112,21 +112,6 @@ function populate(feeds, list){
         }
         return main
     }
-
-    async function updateFeed(e){
-        let ele = e.target
-        console.log(ele)
-
-        let id = ele.id
-        id = id.split('*')
-        let static_feed_id = id[3]
-
-        let msg = document.getElementById(`static-message-${static_feed_id}`)
-        msg.innerText = "feed is sent for updating"
-        postBackend("ud/static_feed/parse", {static_feed_id})
-    }
-
-
 }
 
 async function updateFeed(e){
@@ -135,15 +120,15 @@ async function updateFeed(e){
     for (const y of t){
         let h = y.id.split("-")
         let real_id = h[2]
-        let [static_feed_id, static_agency_id] = y.value.split('-')
-        if(y.value != "null") updates.push([real_id, static_feed_id, static_agency_id])
+        let [static_feed_id, static_agency_id] = y.value.split('*')
+        if(y.value != "null") updates.push([Number(real_id), Number(static_feed_id), static_agency_id])
     }
 
     console.log(updates)
     if(!updates.length){return}
-    //let y = await postBackend("ud/real/feed_attachments", {updates})
+    let y = await postBackend("ud/real/feed_attachments", {updates})
 
-    //if(y.status == "ok"){window.location.reload();}
+    if(y.status == "ok"){window.location.reload();}
 }
 
 

@@ -847,20 +847,15 @@ app.post("/getStopArrivals", async(req, res)=>{
 app.get("/agencies/main", async(req, res)=>{
 	let q = `
 		SELECT rf.id AS real_feed_id, ssa.site_agency_id
-		FROM real_feeds rf
+		FROM real_feed rf
 
 		JOIN static_site_agency ssa
-		ON (
-			rf.static_feed_id = ssa.static_feed_id
-			AND
-			rf.parent_static_agency_id IS NULL
-			)
-		OR (
-			rf.static_feed_id = ssa.static_feed_id
+		ON  (
+			rf.parent_static_id = ssa.static_feed_id
 			AND rf.parent_static_agency_id = ssa.static_agency_id
 		)
 	`
-	let mysql = await db.pgPool();
+	let mysql = await db.pgPool().connect();
 	let o = await mysql.query(q)
 
 	let agency_real_site_map = {}
@@ -869,18 +864,20 @@ app.get("/agencies/main", async(req, res)=>{
 	}
 
 	const agency_query = `
-		SELECT a.agency_id, a.code, a.title, a.title_short, a.color, a.timezone, ssa.static_feed_id FROM agencies a
+		SELECT a.id, a.code, a.title, a.title_short, a.color, t.name, ssa.static_feed_id FROM agency a
 		LEFT JOIN static_site_agency ssa
-			ON ssa.parent_agency_id = a.agency_id
+			ON ssa.site_agency_id = a.id
+		LEFT JOIN timezone t
+			ON t.id = a.timezone_id
 
 		`;
-	const [a] = await mysql.query(agency_query)
+	const a = await mysql.query(agency_query)
 	mysql.release()
 
 	let agencies = {}
-	for(const agency of a){
-		agencies[agency.agency_id] = agency
-		delete agencies[agency.agency_id].agency_id
+	for(const agency of a.rows){
+		agencies[agency.id] = agency
+		delete agencies[agency.id].id
 	}
 	res.json({agencies, agency_real_site_map})
 
