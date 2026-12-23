@@ -26,32 +26,32 @@ async function updateUpcommingSIDs(){
     let updateList = []
     let updatedTimezones = [];
     try{
-        client = await db.getClient("s");
+        client = await db.pgPool().connect();
 
         // get list of IANA times
-        let my = `SELECT timezone, weekday FROM timezone_day`;
-        let [zones] = await client.query(my);
+        let my = `SELECT id, name AS timezone, weekday FROM timezone`;
+        let zones = await client.query(my);
 
         // for each check if it's a new day;
-        for(let zone of zones) {
+        for(let zone of zones.rows) {
             let wday = com.getRegionWeekday(zone.timezone)
             
             if(zone.weekday != wday) {
-                let z = zone.timezone;
+                let z = zone.id;
                 updateList.push([z, com.getRegionDate(z), com.getRegionWeekday(z)])
-                updatedTimezones.push(z)
+                updatedTimezones.push(zone.name)
             }
         }
 
         // update for new regions
-        let udpate = `INSERT INTO timezone_day (timezone, day, weekday) VALUES ?
-                        ON DUPLICATE KEY UPDATE
+        let udpate = `INSERT INTO timezone (id, day, weekday) VALUES ${db.pgPlaceholder(updateList.length, updateList[0].length)}
+                        ON CONFLICT (id) DO UPDATE SET
                             weekday= VALUES(weekday),
                             day = VALUES(day)
             `
         // end if there is nothing to update
         if(updateList.length) { 
-            await client.query(udpate, [updateList]) 
+            await client.query(udpate, updateList.flat());
         }
     }
     catch(e)
@@ -71,7 +71,7 @@ async function updateUpcommingSIDs(){
 async function addTimezone(timezone){
     console.log('added sone', timezone)
     let sql = `INSERT INTO timezone_day (timezone, day, weekday)
-    VALUES (?,?,?);`
+    VALUES ($1,$2,$3);`
 
     let data = [timezone, com.getRegionDate(timezone, 0), com.getRegionWeekday(timezone, 0)]
 
@@ -85,7 +85,7 @@ async function addTimezone(timezone){
 async function updateTimezoneDates(zone) {
     let client;
     try {
-        client = await db.getClient("s");
+        client = await db.pgPool().connect();
 
              // bc it breakes Intl
         let zonei = `${zone}`
@@ -101,8 +101,8 @@ async function updateTimezoneDates(zone) {
             //console.log(agency)
             let shiftSql = `
             UPDATE upcomming_service_ids 
-            SET days_from_today = days_from_today - 1 WHERE static_feed_id = ?;`
-            let deleteSQL = `DELETE FROM upcomming_service_ids WHERE days_from_today < 0 AND static_feed_id = ?;`
+            SET days_from_today = days_from_today - 1 WHERE static_feed_id = $1;`
+            let deleteSQL = `DELETE FROM upcomming_service_ids WHERE days_from_today < 0 AND static_feed_id = $1;`
 
             await client.query(shiftSql, [feed.id])
             await client.query(deleteSQL, [feed.id])

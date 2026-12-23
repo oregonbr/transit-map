@@ -27,7 +27,8 @@ async function upsertTrips(){
         SELECT 
             rf.id ::integer,
             rf.format AS type, 
-			rf.trips AS link, 
+			rf.trips AS link,
+            rf.vehicle_id_setup AS vehicle_id, 
 			rfa.token, 
 			rfa.auth_link, 
 			rfa.valid_auth_link,
@@ -63,15 +64,15 @@ async function upsertTrips(){
         rt_trips_parse_time = performance.now() - startTime;
         rt_trips_parse_date = new Date();
 
-        com.sendToWS("rt_parse","ok", "newTripsParseTime", {time_ms: rt_trips_parse_time, date: rt_trips_parse_date})
+        //com.sendToWS("rt_parse","ok", "newTripsParseTime", {time_ms: rt_trips_parse_time, date: rt_trips_parse_date})
 
     }
     catch(e){
         console.error(e)
-        com.sendToWS("rt_parse","nok", "newTripsParseTime", {
-            message: "something went wrong",
-            error: e
-        })
+        // com.sendToWS("rt_parse","nok", "newTripsParseTime", {
+        //     message: "something went wrong",
+        //     error: e
+        // })
     }
     finally{
         if (mysql) mysql.release();
@@ -121,29 +122,31 @@ async function upsertTrip(feed, seconds, mysql) {
 }
 
 async function postTrips(data, feed_id, mysql){        
-    try{
-        //perform in chuncks
-        const CHUNK_SIZE = 500
-        for (let i = 0; i < data.length; i += CHUNK_SIZE) {
-            const chunk = data.slice(i, i + CHUNK_SIZE);
+   
+    //perform in chuncks
+    const CHUNK_SIZE = 100
+    for (let i = 0; i < data.length; i += CHUNK_SIZE) {
+        const chunk = data.slice(i, i + CHUNK_SIZE);
 
-            let upsertQuery = `
-                INSERT INTO trip_update
-                (real_feed_id, trip_id, trip_tag, sequence, stop_id, new_arrival_time, new_departure_time, last_updated)
-                VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}
-                ON CONFLICT (real_feed_id, trip_id, trip_tag, sequence, stop_id)
-                DO UPDATE SET
-                    new_arrival_time=EXCLUDED.new_arrival_time,
-                    new_departure_time=EXCLUDED.new_departure_time,
-                    last_updated=EXCLUDED.last_updated;
-            `
-
+        let upsertQuery = `
+            INSERT INTO trip_update
+            (real_feed_id, trip_id, trip_tag, sequence, stop_id, new_arrival_time, new_departure_time, last_updated)
+            VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}
+            ON CONFLICT (real_feed_id, trip_id, trip_tag, sequence, stop_id)
+            DO UPDATE SET
+                new_arrival_time=EXCLUDED.new_arrival_time,
+                new_departure_time=EXCLUDED.new_departure_time,
+                last_updated=EXCLUDED.last_updated;
+        `
+        try {
             await mysql.query(upsertQuery, chunk.flat());
         }
+        catch(e){
+            // ignoreing duplicate for 40
+            if(feed_id != 40) console.error("trips usert error, real feed:", feed_id, `batch ${i}`, chunk, e, new Date())
+        }
     }
-    catch(e){
-        console.error("trips usert error, real feed:", feed_id, e, new Date())
-    }
+    
 }
 trips_worker.on("message", ({jobId, success, result, error}) => {
     // third here

@@ -176,6 +176,9 @@ function tripsDefaultParse(feed, data, timestamp){
     let cur_time = header.timestamp.low;
     let passed = cur_time-60;
     //if(feed_id == 22) passed = cur_time-(60*3)
+    // temp solution to go lynx duplicates
+    const DECREMENT_SEQ = (feed_id == 41);
+    let seq_count = -1;
 
     // loop trips
     for(const ent of entity){
@@ -209,7 +212,7 @@ function tripsDefaultParse(feed, data, timestamp){
         // loop stop times
         let stop_times = t.stopTimeUpdate;
         for(const s of stop_times){
-            let seq = s.stopSequence
+            let seq = (DECREMENT_SEQ)? seq_count-- : s.stopSequence;
             let stop_id = s.stopId
             let epochNewArrival = (s.arrival != null) ? s.arrival.time.low : null;
 			let epochNewDeparture = (s.departure != null) ? s.departure.time.low : null;

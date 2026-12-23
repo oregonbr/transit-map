@@ -8,3 +8,7 @@ const real = require('./js/real_gtfs_main.js');
 cron.schedule('*/15 * * * * *', async() => {
     real.upsertVehicles();
 });
+
+cron.schedule('*/30 * * * * *', async() => {
+    real.upsertTrips();
+});
