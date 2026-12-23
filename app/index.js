@@ -618,9 +618,14 @@ app.post("/agencies/in-view", async(req, res)=> {
         });
     }
 })
+
+// before I foreget what this does, it is to id if an agency has an alert
 app.post("/agencies/in-view-center", async(req, res)=> {
 	const {lng, lat} = req.body;
-	return
+	// sooo, get local static feed,
+	// What static agency is that associated woth?
+	// does that have a real id with an alert?
+	// What is the site agency
     try {
         const query = `
             WITH center AS (
@@ -629,16 +634,45 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 					4326
 				)::geography AS geom
 			)
-			SELECT DISTINCT sh.static_feed_id, sh.static_agency_id
-			FROM shape sh, center c
+			
+			SELECT DISTINCT 
+				ssa.site_agency_id,
+				EXISTS (
+					SELECT 1
+
+					from alert_informed ai
+					LEFT JOIN real_feed rf
+						ON rf.id = ai.real_feed_id
+					LEFT JOIN route r
+						ON r.static_feed_id = rf.parent_static_id
+						AND r.id = ai.route_id
+					WHERE rf.parent_static_id = ssa.static_feed_id
+					AND (
+						(ai.route_id IS NOT NULL AND ssa.static_agency_id = r.static_agency_id)
+						OR
+						(ai.route_id IS NULL AND ai.stop_id IS NULL)
+					)
+				) AS has_alert
+			FROM shape sh
+			CROSS JOIN center c
+			JOIN real_feed rf
+				ON rf.parent_static_id = sh.static_feed_id
+			JOIN static_site_agency ssa
+				ON ssa.static_feed_id = sh.static_feed_id
 			WHERE ST_DWithin(
 				sh.geom::geography,
 				c.geom,
 				16093.4
-			);
+			)
         `;
-
+		console.log("begin")
+		console.time("ss");
         const { rows } = await db.pgPool().query(query, [lng,lat]);
+		console.timeEnd("ss");
+
+		console.log(rows)
+		res.json([]);
+		return
 		let cont = []
 		for(const row of rows){
 			cont.push([row.static_feed_id, row.static_agency_id])
@@ -651,17 +685,17 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 
 		const q = `
 			SELECT DISTINCT 
-				ssa.parent_agency_id, 
+				ssa.site_agency_id, 
 				EXISTS (
 					SELECT 1
 
-					FROM alerts a
-					JOIN alerts_informed ai
+					FROM alert a
+					JOIN alert_informed ai
 						ON ai.real_feed_id = a.real_feed_id
 						AND ai.alert_id = a.alert_id
-					LEFT JOIN real_feeds rf
+					LEFT JOIN real_feed rf
 						ON rf.id = a.real_feed_id
-					LEFT JOIN routes r
+					LEFT JOIN route r
 						ON r.static_feed_id = rf.parent_static_id
 						AND r.route_id = ai.route_id
 					WHERE rf.parent_static_id = ssa.static_feed_id

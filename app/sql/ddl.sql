@@ -200,7 +200,7 @@ CREATE TABLE shape (
         REFERENCES static_agency(static_feed_id, id)
 );
 
-CREATE INDEX shape_geom_idx ON shape USING GIST (geom);
+CREATE INDEX shape_geography_idx ON shape USING GIST ((geom::geography));
 
 CREATE TABLE stop (
     static_feed_id BIGINT REFERENCES static_feed(id) ON DELETE CASCADE,
