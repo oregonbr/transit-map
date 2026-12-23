@@ -7,37 +7,64 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/private/css/admin/reset.css">
+    <link rel="stylesheet" href="/private/css/admin/common/admin-header.css">
     <link rel="stylesheet" href="/private/css/admin/common/common.css">
     <link rel="stylesheet" href="/private/css/admin/agencies/add.css">
-    
 </head>
 <body>
-    <div class="container">
-
-        <h1>Add agency</h1>
-        <p>
-            <input type="text" placeholder="tm" id="code"  class="new_data" onchange=""><label for="agency_code">Code</label> 
-            <input type="text" placeholder="Title" id="title"  class="new_data"><label for="title">Agency Name/Title</label> 
-            <input type="text" placeholder="Title" id="title_short"  class="new_data"><label for="title_short">Agency Name/Title Short</label> 
-            <br>
-            <input type="text" placeholder="mdb-247" id="mdb"  class="new_data skip"><label for="mdb">Mobility Database</label>
-            <input type="text" placeholder="" id="tl"  class="new_data skip"><label for="tl">Transit.land</label>
-        </p>
-        <input type="color" id="color"  class="new_data"><br>
-        <input type="color" id="color_text"  class="new_data"><br>
-        <h3>Localization</h3>
-        <input type="text" placeholder="us" id="country"  class="new_data"><label for="country">Country</label><br>
-        <input type="text" placeholder="ny" id="region"  class="new_data"><label for="region">Region</label><br>
-        <input type="text" placeholder="America/Denver" id="timezone"  class="new_data"><label for="timezone">Timezone</label><br>
-
-        <br><br>
-        <p class="error none" id="error">Error</p>
-        <p class="error none" id="error_exist">Code Exists</p>
-        <p class="updating none" id="db_updating">Database is updating</p>
-        <p class="updated none" id="db_updated">Database Updated</p>
-        <button id="add_agency" onclick="addAgency()">Add Agency</button>
-
+    <div id="header-location">
     </div>
-    <script src="/private/js/admin/common.js"></script>
+    <div class="content-body lato-regular">
+        <h1 class="lato-bold">Add agency</h1>
+        <div id="basic-details" class="content-element"> 
+            <div class="flex-row"><label for="agency_code">Code</label><input type="text" placeholder="tm" id="code"></div>
+            <div class="flex-row"><label for="title">Agency Name/Title</label><input type="text" placeholder="Title" id="title" onchange="display_sample_text()"></div>
+            <div class="flex-row"><label for="title_short">Agency Name/Title Short</label> <input type="text" placeholder="Title" id="title_short" onchange="display_sample_text()"></div>
+        </div>
+        <div class="content-element">
+            <div class="flex-row"><label for="mdb">Mobility Database</label><input type="text" placeholder="mdb-247" id="mdb"  class="skip"></div>
+            <div class="flex-row"><label for="tl">Transit.land</label><input type="text" placeholder="f-dr72-mtanyctbusbronx" id="tl"  class="skip"></div>
+        </div>
+        <div class="content-element">
+            <div class="flex-row">
+                <div class="flex-row">
+                    <label for="color">Color</label>
+                    <input type="color" id="color"  value="#000000" onchange="display_sample_text()">
+                </div>
+                <div class="flex-row">
+                    <label for="color">Text Color</label>
+                    <input type="color" id="color_text" value="#FFFFFF" onchange="display_sample_text()">
+                </div>
+            </div>
+            <div class="flex-row">
+                <a id="title_name" class="icon"></a>
+                <a id="short_title_name" class="icon"></a>
+            </div>
+        </div>
+        <div class="content-element">
+            <h3>Localization</h3>
+            <div class="flex-row">
+                <label for="country">Country</label>
+                <input type="text" placeholder="us" id="country">
+            </div>
+            <div class="flex-row">
+                <label for="region">Region</label>
+                <input type="text" placeholder="ny" id="region">
+            </div>
+            <div class="flex-row">
+                <label for="timezone">Timezone</label>
+                <input type="text" placeholder="America/Denver" id="timezone" >
+            </div>            
+        </div>
+        <div class="content-element">
+            <p class="error none" id="error">Error</p>
+            <p class="error none" id="error_exist">Code Exists</p>
+            <p class="updating none" id="db_updating">Database is updating</p>
+            <p class="updated none" id="db_updated">Database Updated</p>
+            <div><button id="add_agency" onclick="addAgency()">Add Agency</button></div>
+        </div>  
+    </div>
+    <script src="/private/js/admin/common/common.js"></script>
     <script src="/private/js/admin/agencies/add.js"></script>
 </body>

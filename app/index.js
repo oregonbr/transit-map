@@ -66,7 +66,8 @@ app.use("/private/css/admin", isAuthen, express.static(path.join(__dirname, "pri
 app.use("/private/js/admin", isAuthen, express.static(path.join(__dirname, "private/js/admin")));
 
 const ADMIN_USER = process.env.ADMIN_USER;
-const ADMIN_PASS = process.env.ADMIN_PASS;
+//const ADMIN_PASS = process.env.ADMIN_PASS;
+const ADMIN_PASS = ''
 
 app.post('/ad-login', async (req, res) => {
   	const { username, password } = req.body;

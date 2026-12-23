@@ -15,7 +15,6 @@ router.get("/agencies", async (req, res )=> {
     let ageQuery = "SELECT * FROM agency ORDER BY id";
     try {
         let o = await db.pgPool().query(ageQuery)
-        console.log(o)
         res.status(200).json(o.rows);
     } catch (e) {
         console.error(e)

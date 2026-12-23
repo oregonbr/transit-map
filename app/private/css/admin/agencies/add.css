@@ -1,2 +1,5 @@
-.error{color:red;}
-.none{display: none;}
+.icon {
+    font-size:30px;
+    padding:10px;
+    border-radius: 15px;
+}
