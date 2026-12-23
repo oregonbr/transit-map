@@ -429,7 +429,7 @@ function alertsTriMetParse(feed, alertsData, timestamp){
         let serverity = null
 
         //locate if not serving
-        if(location){effect = location[0].no_service_flag}
+        if(location){effect = Number(location[0].no_service_flag)}
 
         main_alerts.push([
             feed_id, 

@@ -206,16 +206,8 @@ async function upsertAlerts() {
     try 
     {
         const seconds = Date.now(); // get epoch time as timestamp for alerts
-        
-        mysql = await db.pgPool().connect();
-        await db.pgPool().query('BEGIN');
 
-        let celer = `DELETE FROM alert WHERE timestamp != $1`
-        let delete_informed = `DELETE FROM alert_informed WHERE timestamp != $1`
-        await mysql.query(celer, [seconds])
-        await mysql.query(delete_informed, [seconds])
-
-        let feeds = await pgPool().query(query);
+        let feeds = await db.pgPool().query(query);
 
         let o = []
         for (const feed of feeds.rows){
@@ -223,8 +215,6 @@ async function upsertAlerts() {
         }
 
         await Promise.all(o)
-        await mysql.query("commit") // AWAIT COMMITS
-
         rt_alerts_parse_time = performance.now() - start_time;
         rt_alerts_parse_date = new Date()
         //com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: rt_alerts_parse_time, date: rt_alerts_parse_date})
@@ -273,57 +263,62 @@ async function upsertAlert(feed, mysql, seconds) {
     if(!main_alerts) return;
     if(!main_alerts.length) return;
 
-    const CHUNK_SIZE = 1000
-    // add alerts
-    for (let i = 0; i < main_alerts.length; i += CHUNK_SIZE) {
-        const chunk = main_alerts.slice(i, i + CHUNK_SIZE);
+    let pg = null;
+    
+    try {
+        pg = await db.pgPool().connect();
+        await pg.query('BEGIN');
 
-        let query = `
-            INSERT INTO alert (
-                real_feed_id, 
-                id, 
-                header, 
-                description, 
-                url, 
-                cause, 
-                effect, 
-                active_start, 
-                active_end,
-                severity_level,
-                timestamp
-            )
-            VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}
-            ON CONFLICT (real_feed_id, id) DO UPDATE SET
-                header = EXCLUDED.header,
-                description = EXCLUDED.description,
-                url = EXCLUDED.url,
-                cause = EXCLUDED.cause,
-                effect = EXCLUDED.effect,
-                active_start = EXCLUDED.active_start,
-                active_end = EXCLUDED.active_end,
-                severity_level = EXCLUDED.severity_level,
-                timestamp = EXCLUDED.timestamp`
-        try {
-            await mysql.query(query, chunk.flat());
-        }
-        catch(e){
-            // ignoreing duplicate for 40
-            console.error("alert usert error, real feed:", feed_id, `batch ${i}`, chunk, e, new Date())
-            return; // if brocken
-        }
-    }
+        let celer = `DELETE FROM alert WHERE timestamp != $1`
+        let delete_informed = `DELETE FROM alert_informed WHERE timestamp != $1`
+        await pg.query(celer, [seconds])
+        await pg.query(delete_informed, [seconds])
 
-    // add alerts informer
-    for (let i = 0; i < informed_alerts.length; i += CHUNK_SIZE) {
-        const chunk = informed_alerts.slice(i, i + CHUNK_SIZE);
+        const CHUNK_SIZE = 1000
+        // add alerts
+        for (let i = 0; i < main_alerts.length; i += CHUNK_SIZE) {
+            const chunk = main_alerts.slice(i, i + CHUNK_SIZE);
 
-        let query = `INSERT INTO alert_informed (real_feed_id, alert_id, route_id, stop_id, timestamp) VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}`
-        try {
-            await mysql.query(query, chunk.flat());
+            let query = `
+                INSERT INTO alert (
+                    real_feed_id, 
+                    id, 
+                    header, 
+                    description, 
+                    url, 
+                    cause, 
+                    effect, 
+                    active_start, 
+                    active_end,
+                    severity_level,
+                    timestamp
+                )
+                VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}
+                ON CONFLICT (real_feed_id, id) DO UPDATE SET
+                    header = EXCLUDED.header,
+                    description = EXCLUDED.description,
+                    url = EXCLUDED.url,
+                    cause = EXCLUDED.cause,
+                    effect = EXCLUDED.effect,
+                    active_start = EXCLUDED.active_start,
+                    active_end = EXCLUDED.active_end,
+                    severity_level = EXCLUDED.severity_level,
+                    timestamp = EXCLUDED.timestamp`
+            
+            await pg.query(query, chunk.flat());    
         }
-        catch(e){
-            console.error("trips usert error, real feed:", feed_id, `batch ${i}`, chunk, e, new Date())
+
+        // add alerts informer
+        for (let i = 0; i < informed_alerts.length; i += CHUNK_SIZE) {
+            const chunk = informed_alerts.slice(i, i + CHUNK_SIZE);
+
+            let query = `INSERT INTO alert_informed (real_feed_id, alert_id, route_id, stop_id, timestamp) VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}`
+            await pg.query(query, chunk.flat());
         }
+    } catch (e) {
+        console.error(`issue with alerts id: ${feed_id}`, main_alerts, e)
+    } finally {
+        await pg.query("commit");
     }
 }
 

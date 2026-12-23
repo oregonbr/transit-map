@@ -16,3 +16,6 @@ cron.schedule('*/30 * * * * *', async() => {
 cron.schedule('0 * * * *', async() => {
     ma.updateUpcommingSIDs();
 });
+cron.schedule("*/5 * * * *", async() => {
+    real.upsertAlerts()
+})
