@@ -332,3 +332,20 @@ export async function setStartRegion(map){
 		map.jumpTo({center: [lng, lat], zoom:zoom})
 	}
 }
+
+/**
+ * Get the time at a specific timezone
+ * @param {bigint} epoch time in seconds
+ * @param {String} timezone 
+ * @returns time at timezone
+ */
+export function getEpochToFormat(epoch, timezone){
+	const date = new Date(epoch * 1000);
+	const formattedTime = date.toLocaleString('en-US', {
+		timeZone: timezone,
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: true
+	});
+	return formattedTime;
+}

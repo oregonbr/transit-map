@@ -200,8 +200,6 @@ async function upsertAlerts() {
                 WHERE alerts IS NOT NULL
                 AND update = true
                 `;
-    let mysql;
-
     const start_time = performance.now()
     try 
     {
@@ -209,12 +207,10 @@ async function upsertAlerts() {
 
         let feeds = await db.pgPool().query(query);
 
-        let o = []
         for (const feed of feeds.rows){
-            o.push(await upsertAlert(feed, mysql, seconds));
+            await upsertAlert(feed, seconds);
         }
 
-        await Promise.all(o)
         rt_alerts_parse_time = performance.now() - start_time;
         rt_alerts_parse_date = new Date()
         //com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: rt_alerts_parse_time, date: rt_alerts_parse_date})
@@ -224,13 +220,9 @@ async function upsertAlerts() {
     {
         console.error("alerts error lol",e)   
     }
-    finally 
-    {
-        if(mysql) mysql.release();
-    }
 }
 
-async function upsertAlert(feed, mysql, seconds) {
+async function upsertAlert(feed, seconds) {
     let feed_id = feed.id;
     let link = feed.link;
     let real_type = feed.type
@@ -318,7 +310,11 @@ async function upsertAlert(feed, mysql, seconds) {
     } catch (e) {
         console.error(`issue with alerts id: ${feed_id}`, main_alerts, e)
     } finally {
-        await pg.query("commit");
+        if(pg) {
+            await pg.query("commit");
+            await pg.release();
+        }
+        
     }
 }
 

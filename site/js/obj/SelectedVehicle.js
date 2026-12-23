@@ -1,4 +1,4 @@
-import { agency_database, vehiclePopup, routeLayer} from "../globals.js";
+import { agency_database, vehiclePopup, routeLayer, stopLayer, stopInfoLayer} from "../globals.js";
 import * as util from "../util.js";
 /**
  * By Levi Interian, OBR
@@ -9,9 +9,9 @@ import * as util from "../util.js";
 export default class SelectedVehicle {
 	constructor(details){
 		// clearOld
-		//stopInfoLayer.clear()
+		stopInfoLayer.clear()
 		//stopAlertsLayer.clear();
-		//stopLayer.clear()
+		stopLayer.clear()
 		routeLayer.clear()
 
 		Object.assign(this, details)
@@ -52,7 +52,7 @@ export default class SelectedVehicle {
 			col.push(util.fetchPostBackend("/trips/getInfo", {static_feed_id, trip_id, start_date, vehicle_id}))
 			col.push(util.fetchPostBackend("/shape",{static_feed_id, shape_id}))
 			let [trip_content, shape] = await Promise.all(col)
-
+			console.log(trip_content)
 			this.trip_content = trip_content;
 
 			// parse from list
@@ -62,9 +62,9 @@ export default class SelectedVehicle {
 			// set up current delays
 			[this.trip.delay, this.trip.seq_headsign] = this.parseList(this.trip_content, this.trip.daySeconds);
 			// map stops
-			//stopLayer.mapStops()
+			stopLayer.mapStops(this.trip_content)
 			routeLayer.mapRoute(shape)
-			//stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
+			stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
 			//stopInfoController.forceUpdateLayer()
 			//stopAlertsLayer.addStopAlerts()
 			//stopAlertsController.forceUpdateLayer()
@@ -92,9 +92,9 @@ export default class SelectedVehicle {
 		if(this.onTrip){
 			if(details.trip.trip_id != this.trip.trip_id){
 				//console.log("new trip!!", details.trip_info.trip_id, this.trip_info.trip_id)
-				//stopInfoLayer.clear()
+				stopInfoLayer.clear()
 				//stopAlertsLayer.clear();
-				//stopLayer.clear()
+				stopLayer.clear()
 				routeLayer.clear()
 
 				Object.assign(this, details)
@@ -119,9 +119,9 @@ export default class SelectedVehicle {
 					[this.trip.delay, this.trip.seq_headsign] = this.parseList(this.trip_content, this.trip.daySeconds);
 					//console.log("here", this.trip_info.delay, this.trip_info.seq_headsign)
 					//console.log(this.stops)
-					//stopInfoLayer.clear()
+					stopInfoLayer.clear()
 					//stopAlertsLayer.clear();
-					//stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
+					stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
 					//stopAlertsLayer.addStopAlerts();
 					//stopInfoController.forceUpdateLayer()
 					//stopAlertsController.forceUpdateLayer()
@@ -182,9 +182,9 @@ export default class SelectedVehicle {
 	}
 
 	close(){
-		//stopInfoLayer.clear();
+		stopInfoLayer.clear();
 		//stopAlertsLayer.clear();
-		//stopLayer.clear();
+		stopLayer.clear();
 		routeLayer.clear();
 		vehiclePopup.closePopUp();
 	}
