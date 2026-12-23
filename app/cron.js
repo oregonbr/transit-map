@@ -3,6 +3,7 @@
  */
 
 const cron = require('node-cron');
+const ma = require('./js/main.js');
 const real = require('./js/real_gtfs_main.js');
 
 cron.schedule('*/15 * * * * *', async() => {

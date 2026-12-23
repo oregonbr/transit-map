@@ -84,7 +84,7 @@ app.use("/trips", require("./js/router_trips.js"));
 app.use("/be", require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
-	await ma.updateUpcommingSIDs();
+	await real.upsertAlerts();
 	//await ma.updateAllUpcommingSIDs()
 	res.json({"sd": "ds"})
 })

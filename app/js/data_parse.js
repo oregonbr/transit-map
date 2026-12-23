@@ -176,9 +176,9 @@ function tripsDefaultParse(feed, data, timestamp){
     let cur_time = header.timestamp.low;
     let passed = cur_time-60;
     //if(feed_id == 22) passed = cur_time-(60*3)
-    // temp solution to go lynx duplicates
-    const DECREMENT_SEQ = (feed_id == 41);
-    let seq_count = -1;
+
+    // set to prevent duplicate trips
+    const trip_set = new Set();
 
     // loop trips
     for(const ent of entity){
@@ -187,12 +187,16 @@ function tripsDefaultParse(feed, data, timestamp){
         let t = ent.tripUpdate
         let trip_id = t.trip.tripId
 
+        // if no trip, continue
         if(trip_id == ''){continue;}
+
+        // if already done
+        if (trip_set.has(trip_id)) continue;
+        trip_set.add(trip_id)
 
         let timestamp = t.timestamp.low;
         // if data is old, ignore
         if(timestamp < passed){continue;}
-        
 
         let start_date = (t.trip.startDate != null)? t.trip.startDate : null //currentYMD
 
@@ -209,13 +213,20 @@ function tripsDefaultParse(feed, data, timestamp){
             trip_tag = "v-"+vehicle_id; 
         }
 
+        let added_stops = new Set();
+
         // loop stop times
         let stop_times = t.stopTimeUpdate;
         for(const s of stop_times){
-            let seq = (DECREMENT_SEQ)? seq_count-- : s.stopSequence;
+            let seq = s.stopSequence;
             let stop_id = s.stopId
             let epochNewArrival = (s.arrival != null) ? s.arrival.time.low : null;
 			let epochNewDeparture = (s.departure != null) ? s.departure.time.low : null;
+
+            // to prevent the same info and things from breaking
+            let set_label = [trip_id, seq, stop_id].join('-');
+            if (added_stops.has(set_label)) {continue}
+            added_stops.add(set_label);
 
             collector.push([feed_id, trip_id,trip_tag, seq, stop_id, epochNewArrival,epochNewDeparture, timestamp])
         }
@@ -352,12 +363,12 @@ function alertsDefaultParse(feed, data, timestamp){
         let serverity = (alert.severityLevel) ? alert.severityLevel : 0
 
         if(alert.activePeriod.length){
-            activePeriod = alert.activePeriod
+            let activePeriod = alert.activePeriod
             let activePeriodBegin = activePeriod[0];
             let activePeriodFinish = activePeriod[activePeriod.length - 1]
 
-            if(activePeriodBegin.start) activePeriod_start = activePeriodBegin.start;
-            if(activePeriodFinish.end) acticePeriod_end = activePeriodFinish.end;
+            if(activePeriodBegin.start) activePeriod_start = activePeriodBegin.start.low;
+            if(activePeriodFinish.end) activePeriod_end = activePeriodFinish.end.low;
         }
 
 
@@ -377,12 +388,15 @@ function alertsDefaultParse(feed, data, timestamp){
 
         // get informed entity
         let informed = alert.informedEntity
+        let added_set = new Set();
         if(informed){
             if(informed.length){
                 for(const entity of informed){
                     let route_id = (entity.routeId) ? entity.routeId : null
                     let stop_id = (entity.stopId) ? entity.stopId : null
-
+                    let label = [route_id, stop_id].join(',');
+                    if (added_set.has(label)) {continue}
+                    added_set.add(label);
                     informed_alerts.push([feed_id, id, route_id, stop_id, timestamp])
                 }
             }

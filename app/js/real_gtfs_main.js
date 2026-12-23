@@ -124,7 +124,7 @@ async function upsertTrip(feed, seconds, mysql) {
 async function postTrips(data, feed_id, mysql){        
    
     //perform in chuncks
-    const CHUNK_SIZE = 100
+    const CHUNK_SIZE = 1000
     for (let i = 0; i < data.length; i += CHUNK_SIZE) {
         const chunk = data.slice(i, i + CHUNK_SIZE);
 
@@ -180,55 +180,54 @@ function parseTripsWorker(feed,data,timestamp) {
 
 
 async function cleanRtTrips() {
-    let cleanQuery = `DELETE FROM ${RT_TRIPS} WHERE last_updated < UNIX_TIMESTAMP() - 3600;`
-    await db.getMySql().query(cleanQuery)
+    let cleanQuery = `DELETE FROM trip_update WHERE last_updated < EXTRACT(EPOCH FROM NOW()) - 3600;`
+    await db.pgPool().query(cleanQuery)
 }
 
 async function upsertAlerts() {
     let query = `                
                 SELECT 
-                    rf.id,
-                    rf.type, 
+                    rf.id::integer,
+                    rf.format AS type, 
                     rf.alerts AS link, 
                     rfa.token, 
                     rfa.auth_link, 
                     rfa.valid_auth_link,
-                    rfa.expires 
-                FROM ${REAL_FEED_TABLE} rf
-                LEFT JOIN real_feeds_auth rfa 
+                    rfa.expires::bigint
+                FROM real_feed rf
+                LEFT JOIN real_feed_auth rfa 
                     ON rfa.real_feed_id = rf.id
                 WHERE alerts IS NOT NULL
-                AND enable_update = 1
+                AND update = true
                 `;
     let mysql;
-    let post;
 
     const start_time = performance.now()
     try 
     {
         const seconds = Date.now(); // get epoch time as timestamp for alerts
         
-        mysql = await db.getClient("s")
-        await mysql.beginTransaction();
+        mysql = await db.pgPool().connect();
+        await db.pgPool().query('BEGIN');
 
-        let celer = `DELETE FROM ${RT_ALERTS} WHERE timestamp != ?`
-        let delete_informed = `DELETE FROM ${RT_ALERTS_INFORMED} WHERE timestamp != ?`
+        let celer = `DELETE FROM alert WHERE timestamp != $1`
+        let delete_informed = `DELETE FROM alert_informed WHERE timestamp != $1`
         await mysql.query(celer, [seconds])
         await mysql.query(delete_informed, [seconds])
 
-        let [feeds] = await mysql.query(query);
+        let feeds = await pgPool().query(query);
 
         let o = []
-        for (const feed of feeds){
+        for (const feed of feeds.rows){
             o.push(await upsertAlert(feed, mysql, seconds));
         }
 
         await Promise.all(o)
-        await mysql.commit() // AWAIT COMMITS
+        await mysql.query("commit") // AWAIT COMMITS
 
         rt_alerts_parse_time = performance.now() - start_time;
         rt_alerts_parse_date = new Date()
-        com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: rt_alerts_parse_time, date: rt_alerts_parse_date})
+        //com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: rt_alerts_parse_time, date: rt_alerts_parse_date})
 
     } 
     catch(e) 
@@ -274,41 +273,58 @@ async function upsertAlert(feed, mysql, seconds) {
     if(!main_alerts) return;
     if(!main_alerts.length) return;
 
-    // add alert
-    let query = `
-        INSERT INTO ${RT_ALERTS} (
-            real_feed_id, 
-            alert_id, 
-            header, 
-            description, 
-            url, 
-            cause, 
-            effect, 
-            active_start, 
-            active_end,
-            severityLevel,
-            timestamp
-        )
-        VALUES ?
-        ON DUPLICATE KEY UPDATE
-            header = VALUES(header),
-            description = VALUES(description),
-            url = VALUES(url),
-            cause = VALUES(cause),
-            effect = VALUES(effect),
-            active_start = VALUES(active_start),
-            active_end = VALUES(active_end),
-            severity_level = VALUES(severityLevel),
-            timestamp = VALUES(timestamp)
-        `
+    const CHUNK_SIZE = 1000
+    // add alerts
+    for (let i = 0; i < main_alerts.length; i += CHUNK_SIZE) {
+        const chunk = main_alerts.slice(i, i + CHUNK_SIZE);
 
-    await mysql.query(query, [main_alerts])
+        let query = `
+            INSERT INTO alert (
+                real_feed_id, 
+                id, 
+                header, 
+                description, 
+                url, 
+                cause, 
+                effect, 
+                active_start, 
+                active_end,
+                severity_level,
+                timestamp
+            )
+            VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}
+            ON CONFLICT (real_feed_id, id) DO UPDATE SET
+                header = EXCLUDED.header,
+                description = EXCLUDED.description,
+                url = EXCLUDED.url,
+                cause = EXCLUDED.cause,
+                effect = EXCLUDED.effect,
+                active_start = EXCLUDED.active_start,
+                active_end = EXCLUDED.active_end,
+                severity_level = EXCLUDED.severity_level,
+                timestamp = EXCLUDED.timestamp`
+        try {
+            await mysql.query(query, chunk.flat());
+        }
+        catch(e){
+            // ignoreing duplicate for 40
+            console.error("alert usert error, real feed:", feed_id, `batch ${i}`, chunk, e, new Date())
+            return; // if brocken
+        }
+    }
 
-    if(!informed_alerts) {return};
-    if(!informed_alerts.length) return;
-    // add informed\
-    let informed = `INSERT IGNORE ${RT_ALERTS_INFORMED} (real_feed_id, alert_id, route_id, stop_id, timestamp) VALUES ?`
-    await mysql.query(informed, [informed_alerts])
+    // add alerts informer
+    for (let i = 0; i < informed_alerts.length; i += CHUNK_SIZE) {
+        const chunk = informed_alerts.slice(i, i + CHUNK_SIZE);
+
+        let query = `INSERT INTO alert_informed (real_feed_id, alert_id, route_id, stop_id, timestamp) VALUES ${db.pgPlaceholder(chunk.length, chunk[0].length)}`
+        try {
+            await mysql.query(query, chunk.flat());
+        }
+        catch(e){
+            console.error("trips usert error, real feed:", feed_id, `batch ${i}`, chunk, e, new Date())
+        }
+    }
 }
 
 async function upsertVehicles() {
