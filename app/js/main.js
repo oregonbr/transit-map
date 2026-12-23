@@ -39,7 +39,7 @@ async function updateUpcommingSIDs(){
             if(zone.weekday != wday) {
                 let z = zone.id;
                 updateList.push([z, com.getRegionDate(z), com.getRegionWeekday(z)])
-                updatedTimezones.push(zone.name)
+                updatedTimezones.push(z)
             }
         }
 
@@ -79,7 +79,7 @@ async function addTimezone(timezone){
 }
 
 /**
- * update/shift data for agency at this time zone.
+ * update/shift data for all agencies in this timezone
  * @param {string} zone timezone to update
  */
 async function updateTimezoneDates(zone) {
@@ -87,36 +87,64 @@ async function updateTimezoneDates(zone) {
     try {
         client = await db.pgPool().connect();
 
-             // bc it breakes Intl
-        let zonei = `${zone}`
         // update a zone;
         let feedsq = `SELECT DISTINCT sa.static_feed_id AS id FROM static_agency sa
-                    WHERE sa.timezone = '${zonei}'`
-
+                    WHERE sa.timezone_id = $1`
+        // calc the day
         let pasadoManana = com.getRegionDate(zone, 2)
         let pasadoMananaDay = com.getRegionWeekday(zone, 2)
+        // get data
+        let feeds = (await client.query(feedsq, [zone])).rows
 
-        let [feeds] = await client.query(feedsq)
-        for (let feed of feeds) {
-            //console.log(agency)
-            let shiftSql = `
-            UPDATE upcomming_service_ids 
-            SET days_from_today = days_from_today - 1 WHERE static_feed_id = $1;`
-            let deleteSQL = `DELETE FROM upcomming_service_ids WHERE days_from_today < 0 AND static_feed_id = $1;`
-
-            await client.query(shiftSql, [feed.id])
-            await client.query(deleteSQL, [feed.id])
-
-            // calc 2 days from now
-            let sendServiceIds = []
-            let twodaySId = await getDBServiceIds(client,feed, pasadoManana, pasadoMananaDay);
-            for (let twoRow of twodaySId) {
-                sendServiceIds.push([feed.id, 2, twoRow.service_id, pasadoManana])
-            }
-
-            let addSmq = `INSERT INTO upcomming_service_ids (static_feed_id, days_from_today, service_id, day) VALUES ?`
-            if(sendServiceIds.length) {await client.query(addSmq, [sendServiceIds]);}
+        // loop over to just get ids
+        let udpate_ids = []
+        for (const row of feeds) {
+            udpate_ids.push(row.id);
         }
+
+        // perform the shift and update
+        let shiftSql = `
+        UPDATE upcomming_service 
+        SET days_from_today = days_from_today - 1 WHERE static_feed_id IN ${db.pgPlaceholder(udpate_ids.length, udpate_ids[0].length)};`
+        let deleteSQL = `DELETE FROM upcomming_service WHERE days_from_today < -1 AND static_feed_id static_feed_id IN ${db.pgPlaceholder(udpate_ids.length, udpate_ids[0].length)};`
+
+        await client.query(shiftSql, udpate_ids)
+        await client.query(deleteSQL, udpate_ids)
+
+        // set new data for new day
+        // get the service ids
+        let sendServiceIds = []
+        for (const feed_id of udpate_ids) {
+            let twodaySId = await getDBServiceIds(client,feed_id, pasadoManana, pasadoMananaDay);
+            for (let twoRow of twodaySId) {
+                sendServiceIds.push([feed_id, 2, twoRow.service_id, pasadoManana])
+            }
+        }
+
+        let addSmq = `INSERT INTO upcomming_service (static_feed_id, days_from_today, service_id, day) 
+        VALUES ${db.pgPlaceholder(sendServiceIds,length, sendServiceIds[0].length)}`
+        if(sendServiceIds.length) {await client.query(addSmq, sendServiceIds.flat());}
+
+        // for (let feed of feeds) {
+        //     //console.log(agency)
+        //     let shiftSql = `
+        //     UPDATE upcomming_service 
+        //     SET days_from_today = days_from_today - 1 WHERE static_feed_id = $1;`
+        //     let deleteSQL = `DELETE FROM upcomming_service_ids WHERE days_from_today < 0 AND static_feed_id = $1;`
+
+        //     await client.query(shiftSql, [feed.id])
+        //     await client.query(deleteSQL, [feed.id])
+
+        //     // calc 2 days from now
+        //     let sendServiceIds = []
+        //     let twodaySId = await getDBServiceIds(client,feed_id, pasadoManana, pasadoMananaDay);
+        //     for (let twoRow of twodaySId) {
+        //         sendServiceIds.push([feed.id, 2, twoRow.service_id, pasadoManana])
+        //     }
+
+        //     let addSmq = `INSERT INTO upcomming_service_ids (static_feed_id, days_from_today, service_id, day) VALUES ?`
+        //     if(sendServiceIds.length) {await client.query(addSmq, [sendServiceIds]);}
+        // }
     }
     catch(e) {
         console.log(`timezone update error ${zone} \n`, e,)
@@ -237,9 +265,7 @@ async function setTimezoneDays(){
 }
 
 // get services ids of agency
-async function getDBServiceIds(client, feed, day, weekday){
-    let aID = feed.id;
-
+async function getDBServiceIds(client, aID, day, weekday){
     let datesSQL = 
     `SELECT DISTINCT s.service_id
     FROM (

@@ -152,7 +152,6 @@ async function upsertParseGTFSFeed(
 
         // get a key map of timezones
         let timezones = await com.getTimzoneMap(post);
-
         let main_agency_id = await updateAgency(feed_id, post, timezones)
         await updateRoutes(feed_id, post, route_agency_map, main_agency_id)
         await updateStops(feed_id, post)
@@ -201,11 +200,12 @@ async function updateAgency(feed_id, post, timezones){
 
     let pquery = `
         INSERT INTO static_agency
-        (static_feed_id, id, name)
-        VALUES ${db.pgPlaceholder(row_count, 3)}
+        (static_feed_id, id, name, timezone_id)
+        VALUES ${db.pgPlaceholder(row_count, 4)}
         ON CONFLICT (static_feed_id, id)
         DO UPDATE SET
-            name = EXCLUDED.name
+            name = EXCLUDED.name,
+            timezone_id = EXCLUDED.timezone_id
     `
 
     await post.query(pquery, posValues)

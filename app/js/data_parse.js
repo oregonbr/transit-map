@@ -466,6 +466,7 @@ function alertsTriMetParse(feed, alertsData, timestamp){
 // +++++++++++++++++++++ STATIC GTFS PARSE +++++++++++++++++
 
 function parseAgency(feed_id, data, timezones){
+    console.log(timezones)
     data[0] = data[0].replaceAll('\"', '');
     let fl = data[0].split(regex)
 
@@ -485,6 +486,7 @@ function parseAgency(feed_id, data, timezones){
     for(let i = 1; i < data.length;i++){
         if(data[i] == ''){continue;}
         let line = data[i].split(regex);
+        line = purifyArray(line)
 
         let agency_id
         if(!HAS_AGENCY_COL){
@@ -493,17 +495,13 @@ function parseAgency(feed_id, data, timezones){
         }
         else{agency_id = line[idIndex]}
 
-        
-
         let name = line[nameIndex]
         let time = timezones[line[timezoneIndex]];
 
-        let final_data = [feed_id, agency_id ,name, time]
-        final_data = purifyArray(final_data)
+        // get the main agency_id
+        if(!main_id) main_id = agency_id
 
-        if(!main_id) main_id = final_data[1]
-
-        returnValues.push(final_data[0], final_data[1], final_data[2])
+        returnValues.push(feed_id, agency_id ,name, time)
         row_count++;
     }
 
