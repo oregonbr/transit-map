@@ -1,4 +1,4 @@
-import { agency_database, vehiclePopup, routeLayer, stopLayer, stopInfoLayer} from "../globals.js";
+import { agency_database, vehiclePopup, routeLayer, stopLayer, stopInfoLayer, stopInfoController} from "../globals.js";
 import * as util from "../util.js";
 /**
  * By Levi Interian, OBR
@@ -65,7 +65,7 @@ export default class SelectedVehicle {
 			stopLayer.mapStops(this.trip_content)
 			routeLayer.mapRoute(shape)
 			stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
-			//stopInfoController.forceUpdateLayer()
+			stopInfoController.forceUpdateLayer()
 			//stopAlertsLayer.addStopAlerts()
 			//stopAlertsController.forceUpdateLayer()
 
@@ -123,7 +123,7 @@ export default class SelectedVehicle {
 					//stopAlertsLayer.clear();
 					stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
 					//stopAlertsLayer.addStopAlerts();
-					//stopInfoController.forceUpdateLayer()
+					stopInfoController.forceUpdateLayer()
 					//stopAlertsController.forceUpdateLayer()
 
 					vehiclePopup.setIS(this)

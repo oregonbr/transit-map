@@ -16,7 +16,8 @@ import RouteLayer from './obj/RouteLayer.js';
 import VisableAgencies from './obj/VisableAgencies.js';
 import AlertsDatabase from './obj/AlertsDatabase.js';
 import StopLayer from './obj/StopLayer.js';
-import StopInfoLayer from './obj/StopInfoLayer.js'
+import StopInfoLayer from './obj/StopInfoLayer.js';
+import LayerToggleController from './obj/LayerToggleController.js'
 
 import MapOverlay from './obj/UI/MapOverlay.js';
 import SettingContent from "./obj/UI/Content/SettingContent.js"
@@ -42,6 +43,7 @@ export const vehiclePopup = new VehiclePopup(map);
 export const routeLayer = new RouteLayer(map);
 export const stopLayer = new StopLayer(map);
 export const stopInfoLayer = new StopInfoLayer(map);
+export const stopInfoController = new LayerToggleController(map, 22, 14.5, stopInfoLayer);
 export const transitVehicleLayer = new ZoomToggler(MAX_ZOOM_DEFINTE, 10.5, map);
 export const passengerVehicleLayer = new ZoomToggler(MAX_ZOOM_DEFINTE, 8.5, map);
 

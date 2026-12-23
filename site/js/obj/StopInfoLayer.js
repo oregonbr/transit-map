@@ -8,17 +8,14 @@ import { agency_database, maplibregl} from "../globals.js";
 export default class StopInfoLayer {
 	constructor(map){
         this.map = map
-		this.popups = new MarkerGroup()
+		this.popups = new MarkerGroup(map)
 	}
 
 	addStopInfo(real_feed_id, list){
 		let timezone = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real_feed_id));
 		let midnightSeconds = getTimzoneMidnight(timezone)
-		//console.log(midnightSeconds)
 
 		for(let s of list){
-			let stop_id = s.stop_id
-			//console.log(s)
 			if(s.timezone){midnightSeconds = getTimzoneMidnight(s.timezone); timezone = s.timezone}
 
 			let popup = new maplibregl.Popup({

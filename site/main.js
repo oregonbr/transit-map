@@ -1,4 +1,4 @@
-import { map, settingsData, G , agency_database,transitVehicleLayer, passengerVehicleLayer, updateZooms, maplibregl, visableAgencies} from './js/globals.js';
+import { map, settingsData, G , agency_database,transitVehicleLayer, passengerVehicleLayer, updateZooms, maplibregl, visableAgencies, stopInfoController} from './js/globals.js';
 import { placeVehicleMarkers } from "./js/markers.js"
 import { setStartRegion } from './js/util.js';
 import AlertsButton from "./js/obj/UI/Button/AlertsButton.js"
@@ -14,7 +14,7 @@ async function ini()
 {
     updateZooms();
     
-    // stopInfoController.updateLayer()
+    stopInfoController.updateLayer()
     // stopAlertsController.updateLayer();
     visableAgencies.update()
 	getVehicles();
@@ -251,7 +251,7 @@ map.on('load', async () => {
     //========== EVENTS =============
     // map.on('zoomend', function(e){ updateZoomLayerStatus(); console.log(map.getZoom());});
     map.on('moveend', function(e){
-        // stopInfoController.updateLayer()
+        stopInfoController.updateLayer()
         // stopAlertsController.updateLayer()
         updateZooms();
         //();

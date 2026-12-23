@@ -1,6 +1,7 @@
 // TODO document
-class LayerToggleController {
-	constructor(minzoom, maxzoom, layer){
+export default class LayerToggleController {
+	constructor(map, minzoom, maxzoom, layer){
+		this.map = map;
 		this.minzoom = minzoom;
 		this.maxzoom = maxzoom;
 		this.layer = layer
@@ -10,7 +11,7 @@ class LayerToggleController {
 		this.setZoomStatus();
 	}
 
-	getStatus(){return (map.getZoom() >= this.maxzoom) ? ENABLE : DISABLE;}
+	getStatus(){return (this.map.getZoom() >= this.maxzoom);}
 
 	getMinZoom(){return this.minzoom;}
 	getMaxZoom(){return this.maxzoom;}
