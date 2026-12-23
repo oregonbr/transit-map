@@ -628,43 +628,53 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 	// What is the site agency
     try {
         const query = `
-            WITH center AS (
+			WITH center AS (
 				SELECT ST_SetSRID(
 					ST_MakePoint($1, $2),
 					4326
 				)::geography AS geom
 			)
-			
-			SELECT DISTINCT 
+
+			SELECT
 				ssa.site_agency_id,
+
 				EXISTS (
 					SELECT 1
-
-					from alert_informed ai
-					LEFT JOIN real_feed rf
-						ON rf.id = ai.real_feed_id
+					FROM real_feed rf
+					JOIN alert_informed ai
+						ON ai.real_feed_id = rf.id
 					LEFT JOIN route r
 						ON r.static_feed_id = rf.parent_static_id
 						AND r.id = ai.route_id
+
 					WHERE rf.parent_static_id = ssa.static_feed_id
 					AND (
-						(ai.route_id IS NOT NULL AND ssa.static_agency_id = r.static_agency_id)
+						(
+							ai.route_id IS NOT NULL
+							AND r.static_agency_id = ssa.static_agency_id
+						)
 						OR
-						(ai.route_id IS NULL AND ai.stop_id IS NULL)
+						(
+							ai.route_id IS NULL
+							AND ai.stop_id IS NULL
+						)
 					)
 				) AS has_alert
-			FROM shape sh
+
+			FROM static_site_agency ssa
 			CROSS JOIN center c
-			JOIN real_feed rf
-				ON rf.parent_static_id = sh.static_feed_id
-			JOIN static_site_agency ssa
-				ON ssa.static_feed_id = sh.static_feed_id
-			WHERE ST_DWithin(
-				sh.geom::geography,
-				c.geom,
-				16093.4
+
+			WHERE EXISTS (
+				SELECT 1
+				FROM shape sh
+				WHERE sh.static_feed_id = ssa.static_feed_id
+				AND ST_DWithin(
+					sh.geom::geography,
+					c.geom,
+					16093.4
+				)
 			)
-        `;
+		`;
 		console.log("begin")
 		console.time("ss");
         const { rows } = await db.pgPool().query(query, [lng,lat]);
