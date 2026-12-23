@@ -626,6 +626,7 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 	// What static agency is that associated woth?
 	// does that have a real id with an alert?
 	// What is the site agency
+	// Ok ai optimized it, idea is similar
     try {
         const query = `
 			WITH center AS (
@@ -636,7 +637,7 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 			)
 
 			SELECT
-				ssa.site_agency_id,
+				ssa.site_agency_id::integer AS id,
 
 				EXISTS (
 					SELECT 1
@@ -659,6 +660,7 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 							AND ai.stop_id IS NULL
 						)
 					)
+					AND rf.alerts IS NOT NULL
 				) AS has_alert
 
 			FROM static_site_agency ssa
@@ -675,61 +677,20 @@ app.post("/agencies/in-view-center", async(req, res)=> {
 				)
 			)
 		`;
-		console.log("begin")
-		console.time("ss");
         const { rows } = await db.pgPool().query(query, [lng,lat]);
-		console.timeEnd("ss");
 
-		console.log(rows)
-		res.json([]);
-		return
-		let cont = []
-		for(const row of rows){
-			cont.push([row.static_feed_id, row.static_agency_id])
+		let agencies = []
+		let has_alerts = []
+		for (const row of rows) {
+			agencies.push(row.id)
+			if(row.has_alert) has_alerts.push(row.id);
 		}
-		if(!cont.length) {
-			res.status(200).json({success:true, data: {agencies:[], has_alerts:[]}}); return;
-		}
-		const placeholders = cont.map(()=> '(?,?)').join(',')
-		const value = cont.flat();
-
-		const q = `
-			SELECT DISTINCT 
-				ssa.site_agency_id, 
-				EXISTS (
-					SELECT 1
-
-					FROM alert a
-					JOIN alert_informed ai
-						ON ai.real_feed_id = a.real_feed_id
-						AND ai.alert_id = a.alert_id
-					LEFT JOIN real_feed rf
-						ON rf.id = a.real_feed_id
-					LEFT JOIN route r
-						ON r.static_feed_id = rf.parent_static_id
-						AND r.route_id = ai.route_id
-					WHERE rf.parent_static_id = ssa.static_feed_id
-					AND (
-						(ai.route_id IS NOT NULL AND ssa.static_agency_id = r.static_agency_id)
-						OR
-						(ai.route_id IS NULL AND ai.stop_id IS NULL)
-					)
-				) AS has_alert
-			FROM static_site_agency ssa
-			WHERE (ssa.static_feed_id, ssa.static_agency_id) IN (${placeholders})
-		`
-		let [result] = await db.getMySql().query(q, value)
-		let o = {agencies:[], has_alerts:[]}
-		for(const y of result){
-			o.agencies.push(y.parent_agency_id);
-			if(y.has_alert)(o.has_alerts.push(y.parent_agency_id))
-		}
-		res.status(200).json({success:true, data:o})
+		
+		res.status(200).json({success:"ok", data:{agencies, has_alerts}})
 
     } catch (err) {
         console.error(err);
-
-        res.status(500).json({success:false,error: 'Failed to find agencies. Code 5324'});
+        res.status(500).json({success:"error", error: 'Failed to find agencies. Code 5324', message: err});
     }
 })
 app.post("/agencies/alerts", async (req, res) => {
@@ -889,25 +850,25 @@ app.post("/agency/alerts", async (req, res) => {
 	let {agency_id} = req.body
 	const query = `
 		SELECT DISTINCT
-			ssa.parent_agency_id,
+			ssa.site_agency_id::integer AS parent_agency_id,
 			a.description,
 			a.header,
 			a.url,
-			a.active_start,
-			a.active_end,
+			a.active_start::bigint,
+			a.active_end::bigint,
 			ai.route_id
-		FROM alerts a
+		FROM alert a
 
-		JOIN alerts_informed ai
+		JOIN alert_informed ai
 			ON ai.real_feed_id = a.real_feed_id
-			AND ai.alert_id = a.alert_id
+			AND ai.alert_id = a.id
 
-		LEFT JOIN real_feeds rf
+		LEFT JOIN real_feed rf
 			ON rf.id = a.real_feed_id
 
-		LEFT JOIN routes r
+		LEFT JOIN route r
 			ON r.static_feed_id = rf.parent_static_id
-			AND r.route_id = ai.route_id
+			AND r.id = ai.route_id
 
 		LEFT JOIN static_site_agency ssa
 		ON (
@@ -920,7 +881,7 @@ app.post("/agency/alerts", async (req, res) => {
 		)
 
 		WHERE
-		ssa.parent_agency_id = (?)
+		ssa.site_agency_id = $1
 		AND (
 			ai.route_id IS NOT NULL
 			OR
@@ -936,17 +897,17 @@ app.post("/agency/alerts", async (req, res) => {
 			r.color_text,
 			r.short_name,
 			r.long_name
-		FROM alerts a
-		JOIN alerts_informed ai
+		FROM alert a
+		JOIN alert_informed ai
 			ON ai.real_feed_id = a.real_feed_id
-			AND ai.alert_id = a.alert_id
+			AND ai.alert_id = a.id
 
-		LEFT JOIN real_feeds rf
+		LEFT JOIN real_feed rf
 			ON rf.id = a.real_feed_id
 
-		LEFT JOIN routes r
+		LEFT JOIN route r
 			ON r.static_feed_id = rf.parent_static_id
-			AND r.route_id = ai.route_id
+			AND r.id = ai.route_id
 
 		LEFT JOIN static_site_agency ssa
 		ON (
@@ -958,25 +919,21 @@ app.post("/agency/alerts", async (req, res) => {
 		)
 
 		WHERE
-		ssa.parent_agency_id = (?)
+		ssa.site_agency_id = $1
 		AND (
 			ai.route_id IS NOT NULL
 			OR
 			(ai.route_id IS NULL AND ai.stop_id IS NULL)
 		)
-		AND r.route_id IS NOT NULL
+		AND r.id IS NOT NULL
 	`
 	let mysql = null
 	let result = null
 	let r = null
 	try{
-		mysql = await db.getClient("s")
-		result = await mysql.query(query, [agency_id])
-		r = await mysql.query(routes, [agency_id])
-
-		result = result[0]
-		r=r[0];
-
+		mysql = await db.pgPool().connect();
+		result = (await mysql.query(query, [agency_id])).rows
+		r = (await mysql.query(routes, [agency_id])).rows
 	}
 	catch (e){
 		console.error("oof", e)

@@ -45,7 +45,7 @@ async function updateUpcommingSIDs(){
         // end if there is nothing to update
         if(updateList.length) { 
             // update for new regions
-            let udpate = `INSERT INTO timezone (name, day, weekday) VALUES ${db.pgPlaceholder(1, updateList.length)}
+            let udpate = `INSERT INTO timezone (name, day, weekday) VALUES ${db.pgPlaceholder(updateList.length, updateList[0].length)}
                             ON CONFLICT (name) DO UPDATE SET
                                 weekday= EXCLUDED.weekday,
                                 day = EXCLUDED.day
