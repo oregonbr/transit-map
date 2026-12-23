@@ -85,6 +85,7 @@ app.use("/be", require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
 	await ma.updateUpcommingSIDs();
+	//await ma.updateAllUpcommingSIDs()
 	res.json({"sd": "ds"})
 })
 

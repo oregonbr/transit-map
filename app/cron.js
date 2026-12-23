@@ -12,3 +12,6 @@ cron.schedule('*/15 * * * * *', async() => {
 cron.schedule('*/30 * * * * *', async() => {
     real.upsertTrips();
 });
+cron.schedule('0 * * * *', async() => {
+    ma.updateUpcommingSIDs();
+});
