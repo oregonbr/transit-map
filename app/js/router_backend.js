@@ -12,13 +12,47 @@ const beudRouter = require("./router_be_update.js")
 router.use("/ud", beudRouter)
 
 router.get("/agencies", async (req, res )=> {
-    let ageQuery = "SELECT * FROM agency ORDER BY id";
+    let ageQuery = `
+    SELECT 
+        agency.id,
+        agency.code,
+        agency.title,
+        agency.title_short,
+        agency.color,
+        agency.color_text,
+        count(vehicle.*) AS vehicle_count
+    FROM agency 
+    LEFT JOIN vehicle ON agency.id = vehicle.agency_id
+    GROUP BY agency.id
+    ORDER BY agency.id`;
     try {
         let o = await db.pgPool().query(ageQuery)
         res.status(200).json(o.rows);
     } catch (e) {
         console.error(e)
         res.status(500).json({status:"error", message: e})
+    }
+})
+
+router.get('/static_feeds', async (req, res) => {
+    let query = `
+    SELECT 
+        sf.*,
+        count(route.*) AS route_count,
+        count(static_agency.*) AS agency_count
+    FROM static_feed sf
+    LEFT JOIN route ON route.static_feed_id = sf.id
+    LEFT JOIN static_agency ON static_agency.static_feed_id = sf.id
+    GROUP BY sf.id
+    ORDER BY sf.id ASC
+    `
+
+    try {
+        let d = await db.pgPool().query(query);
+        res.status(200).json(d.rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status:"ok", message, e});
     }
 })
 

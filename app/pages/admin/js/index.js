@@ -1,6 +1,5 @@
 async function wss() {
-    const {key} = await fetchGetBackend("/wss/key");
-    const ws = new WebSocket(`wss://data.oregonbr.com/ws?key=${key}`);
+    const ws = await websocketConnection();
 
     ws.onopen = () => {
         console.log("ws connected")

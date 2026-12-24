@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="/css/reset.css">
     <link rel="stylesheet" href="/admin/css/admin-header.css">
     <link rel="stylesheet" href="/admin/css/common.css">
-    <link rel="stylesheet" href="/admin/css/style.css">
     <link rel="stylesheet" href="/admin/css/index.css">
 </head>
 <body>
@@ -25,12 +24,16 @@
                 <div class="rt_live_time">Trips time: <a id="trips_parse_time"></a> At <a id="trips_parse_date"></a></div>
                 <div class="rt_live_time">Alerts time: <a id="alerts_parse_time"></a> AT <a id="alerts_parse_date"></a></div>
             </div>
-                
         </div>
-        <div id="project_stats">
+        <div id="project_stats content-element">
+            <h3>Site stats</h3>
             <div class="stats_row">
-                Agencies Count<a></a>
-                TimeZone Count<a></a>
+                <div class="flex-row">
+                    Agency Count <a id="agency_cnt">38</a>
+                </div>
+                <div class="flex-row">
+                    Timezone Count <a id="timezone_cnt">92</a>
+                </div>                
             </div>
             <div class="stats_row"></div>
             <div class="stats_row"></div>
@@ -38,7 +41,4 @@
     </div>
     <script src="/admin/js/common.js?"></script>
     <script src="/admin/js/index.js?"></script>
-    <script>
-        
-    </script>
 </body>

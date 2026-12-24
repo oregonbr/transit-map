@@ -19,11 +19,8 @@ h2 {
 }
 .none{display:none;}
 .error{color:red;}
-.highlight:hover{
-    background-color: #c8c9ca;
-}
-
-
+.highlight:hover{background-color: #c8c9ca;}
+.overflow{overflow: auto;}
 
 .container{
     position:relative;
@@ -45,6 +42,19 @@ h2 {
     display: flex;
     flex-direction: column;
     gap:5px;
+}
+
+.content-table {
+    position: relative;
+    width:fit-content;
+    padding: 1px;
+    overflow-x: auto;
+    td {
+        width: fit-content;
+        padding:4px;
+        vertical-align: middle;
+    }
+
 }
 .flex-row{
     display: flex;

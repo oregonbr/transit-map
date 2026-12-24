@@ -1,5 +1,4 @@
 #agencies-list{
-    width:fit-content;
     .title{
         display: flex;
         flex-direction: row;
@@ -17,10 +16,6 @@
     a:hover{
         background-color: rgb(209, 209, 209);
         text-decoration: underline;
-    }
-    td {
-        width: fit-content;
-        padding:4px;
     }
     .icon{
         display:flex;

@@ -1,10 +1,10 @@
 
-async function ini(){
-    let headerHtml = await getHTML("../common/header.html")
-    document.querySelector("#header-location").innerHTML = headerHtml
-    console.log(headerHtml)
+const table = new TableController('agencies-list')
 
-    let agencies = await getBackend("agencies")
+async function ini(){
+    await setAdminHeader();
+
+    let agencies = await fetchGetBackend("/agencies")
 
     populateAgencies(agencies)
 }
@@ -13,44 +13,31 @@ ini()
 
 
 function populateAgencies(agencies){
-    let body = document.getElementById("agencies-list").getElementsByTagName("tbody")[0];
+    let body = table.getTableBody();
 
-    // iterate each
-    for(let agency of agencies){
+    for (const row of agencies) {
         let main = document.createElement("tr");
-        main.id = `agency-${agency.id}`
+        main.id = `agency-${row.id}`;
+        let id = table.createCell(row.id);
+        let title = table.createCell(row.title);
+        let icon = createAgencyIcon(row);
+        let icon_ele = table.createCellContent(icon);
+        let code_ele = table.createCell(row.code)
+        let v_cnt_ele = table.createCell(row.vehicle_count);
 
-        let id = document.createElement('td');
-        id.innerText = agency.id;
-
-        // create title interactive
-        let title = document.createElement('td');
-        let titleLink = document.createElement("a")
-        titleLink.href = `/admin/agency/?id=${agency.id}`
-        titleLink.textContent = agency.title
-        title.append(titleLink)
-
-        // create Icon
-        let icon_element = document.createElement('td');
-        let icon = createAgencyIcon(agency)
-        icon_element.append(icon)
-
-        // create Code
-        let code = document.createElement('td');
-        code.innerText = agency.code;
-
-        main.append(id, title,icon_element,code);
+        main.append(id, title, icon_ele, code_ele,v_cnt_ele);
         body.append(main);
     }
+    return;
+}
 
-    function createAgencyIcon(data){
-        let main = document.createElement('div')
-        main.classList.add("icon", "lato-bold")
+function createAgencyIcon(data){
+    let main = document.createElement('div')
+    main.classList.add("icon", "lato-bold")
 
-        main.textContent = (data.title_short != '' && data.title_short)? data.title_short : data.title
-        main.style.backgroundColor = data.color
-        main.style.color = data.color_text
+    main.textContent = (data.title_short != '' && data.title_short)? data.title_short : data.title
+    main.style.backgroundColor = data.color
+    main.style.color = data.color_text
 
-        return main;
-    }
+    return main;
 }

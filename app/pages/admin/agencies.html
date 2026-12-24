@@ -7,36 +7,34 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/private/css/admin/reset.css">
-    <link rel="stylesheet" href="/private/css/admin/common/admin-header.css">
-    <link rel="stylesheet" href="/private/css/admin/common/common.css">
-    <link rel="stylesheet" href="/private/css/admin/common/style.css">
-    <link rel="stylesheet" href="/private/css/admin/agencies.css">
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/admin/css/admin-header.css">
+    <link rel="stylesheet" href="/admin/css/common.css">
+    <link rel="stylesheet" href="/admin/css/agencies.css">
     
 </head>
-<body>
-    <div class="container">
-        <div id="header-location">
-        </div>
-        <div class="content-body">
-            <h1>Agencies</h1>
-            <div id="actions">
-                <a href="/admin/agencies/add">Add Agencies</a>
-            </div>
-            <table id="agencies-list">
-                <thead>
-                    <tr>
-                        <th>Id</th>
-                        <th>Agency</th>
-                        <th>Icon</th>
-                        <th>Code</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </div>
+<body class="lato-regular">
+    <div id="header-location">
     </div>
-    <script src="/private/js/admin/common/common.js?"></script>
-    <script src="/private/js/admin/agencies.js?"></script>
+    <div class="content-body">
+        <h1>Agencies</h1>
+        <div id="actions">
+            <a href="">Add Agencies</a>
+        </div>
+        <table id="agencies-list" class="content-table">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Agency</th>
+                    <th>Icon</th>
+                    <th>Code</th>
+                    <th>Vehicle Count</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+    <script src="/admin/js/common.js?"></script>
+    <script src="/admin/js/agencies.js?"></script>
 </body>

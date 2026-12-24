@@ -71,8 +71,13 @@ async function getHTML(item){
 }
 
 async function setAdminHeader() {
-    let headerHtml = await getHTML("./admin/common/header")
+    let headerHtml = await getHTML("/admin/common/header")
     document.querySelector("#header-location").innerHTML = headerHtml
+}
+
+async function websocketConnection(){
+    const {key} = await fetchGetBackend("/wss/key");
+    return new WebSocket(`wss://data.oregonbr.com/ws?key=${key}`);
 }
 
 function formatTimeMS(time){
@@ -85,5 +90,90 @@ function formatTimeMS(time){
     }
     else{
         return `${time.toFixed(3)} ms`
+    }
+}
+
+function getTime(epoch_ms) {
+    const date = new Date(epoch_ms * 1000);
+    return date.toLocaleString()
+}
+
+function createButton(id, text, onclick_cb){
+    let b = document.createElement("button")
+    b.textContent = text
+    b.id = id
+    b.onclick = onclick_cb
+    return b
+}
+
+class TableController {
+    constructor (id) {
+        this.table = document.getElementById(id);
+    }
+
+    getTableHead() {return this.table.querySelector('thead')}
+    getTableBody() {return this.table.querySelector('tbody')}
+
+    /** cell creators */
+    
+    /**
+     * Create a basic cell for a table
+     * @param {string} text Text of the cell content
+     * @param {string} id DOM id of the cell
+     * @param  {string} classList list of classes to add to the cell
+     * @returns the cell DOM
+     */
+    createCell(text, id = null, ...classList){
+        let main = document.createElement("td")
+        main.innerText = text;
+        if(id) main.id = id;
+        main.classList.add(...classList);
+        return main
+    }
+
+    /**
+     * Create a cell with content
+     * @param {Document} content DOM of the element to add
+     * @param {string} id cell DOM id
+     * @param  {...any} classList list of classews to add to cell
+     * @returns cell DOM 
+     */
+    createCellContent(content, id = null, ...classList){
+        let main = document.createElement('td')
+        if(id) main.id = id        
+        main.classList.add(...classList);
+        main.append(content);
+
+        return main
+    }
+
+    createCellTextInput(value, id, onchange_cb = null, ...classList) {
+        let main = document.createElement("td");
+        main.classList.add(...classList);
+
+        let text_input = document.createElement("input");
+        if (id) text_input.id = id;
+        if (onchange_cb) text_input.onchange = onchange_cb;
+        text_input.value = value;
+        text_input.type = "text";
+        main.append(text_input);
+
+        return main;
+    }
+
+    createCellTextArea(value, id, onchange_cb = null, ...classList){
+        let main = document.createElement('td');
+        main.classList.add(...classList);
+
+        let area = document.createElement('textarea');
+        if (id) area.id = id;
+        if (onchange_cb) area.onchange = onchange_cb;
+        area.value = value;
+        area.rows = 2;
+        area.cols = 30;
+
+        main.append(area)
+
+        return main
     }
 }
