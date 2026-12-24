@@ -48,7 +48,9 @@ app.get("/admin", isAuthen, (req, res) => {
 app.get("/admin/:page", isAuthen, (req, res) => {
 	res.sendFile(path.join(__dirname, "pages/admin", `${req.params.page}.html`))
 });
-
+app.get("/admin/common/header", isAuthen, (req, res) => {
+	res.sendFile(path.join(__dirname, "pages/admin/common/header.html"))
+});
 app.use("/admin/css", isAuthen, express.static(path.join(__dirname, "pages/admin/css")));
 app.use("/admin/js", isAuthen, express.static(path.join(__dirname, "pages/admin/js")));
 

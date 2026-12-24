@@ -14,28 +14,26 @@
     <link rel="stylesheet" href="/admin/css/index.css">
 </head>
 <body>
-    <div class="container">
-        <div id="header-location">
+    <div id="header-location">
+    </div>
+    <div class="content-body">
+        <h1>Content Manager</h1>
+        <div id="backend_message">
+            <h4 class="lato-light">Real-time Parse stats (Arizona)</h4>
+            <div class="stats">
+                <div class="rt_live_time">Vehicle time: <a id="vehicles_parse_time"></a> At <a id="vehicles_parse_date"></a></div>
+                <div class="rt_live_time">Trips time: <a id="trips_parse_time"></a> At <a id="trips_parse_date"></a></div>
+                <div class="rt_live_time">Alerts time: <a id="alerts_parse_time"></a> AT <a id="alerts_parse_date"></a></div>
+            </div>
+                
         </div>
-        <div class="content-body">
-            <h1>Content Manager</h1>
-            <div id="backend_message">
-                <h4 class="lato-light">Real-time Parse stats (Arizona)</h4>
-                <div class="stats">
-                    <div class="rt_live_time">Vehicle time: <a id="vehicles_parse_time"></a> At <a id="vehicles_parse_date"></a></div>
-                    <div class="rt_live_time">Trips time: <a id="trips_parse_time"></a> At <a id="trips_parse_date"></a></div>
-                    <div class="rt_live_time">Alerts time: <a id="alerts_parse_time"></a> AT <a id="alerts_parse_date"></a></div>
-                </div>
-                   
+        <div id="project_stats">
+            <div class="stats_row">
+                Agencies Count<a></a>
+                TimeZone Count<a></a>
             </div>
-            <div id="project_stats">
-                <div class="stats_row">
-                    Agencies Count<a></a>
-                    TimeZone Count<a></a>
-                </div>
-                <div class="stats_row"></div>
-                <div class="stats_row"></div>
-            </div>
+            <div class="stats_row"></div>
+            <div class="stats_row"></div>
         </div>
     </div>
     <script src="/admin/js/common.js?"></script>

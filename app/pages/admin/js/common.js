@@ -53,35 +53,6 @@ async function fetchPostBackend(route, params) {
     return await fetchPost(url + route, params)
 }
 
-
-async function postBackend(route, postData = {})
-{
-    const params = JSON.stringify(postData);
-	console.log(params, url + route)
-	return new Promise((res, rej) => {
-		fetch(url + route, {
-			method: 'POST',
-			headers: {'Content-Type': 'application/json'},
-			body: params
-		})
-		.then(rep => {
-			if (!rep.ok) {console.error(`getLink HTTP error! status: ${rep.status}`);}
-			return rep.json();
-		})
-		.then(a => {
-			res(a);
-			})
-		.catch(e => {
-	    console.error('Error fetching shape\n'+ e);
-  		});
-	})
-}
-
-async function getBackend(route){
-    let data = await fetch(url + route)
-    return await data.json()
-}
-
 /**
  * 
  * @param {string} item url of html code
@@ -97,4 +68,22 @@ async function getHTML(item){
 		})
 
 	})
+}
+
+async function setAdminHeader() {
+    let headerHtml = await getHTML("./admin/common/header")
+    document.querySelector("#header-location").innerHTML = headerHtml
+}
+
+function formatTimeMS(time){
+    if(!time){return ''}
+
+    if(time > 999){
+        const seconds = Math.floor(time / 1000)
+        const ms = Math.floor(time - (seconds * 1000))
+        return `${seconds}s ${ms}ms`
+    }
+    else{
+        return `${time.toFixed(3)} ms`
+    }
 }
