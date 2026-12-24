@@ -16,7 +16,6 @@ const SERVER_KEY = process.env.SERVER_KEY;
  * @param {Object} data what trsults are
  */
 async function sendToWS(channel, status, action, data = null){
-    return;
 	await fetch("http://127.0.0.1:3001/internal/event", {
 		method: "POST",
 		headers: {

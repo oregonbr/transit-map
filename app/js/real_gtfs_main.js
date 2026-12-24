@@ -64,15 +64,15 @@ async function upsertTrips(){
         rt_trips_parse_time = performance.now() - startTime;
         rt_trips_parse_date = new Date();
 
-        //com.sendToWS("rt_parse","ok", "newTripsParseTime", {time_ms: rt_trips_parse_time, date: rt_trips_parse_date})
+        com.sendToWS("rt_parse","ok", "newTripsParseTime", {time_ms: rt_trips_parse_time, date: rt_trips_parse_date})
 
     }
     catch(e){
         console.error(e)
-        // com.sendToWS("rt_parse","nok", "newTripsParseTime", {
-        //     message: "something went wrong",
-        //     error: e
-        // })
+        com.sendToWS("rt_parse","nok", "newTripsParseTime", {
+            message: "something went wrong",
+            error: e
+        })
     }
     finally{
         if (mysql) mysql.release();
@@ -213,7 +213,7 @@ async function upsertAlerts() {
 
         rt_alerts_parse_time = performance.now() - start_time;
         rt_alerts_parse_date = new Date()
-        //com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: rt_alerts_parse_time, date: rt_alerts_parse_date})
+        com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: rt_alerts_parse_time, date: rt_alerts_parse_date})
 
     } 
     catch(e) 
@@ -354,14 +354,14 @@ async function upsertVehicles() {
 
         rt_vehicle_parse_time = performance.now() - startTime;
         rt_vehicle_parse_date = new Date()
-        //com.sendToWS("rt_parse", "ok", "newVehicleParseTime", {time_ms: rt_vehicle_parse_time, date: rt_vehicle_parse_date})
+        com.sendToWS("rt_parse", "ok", "newVehicleParseTime", {time_ms: rt_vehicle_parse_time, date: rt_vehicle_parse_date})
     }
     catch(e){
         console.error(e, new Date())
-        // com.sendToWS("rt_parse", "nok", "newVehicleParseTime", {
-        //     message: "something went wrong",
-        //     error: e
-        // })
+        com.sendToWS("rt_parse", "nok", "newVehicleParseTime", {
+            message: "something went wrong",
+            error: e
+        })
     }
     
 }
