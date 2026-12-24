@@ -5,12 +5,18 @@
 }
 
 h1 {
-    font-size:30px;
+    font-family: "Lato", serif;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 2em;
 }
 h2 {
     font-size: 20px;
 }
 
+.btn-submit {
+    width:fit-content;
+}
 .none{display:none;}
 .error{color:red;}
 .highlight:hover{

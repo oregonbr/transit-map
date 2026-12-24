@@ -38,19 +38,22 @@ app.use(express.static('public'));
 app.use('/admin', isAuthen, express.static(__dirname + '/private/admin'))
 
 app.get("/lol", (req, res) => {
-	res.sendFile(__dirname + '/public/index.html')
+	res.sendFile(__dirname + '/pages/public/index.html')
 });
 
 app.get("/admin", isAuthen, (req, res) => {
-	res.sendFile(__dirname + '/admin/index.html')
+	res.sendFile(__dirname + '/pages/admin/index.html')
 });
 
 app.get("/admin/:page", isAuthen, (req, res) => {
-	res.sendFile(path.join(__dirname, "admin", `${req.params.page}.html`))
+	res.sendFile(path.join(__dirname, "pages/admin", `${req.params.page}.html`))
 });
 
-app.use("/private/css/admin", isAuthen, express.static(path.join(__dirname, "private/css/admin")));
-app.use("/private/js/admin", isAuthen, express.static(path.join(__dirname, "private/js/admin")));
+app.use("/admin/css", isAuthen, express.static(path.join(__dirname, "pages/admin/css")));
+app.use("/admin/js", isAuthen, express.static(path.join(__dirname, "pages/admin/js")));
+
+app.use("/css", express.static(path.join(__dirname, "pages/public/css")));
+app.use("/js", express.static(path.join(__dirname, "pages/public/js")));
 
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASS = "";
