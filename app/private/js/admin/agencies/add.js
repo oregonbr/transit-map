@@ -2,9 +2,12 @@ let sent = false;
 let running_checks = false;
 
 async function ini(){
-    console.log("sa")
     let headerHtml = await getHTML("../common/header.html")
     document.querySelector("#header-location").innerHTML = headerHtml
+
+    // get timezone lists
+    let timezones = await fetchGetBackend('/timezones');
+    console.log(timezones)
 }
 
 function display_sample_text(){

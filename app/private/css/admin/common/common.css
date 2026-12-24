@@ -1,44 +1,44 @@
 :root {
-  --displaysize-l: 1024px;
-  --displaysize-xl: 1280px;
-  --display-size-2xl: 1536px;
+    --displaysize-l: 1024px;
+    --displaysize-xl: 1280px;
+    --display-size-2xl: 1536px;
 }
 
 h1 {
-  font-size:30px;
+    font-size:30px;
 }
 h2 {
-  font-size: 20px;
+    font-size: 20px;
 }
 
 .none{display:none;}
 .error{color:red;}
 .highlight:hover{
-  background-color: #c8c9ca;
+    background-color: #c8c9ca;
 }
 
 
 
 .container{
-  position:relative;
-  display:flex;
-  flex-direction: column;
+    position:relative;
+    display:flex;
+    flex-direction: column;
 }
 .content-body{
-  top: 10px;;
-  position:relative;
-  width:90%;
-  margin:auto;
-  gap:20px;
-  display:flex;
-  flex-direction: column;
-  padding:20px;
+    top: 10px;;
+    position:relative;
+    width:90%;
+    margin:auto;
+    gap:20px;
+    display:flex;
+    flex-direction: column;
+    padding:20px;
 }
 
 .content-element {
-  display: flex;
-  flex-direction: column;
-  gap:5px;
+    display: flex;
+    flex-direction: column;
+    gap:5px;
 }
 .flex-row{
     display: flex;
@@ -55,10 +55,43 @@ h2 {
     flex-wrap: wrap;
 }
 
+.dropdown-element {
+    width:250px;
+
+    .selected {
+        width:100%;
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding:2px;
+        border-style: solid;
+        border-width: 1px;
+        border-color: black;
+        border-radius: 5px;
+    }
+    .float-container {
+        position: absolute;
+        margin-top:10px;
+        padding:5px;
+        background-color: white;
+        border-style: solid;
+        border-width: 2px;
+        border-color: black;
+        border-radius: 5px;
+    }
+    svg {
+        fill: grey;
+        width: 20px;
+        height: 20px;
+    }
+}
+
 .lato-thin {
-  font-family: "Lato", serif;
-  font-weight: 100;
-  font-style: normal;
+    font-family: "Lato", serif;
+    font-weight: 100;
+    font-style: normal;
 }
 
 .lato-light {

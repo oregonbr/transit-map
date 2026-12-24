@@ -498,4 +498,15 @@ router.get("/rt_parse_times", (req, res) => {
     res.json(o)
 })
 
+router.get("/timezones", async (req, res)=>{
+    let query = `SELECT id, name FROM timezone`
+
+    try {
+        let d = (await db.pgPool().query(query)).rows;
+        res.status(200).json(d);
+    } catch (e) {
+        res.status(500).json({status:"error", message: e})
+    }
+})
+
 module.exports = router;

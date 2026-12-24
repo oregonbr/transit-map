@@ -6,7 +6,6 @@ async function ini(){
 
     let agencies = await getBackend("agencies")
 
-    console.log(agencies)
     populateAgencies(agencies)
 }
 
