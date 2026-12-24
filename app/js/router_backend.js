@@ -493,8 +493,9 @@ router.get("/polygon/:agency_id", async (req, res) => {
     let resilt = o.rows[0];
     res.json(resilt)
 })
-router.get("/rt_parse_times", (req, res) => {
-    let o = real.getRTParseTimes()
+router.get("/rtTimes", (req, res) => {
+    let o = real.getRTParseTimes();
+    console.log(o)
     res.json(o)
 })
 

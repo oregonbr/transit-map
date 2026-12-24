@@ -7,9 +7,6 @@ const trips_worker = new Worker("./worker.js")
 
 
 const REAL_FEED_TABLE = "real_feed"
-const RT_TRIPS = "rt_trip_stops"
-const RT_ALERTS = "alerts"
-const RT_ALERTS_INFORMED = "alerts_informed"
 
 let rt_vehicle_parse_time;
 let rt_trips_parse_time;
@@ -42,6 +39,7 @@ async function upsertTrips(){
     const seconds = Math.floor(Date.now() / 1000); // get epoch time as timestamp for trips
     const date = new Date();
     const startTime = performance.now();
+    let final_time = 0;
 
     //console.time("tripsParse-"+date);
     let mysql;
@@ -61,10 +59,8 @@ async function upsertTrips(){
         }
         await Promise.all(d)
         //console.timeEnd("tripsParse-"+date);
-        rt_trips_parse_time = performance.now() - startTime;
-        rt_trips_parse_date = new Date();
-
-        com.sendToWS("rt_parse","ok", "newTripsParseTime", {time_ms: rt_trips_parse_time, date: rt_trips_parse_date})
+        final_time = performance.now() - startTime;
+        com.sendToWS("rt_parse","ok", "newTripsParseTime", {time_ms: final_time, date: date})
 
     }
     catch(e){
@@ -86,6 +82,7 @@ async function upsertTrips(){
         await cleanRtTrips()
         tripCleanCount = 0;
     }
+    return [final_time, date]
 }
 
 async function upsertTrip(feed, seconds, mysql) {
@@ -201,6 +198,8 @@ async function upsertAlerts() {
                 AND update = true
                 `;
     const start_time = performance.now()
+    const date = new Date();
+    let final_time = 0;
     try 
     {
         const seconds = Date.now(); // get epoch time as timestamp for alerts
@@ -211,15 +210,15 @@ async function upsertAlerts() {
             await upsertAlert(feed, seconds);
         }
 
-        rt_alerts_parse_time = performance.now() - start_time;
-        rt_alerts_parse_date = new Date()
-        com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: rt_alerts_parse_time, date: rt_alerts_parse_date})
+        final_time = performance.now() - start_time;
+        com.sendToWS("rt_parse","ok", "newAlertsParseTime", {time_ms: final_time, date: date})
 
     } 
     catch(e) 
     {
         console.error("alerts error lol",e)   
     }
+    return [final_time, date]
 }
 
 async function upsertAlert(feed, seconds) {
@@ -321,8 +320,10 @@ async function upsertAlert(feed, seconds) {
 async function upsertVehicles() {
     const seconds = new Date(); // get epoch time as timestamp for vehicles
     //console.time("vehicleParse-"+seconds);
-    startTime = performance.now();
-   
+    let startTime = performance.now();
+    const date = new Date();
+    let final_time = 0;
+
     try{
         let sqlquery = `
         SELECT 
@@ -352,9 +353,8 @@ async function upsertVehicles() {
         await Promise.all(o);
         //console.timeEnd("vehicleParse-"+seconds);
 
-        rt_vehicle_parse_time = performance.now() - startTime;
-        rt_vehicle_parse_date = new Date()
-        com.sendToWS("rt_parse", "ok", "newVehicleParseTime", {time_ms: rt_vehicle_parse_time, date: rt_vehicle_parse_date})
+        final_time = performance.now() - startTime;
+        com.sendToWS("rt_parse", "ok", "newVehicleParseTime", {time_ms: final_time, date: date})
     }
     catch(e){
         console.error(e, new Date())
@@ -363,6 +363,8 @@ async function upsertVehicles() {
             error: e
         })
     }
+    return [final_time, date]
+
     
 }
 async function upsertVehicle(feed){
