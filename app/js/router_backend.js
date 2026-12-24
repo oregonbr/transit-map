@@ -33,4 +33,10 @@ router.get("/timezones", async (req, res)=>{
     }
 })
 
+// temporatty solution 
+router.get('/wss/key', async(req, res) => {
+	let o = {key: process.env.WS_KEY}
+	res.status(200).json(o);
+})
+
 module.exports = router;

@@ -73,7 +73,7 @@ app.use("/stops", require("./js/router_stops.js"));
 app.use("/map", require("./js/router_map.js"));
 app.use("/vehicles", require("./js/router_vehicles.js"));
 app.use("/trips", require("./js/router_trips.js"));
-app.use("/be", require("./js/router_backend.js"));
+app.use("/be", isAuthen, require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
 	await real.upsertAlerts();
@@ -927,6 +927,5 @@ app.post("/getBlockInfo", async(req, res) => {
 	}
 	res.json([data, d]);
 })
-
 
 app.listen(3000, () => console.log("listening on port 3000"))

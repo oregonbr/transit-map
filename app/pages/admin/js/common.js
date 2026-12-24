@@ -1,4 +1,4 @@
-const url = `${window.location.origin}/be/`
+const url = `${window.location.origin}/be`
 
 /**
  * Basic get api request
