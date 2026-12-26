@@ -52,7 +52,19 @@ router.get('/static_feeds', async (req, res) => {
         res.status(200).json(d.rows);
     } catch (e) {
         console.error(e);
-        res.status(500).json({status:"ok", message, e});
+        res.status(500).json({status:"error", message, e});
+    }
+})
+
+router.get('real_feeds', async (req, res) => {
+    let query = ` SELECT * FROM real_feed`;
+
+    try {
+        let d = await db.pgPool().query(query);
+        res.status(200).json(d.rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status:"error", message, e});
     }
 })
 

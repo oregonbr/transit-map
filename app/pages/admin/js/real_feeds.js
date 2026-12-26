@@ -1,8 +1,13 @@
+const table = new TableController('feed-list')
+
 async function ini(){
-    let d = await getBackend("real_feeds")
-    let a = await getBackend('avaiable_feeds/static_agencies')
-    console.log(d,a)
-    populate(d, a)
+    await setAdminHeader();
+
+
+    // let d = await getBackend("real_feeds")
+    // let a = await getBackend('avaiable_feeds/static_agencies')
+    // console.log(d,a)
+    // populate(d, a)
 
 }
 
