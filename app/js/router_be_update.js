@@ -42,7 +42,7 @@ router.post('/static_feed/attachments', async (req, res)=>{
 })
 
 
-router.post('/real/feed_attachments', async (req, res)=>{
+router.post('/real/feed_attachments', async (req, res) => {
     let updates = req.body.updates
     try {
 
@@ -63,6 +63,22 @@ router.post('/real/feed_attachments', async (req, res)=>{
         console.error(e)
         res.status(500).json({status:"error", message: e})
     }
+})
+
+router.post('/real/update', async (req, res) => {
+    const columns = ["vehicles", "trips", "alerts", "other", "update", "display", "format", "display_type", "vehicle_id_setup"];
+    let updateIndex = req.body.update;
+    let updateValue = req.body.value;
+    let updateId = req.body.id;
+
+    let query = `UPDATE real_feed SET ${columns[updateIndex]} = $1 WHERE id = $2`;
+    try {
+        await db.pgPool().query(query, [updateValue, updateId]);
+        res.status(200).json({status: "ok", message: `Real id: ${updateId} ${columns[updateIndex]} was updated`});
+    } catch (e) {
+        res.status(500).json({status: "error", message: e});
+    }
+    
 })
 
 module.exports = router;

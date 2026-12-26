@@ -4,118 +4,35 @@ async function ini(){
     await setAdminHeader();
 
 
-    // let d = await getBackend("real_feeds")
+    let d = await fetchGetBackend("/real_feeds")
     // let a = await getBackend('avaiable_feeds/static_agencies')
-    // console.log(d,a)
+    console.log(d)
     // populate(d, a)
 
 }
 
-function populate(feeds, list){
-    let body = document.getElementById("table-body")
+function populate(feeds){
+    let body = table.getTableBody();
 
     for(const feed of feeds){
         let main = document.createElement("tr")
         main.id = `real-${feed.id}`
         main.classList.add("highlight");
 
-        let real_info = document.createElement("a")
-        real_info.href = `/admin/real/view.html?id=${feed.id}`
-        real_info.textContent = feed.id;
+        let id = table.createCell(feed.id);
 
-        let id = createCellContent([real_info])
+        //let static = (feed.parent_static_id) ? feed.parent_static_id : ''
+        //let parent = table.createCell(static)
 
-        let static = (feed.parent_static_id) ? feed.parent_static_id : ''
-        let parent = createCell(static)
-
-        let vehicles = createCellText(feed.vehicles, `real-vehicles-${feed.id}`)
-        let trips = createCellText(feed.trips, `real-trips-4${feed.id}`)
-        let alerts = createCellText(feed.alerts, `real-alerts-${feed.id}`)
-        let other = createCellText(feed.other, `real-other${feed.id}`)
+        let vehicles_ele = table.createCellTextInput(feed.vehicles, `real-vehicles-${feed.id}`);
+        let trips_ele = table.createCellTextInput(feed.trips, `real-trips-4${feed.id}`);
+        let alerts_ele = table.createCellTextInput(feed.alerts, `real-alerts-${feed.id}`);
+        let other_ele = table.createCellTextInput(feed.other, `real-other${feed.id}`);
         
-        let o = []
-        o.push(createSelectorOptions('null', ''))
-        for(const row of list){
-            let y = createSelectorOptions(row, row)
-            o.push(y)
-        }
-
-        let selected = createSelector(`real-static-${feed.id}`, o)
-
-        main.append(id, parent, vehicles, trips, alerts, other, selected)
+        let update_ele = table.createCellCheckboxInput(feed.update, `real-update${feed.update}`);
+        let display_ele = table.createCellCheckboxInput(feed.update, `real-display${feed.display}`);
+        main.append(id, vehicles_ele, trips_ele, alerts_ele, other_ele, update_ele, display_ele);
         body.append(main)
-    }
-
-    function createCell(text, id = ""){
-        let main = document.createElement("td")
-        main.innerText = text
-        main.id = id
-
-        return main
-    }
-
-    function createCellText(value, id = null, className = null){
-        let main = document.createElement("td")
-
-        let text = document.createElement("input")
-        text.value = value
-        text.type = "text"
-        if(id) text.id = id
-        if(className) text.classList.add(className)
-        main.append(text)
-
-        return main
-    }
-
-    function createCellTextArea(value, id, className = null){
-        let main = document.createElement('td')
-
-        let area = document.createElement('textarea')
-        area.value = value
-        area.rows = 2;
-        area.cols = 30;
-        if(id) area.id = id
-        if (className) area.classList.add(className)
-
-        main.append(area)
-
-        return main
-    }
-
-    function createButton(id, text, onclick){
-        let b = document.createElement("button")
-        b.textContent = text
-        b.id = id
-        b.onclick = onclick
-        return b
-    }
-    //array ofmitems
-    function createSelector(id, items){
-        let main = document.createElement("select")
-        main.id=id
-
-        for(const ele of items){
-            main.append(ele)
-        }
-        return main
-    }
-
-    function createSelectorOptions(value, textContent, title = null){
-        let o = document.createElement('option')                
-        o.value = value
-        o.textContent= textContent
-        if(title) o.title = title
-        return o
-    }
-
-    function createCellContent(content){
-        let main = document.createElement('td')
-        main.classList.add('cell-content')
- 
-        for(ele of content){
-            main.append(ele)
-        }
-        return main
     }
 }
 

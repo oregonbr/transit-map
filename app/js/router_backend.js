@@ -56,7 +56,7 @@ router.get('/static_feeds', async (req, res) => {
     }
 })
 
-router.get('real_feeds', async (req, res) => {
+router.get('/real_feeds', async (req, res) => {
     let query = ` SELECT * FROM real_feed`;
 
     try {

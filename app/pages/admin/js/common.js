@@ -176,4 +176,19 @@ class TableController {
 
         return main
     }
+
+    createCellCheckboxInput(value, id, onchange_cb = null, ...classList) {
+        let main = document.createElement("td");
+        main.classList.add(...classList);
+
+        let input = document.createElement("input");
+        if (id) input.id = id;
+        if (onchange_cb) input.onchange = onchange_cb;
+        // if true, then add checked
+        if (value) input.checked = true;
+        input.type = "checkbox";
+        main.append(input);
+
+        return main;
+    }
 }
