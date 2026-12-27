@@ -143,6 +143,40 @@ router.get('/real_feeds', async (req, res) => {
     }
 })
 
+router.get("/real_feeds/:type", async (req, res) => {
+    let {type} = req.params;
+
+    let query;
+
+    switch (type) {
+        case "attachments":
+            query = `SELECT 
+                    rf.id::integer AS real_feed_id,
+                    rf.parent_static_id::integer,
+                    rf.parent_static_agency_id
+                FROM real_feed rf
+                LEFT JOIN static_site_agency ssa ON ssa.static_feed_id = rf.parent_static_id
+                    AND ssa.static_agency_id = rf.parent_static_agency_id
+                LEFT JOIN static_agency sa ON sa.static_feed_id = ssa.static_feed_id
+                    AND sa.id = ssa.static_agency_id
+                LEFT JOIN agency ON agency.id = ssa.site_agency_id
+                ORDER BY (rf.id)`
+            break;
+    }
+
+    if (!query) {
+        res.status(501).json({status: "notfound", message: `${type.toUpperCase()} is not valid`})
+    }
+
+    try {
+        let d = await db.pgPool().query(query);
+        res.status(200).json(d.rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status:"error", message: e});
+    }
+})
+
 router.get("/timezones", async (req, res)=>{
     let query = `SELECT id, name FROM timezone`
 

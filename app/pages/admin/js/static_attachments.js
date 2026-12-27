@@ -40,24 +40,6 @@ function populate(feeds, drop_vals){
     }
 }
 
-async function sendChanges(){
-    let o = document.getElementsByTagName("select")
-    let updates = []
-    for(const s of o){
-        if(s.value == "null"){continue}
-        let g = s.id.split('*')
-        let static_feed = g[1];
-        let static_agency_id = g[2];
-
-        updates.push([static_feed, static_agency_id, s.value])
-    }
-
-    console.log(updates)
-    let {status} = await postBackend("ud/static_feed/attachments", {updates})
-    if(status == "nok"){console.error("our"); return}
-    //window.location.reload();
-}
-
 async function updateChanges(e){
     const main = e.target;
     const [static_feed_id, static_agency_id] = main.id.split('-');

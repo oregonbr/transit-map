@@ -54,20 +54,15 @@ router.post('/static_feed/attachment', async (req, res)=>{
 })
 
 
-router.post('/real/feed_attachments', async (req, res) => {
-    let updates = req.body.updates
+router.post('/real/attachment', async (req, res) => {
+    let {parent_static_id, parent_static_agency_id, update_id} = req.body
+    console.log(parent_static_id, parent_static_agency_id, update_id);
     try {
 
-        let query = `INSERT INTO real_feed
-        (id, parent_static_id, parent_static_agency_id) OVERRIDING SYSTEM VALUE
-        VALUES ${db.pgPlaceholder(updates.length, updates[0].length)}
-        ON CONFLICT (id)
-        DO UPDATE SET
-            parent_static_id = EXCLUDED.parent_static_id,
-            parent_static_agency_id = EXCLUDED.parent_static_agency_id
+        let query = `UPDATE real_feed SET parent_static_id = $1, parent_static_agency_id = $2
+        WHERE id = $3
          `
-
-        await db.pgPool().query(query, updates.flat())
+        await db.pgPool().query(query, [parent_static_id, parent_static_agency_id, update_id]);
 
         res.status(200).json({status:"ok"})
 
