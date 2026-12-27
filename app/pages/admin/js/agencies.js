@@ -19,7 +19,10 @@ function populateAgencies(agencies){
         let main = document.createElement("tr");
         main.id = `agency-${row.id}`;
         let id = table.createCell(row.id);
-        let title = table.createCell(row.title);
+        let titleLink = document.createElement("a")
+        titleLink.href = `/admin/agency/?id=${row.id}`
+        titleLink.textContent = row.title
+        let title = table.createCellContent(titleLink);
         let icon = createAgencyIcon(row);
         let icon_ele = table.createCellContent(icon);
         let code_ele = table.createCell(row.code)

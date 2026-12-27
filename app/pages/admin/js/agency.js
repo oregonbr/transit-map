@@ -2,21 +2,16 @@ const urlParams = new URLSearchParams(window.location.search);
 const id = urlParams.get('id');
 
 async function ini(){
-    let headerHtml = await getHTML("../common/header.html")
-    document.querySelector("#header-location").innerHTML = headerHtml
+    await setAdminHeader();
 
-    let d = await postBackend("agency", {id})
-    console.log(d)
+    let d = await fetchGetBackend(`/agency/${id}`)
     populateData(d)
 }
 
 ini()
 
 function populateData(data){
-    // run/populate main data
 
-    // set values to page
-    // set titles
     let title = data['title']
     document.getElementById("title_large").textContent = title
     document.getElementById("icon_long").textContent = title
