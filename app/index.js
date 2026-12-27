@@ -58,7 +58,7 @@ app.use("/css", express.static(path.join(__dirname, "pages/public/css")));
 app.use("/js", express.static(path.join(__dirname, "pages/public/js")));
 
 const ADMIN_USER = process.env.ADMIN_USER;
-const ADMIN_PASS = "";
+const ADMIN_PASS = process.env.ADMIN_PASS;
 
 app.post('/ad-login', async (req, res) => {
   	const { username, password } = req.body;
