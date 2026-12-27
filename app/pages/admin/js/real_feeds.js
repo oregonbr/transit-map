@@ -7,10 +7,8 @@ const columns = ["vehicles", "trips", "alerts", "other", "update", "display", "f
 async function ini(){
     await setAdminHeader();
 
-
     let d = await fetchGetBackend("/real_feeds")
     populate(d)
-
 }
 
 function populate(feeds){
@@ -23,19 +21,19 @@ function populate(feeds){
 
         let id = table.createCell(feed.id);
 
-        let vehicles_input = createTextInput(feed.vehicles, `real-vehicles-${feed.id}`,feed.vehicles, (e) => updateFeed(e, feed.vehicles));
+        let vehicles_input = createTextInput(feed.vehicles, `vehicles-${feed.id}`,feed.vehicles, (e) => updateFeed(e, feed.vehicles, columns, "/real"));
         vehicles_input.addEventListener("blur", function() {
             navigator.clipboard.writeText(this.value);
         });
-        let trips_input = createTextInput(feed.trips, `real-trips-${feed.id}`, feed.trips, (e) => updateFeed(e, feed.trips));
+        let trips_input = createTextInput(feed.trips, `trips-${feed.id}`, feed.trips, (e) => updateFeed(e, feed.trips, columns, "/real"));
         trips_input.addEventListener("blur", function() {
             navigator.clipboard.writeText(this.value);
         });
-        let alerts_input = createTextInput(feed.alerts, `real-alerts-${feed.id}`, feed.alerts, (e) => updateFeed(e, feed.alerts));
+        let alerts_input = createTextInput(feed.alerts, `alerts-${feed.id}`, feed.alerts, (e) => updateFeed(e, feed.alerts, columns, "/real"));
         alerts_input.addEventListener("blur", function() {
             navigator.clipboard.writeText(this.value);
         });
-        let other_input = createTextInput(feed.other, `real-other-${feed.id}`, feed.other, (e) => updateFeed(e, feed.other));
+        let other_input = createTextInput(feed.other, `other-${feed.id}`, feed.other, (e) => updateFeed(e, feed.other, columns, "/real"));
         other_input.addEventListener("blur", function() {
             navigator.clipboard.writeText(this.value);
         });
@@ -43,8 +41,8 @@ function populate(feeds){
         // create display type
         let display_types_select = createDisplayTypeDropdown (
             [["transit", "Transit"], ["passenger", "Passenger"]],
-            `real-display_type-${feed.id}`,
-            (e) => updateFeed(e, feed.display_type)
+            `display_type-${feed.id}`,
+            (e) => updateFeed(e, feed.display_type, columns, "/real")
 
         );
         display_types_select.value = feed.display_type;
@@ -52,8 +50,8 @@ function populate(feeds){
         // create vehicle_id set up
         let v_id_select = createDisplayTypeDropdown(
             [['', ""], ["vehicle-label", "GTFS Label"], ["vehicle-id", "GTFS Id"]],
-            `real-vehicle_id_setup-${feed.id}`,
-            (e) => updateFeed(e, feed.vehicle_id_setup)
+            `vehicle_id_setup-${feed.id}`,
+            (e) => updateFeed(e, feed.vehicle_id_setup, columns, "/real")
         )
         v_id_select.value = feed.vehicle_id_setup
 
@@ -62,8 +60,8 @@ function populate(feeds){
         let alerts_ele = table.createCellContent(alerts_input);
         let other_ele = table.createCellContent(other_input);
 
-        let update_ele = table.createCellCheckboxInput(feed.update, `real-update-${feed.id}`, updateFeed);
-        let display_ele = table.createCellCheckboxInput(feed.display, `real-display-${feed.id}`, updateFeed);
+        let update_ele = table.createCellCheckboxInput(feed.update, `update-${feed.id}`, (e) => updateFeed(e, null, columns, "/real"));
+        let display_ele = table.createCellCheckboxInput(feed.display, `display-${feed.id}`, (e) => updateFeed(e, null, columns,"/real"));
         let display_type_ele = table.createCellContent(display_types_select);
         let format_ele = table.createCell(feed.format);
         let v_id_ele = table.createCellContent(v_id_select);
@@ -82,41 +80,4 @@ function populate(feeds){
         body.append(main)
     }
 }
-async function updateFeed(e, original_value = null){
-    const main = e.target;
-    console.log(e.target)
-    const [real, column, updateId] = main.id.split('-');
-
-    console.log(column, updateId, main.value, main.checked);
-
-    if(forWarning.includes(column)) {
-        if (!confirm(`Column ${column.toUpperCase()} is a delicate change!\nAre you sure?`)) {
-            console.log("User exited")
-            main.value = original_value;
-            return;
-        }
-    }
-    const updateTable = columns.indexOf(column);
-
-    let updateValue = main.value
-    switch (main.type) {
-        case "checkbox":
-            updateValue = main.checked
-            break;
-        default:
-            console.log(updateValue)
-            if(updateValue == '') updateValue = null;
-            console.log(updateValue)
-            break;
-    }
-    let response = await fetchPostBackend("/ud/real", {updateTable, updateId, updateValue})
-    console.log(response);
-
-    if (response.status === "error") {
-        alert("Nothing was updated!")
-    }
-    return;
-}
-
-
 ini()

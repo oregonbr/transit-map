@@ -98,6 +98,43 @@ function getTime (epoch_ms) {
     return date.toLocaleString()
 }
 
+async function updateFeed(e, original_value, columns, route){
+    const main = e.target;
+    console.log(e.target)
+    const [column, updateId] = main.id.split('-');
+
+    console.log(column, updateId, main.value, main.checked);
+
+    if(forWarning.includes(column)) {
+        if (!confirm(`Column ${column.toUpperCase()} is a delicate change!\nAre you sure?`)) {
+            console.log("User exited")
+            main.value = original_value;
+            return;
+        }
+    }
+    const updateTable = columns.indexOf(column);
+
+    let updateValue = main.value
+    switch (main.type) {
+        case "checkbox":
+            updateValue = main.checked
+            break;
+        default:
+            console.log(updateValue)
+            if(updateValue == '') updateValue = null;
+            console.log(updateValue)
+            break;
+    }
+    let response = await fetchPostBackend(`/ud${route}`, {updateTable, updateId, updateValue})
+    console.log(response);
+
+    if (response.status === "error") {
+        alert("Nothing was updated!")
+        main.value = original_value;
+    }
+    return;
+}
+
 function createButton (id, text, onclick_cb){
     let b = document.createElement("button")
     b.textContent = text

@@ -72,14 +72,29 @@ router.post('/real', async (req, res) => {
     let updateId = req.body.updateId;
 
     let query = `UPDATE real_feed SET ${columns[updateIndex]} = $1 WHERE id = $2`;
-    console.log(query, [updateValue, updateId])
     try {
         await db.pgPool().query(query, [updateValue, updateId]);
         res.status(200).json({status: "ok", message: `Real id: ${updateId} ${columns[updateIndex]} was updated`});
     } catch (e) {
+        console.error(e);
         res.status(500).json({status: "error", message: e});
-    }
-    
+    }   
+})
+
+router.post('/static', async (req, res) => {
+    const columns = ["url", "mdb", "tl", "comments"];
+    let updateIndex = req.body.updateTable;
+    let updateValue = req.body.updateValue;
+    let updateId = req.body.updateId;
+
+    let query = `UPDATE static_feed SET ${columns[updateIndex]} = $1 WHERE id = $2`;
+    try {
+        await db.pgPool().query(query, [updateValue, updateId]);
+        res.status(200).json({status: "ok", message: `Static id: ${updateId} ${columns[updateIndex]} was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }   
 })
 
 module.exports = router;
