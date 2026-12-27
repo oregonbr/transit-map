@@ -9,7 +9,6 @@ async function ini(){
 
 
     let d = await fetchGetBackend("/real_feeds")
-    console.log(d);
     populate(d)
 
 }
@@ -24,13 +23,22 @@ function populate(feeds){
 
         let id = table.createCell(feed.id);
 
-        //let static = (feed.parent_static_id) ? feed.parent_static_id : ''
-        //let parent = table.createCell(static)
-
         let vehicles_input = createTextInput(feed.vehicles, `real-vehicles-${feed.id}`,feed.vehicles, (e) => updateFeed(e, feed.vehicles));
+        vehicles_input.addEventListener("blur", function() {
+            navigator.clipboard.writeText(this.value);
+        });
         let trips_input = createTextInput(feed.trips, `real-trips-${feed.id}`, feed.trips, (e) => updateFeed(e, feed.trips));
+        trips_input.addEventListener("blur", function() {
+            navigator.clipboard.writeText(this.value);
+        });
         let alerts_input = createTextInput(feed.alerts, `real-alerts-${feed.id}`, feed.alerts, (e) => updateFeed(e, feed.alerts));
+        alerts_input.addEventListener("blur", function() {
+            navigator.clipboard.writeText(this.value);
+        });
         let other_input = createTextInput(feed.other, `real-other-${feed.id}`, feed.other, (e) => updateFeed(e, feed.other));
+        other_input.addEventListener("blur", function() {
+            navigator.clipboard.writeText(this.value);
+        });
 
         // create display type
         let display_types_select = createDisplayTypeDropdown (
@@ -103,21 +111,11 @@ async function updateFeed(e, original_value = null){
     }
     let response = await fetchPostBackend("/ud/real", {updateTable, updateId, updateValue})
     console.log(response);
-    return;
-    let t = document.getElementsByTagName("select")
-    let updates = []
-    for (const y of t){
-        let h = y.id.split("-")
-        let real_id = h[2]
-        let [static_feed_id, static_agency_id] = y.value.split('*')
-        if(y.value != "null") updates.push([Number(real_id), Number(static_feed_id), static_agency_id])
+
+    if (response.status === "error") {
+        alert("Nothing was updated!")
     }
-
-    console.log(updates)
-    if(!updates.length){return}
-    let y = postBackend("ud/real/feed_attachments", {updates})
-
-    if(y.status == "ok"){window.location.reload();}
+    return;
 }
 
 
