@@ -49,7 +49,7 @@ h2 {
     width:fit-content;
     padding: 1px;
     overflow-x: auto;
-    td {
+    td, th {
         width: fit-content;
         padding:4px;
         vertical-align: middle;

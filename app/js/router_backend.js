@@ -57,7 +57,7 @@ router.get('/static_feeds', async (req, res) => {
 })
 
 router.get('/real_feeds', async (req, res) => {
-    let query = ` SELECT * FROM real_feed`;
+    let query = ` SELECT * FROM real_feed ORDER BY id ASC;`;
 
     try {
         let d = await db.pgPool().query(query);

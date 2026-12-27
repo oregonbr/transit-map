@@ -93,17 +93,46 @@ function formatTimeMS(time){
     }
 }
 
-function getTime(epoch_ms) {
+function getTime (epoch_ms) {
     const date = new Date(epoch_ms * 1000);
     return date.toLocaleString()
 }
 
-function createButton(id, text, onclick_cb){
+function createButton (id, text, onclick_cb){
     let b = document.createElement("button")
     b.textContent = text
     b.id = id
     b.onclick = onclick_cb
     return b
+}
+
+function createDisplayTypeDropdown (values, id, onchange_cb) {
+    let main = document.createElement("select");
+    main.id = id;
+
+    if (onchange_cb) main.onchange = onchange_cb;
+
+    for ( const row of values ) {
+        let option = document.createElement("option");
+        option.value = row[0];
+        option.textContent = row[1];
+
+        main.append(option);
+    }
+
+    return main;
+}
+
+function createTextInput(value, id, placeholder, onchange_cb = null, ...classList) {
+    let text_input = document.createElement("input");
+    text_input.classList.add(...classList);
+
+    if (id) text_input.id = id;
+    if (onchange_cb) text_input.onchange = onchange_cb;
+    text_input.value = value;
+    text_input.type = "text";
+
+    return text_input;
 }
 
 class TableController {
