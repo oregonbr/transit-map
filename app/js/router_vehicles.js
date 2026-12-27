@@ -103,7 +103,9 @@ router.get('/screen', async (req, res) => {
                         'type', COALESCE(route_mod.type, route.type)
                 )
                 ELSE NULL
-            END AS route
+            END AS route,
+        agency.color,
+        agency.color_text
         FROM vehicle_position vp
         LEFT JOIN real_feed rf
             ON rf.id = vp.real_feed_id
@@ -118,6 +120,10 @@ router.get('/screen', async (req, res) => {
         LEFT JOIN route_mod
             ON route_mod.static_feed_id = sf.id
             AND route_mod.route_id = route.id 
+        LEFT JOIN static_site_agency ssa
+            ON ssa.static_feed_id = rf.parent_static_id
+            AND ssa.static_agency_id = rf.parent_static_agency_id
+        LEFT JOIN agency ON ssa.site_agency_id = agency.id
         WHERE (${conditions.join(" AND ")})
         ${or}
     `;

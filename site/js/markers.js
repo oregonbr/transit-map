@@ -47,7 +47,7 @@ export function placeVehicleMarkers(timed = false){
 		let mark = IS_BEARING ? bearingMarker(v.bearing, trip_type) : standardMarker()
 		let vehBody = mark.getElementsByClassName("mainVehColor")[0];
 
-		vehBody.style.borderColor = agency_database.getColor(agency_database.getAgencyIdFromRealId(v.real_feed_id)); 
+		vehBody.style.borderColor = v.color; 
 
 		if(!IS_STALE)
 		{
