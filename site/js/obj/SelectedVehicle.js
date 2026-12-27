@@ -90,7 +90,7 @@ export default class SelectedVehicle {
 
 		// if this is a new trip, restart
 		if(this.onTrip){
-			if(details.trip.trip_id != this.trip.trip_id){
+			if(details.trip.id != this.trip.id){
 				//console.log("new trip!!", details.trip_info.trip_id, this.trip_info.trip_id)
 				stopInfoLayer.clear()
 				//stopAlertsLayer.clear();
@@ -139,7 +139,7 @@ export default class SelectedVehicle {
 	}
 
 	parseList(list, seconds){
-		//console.log(seconds, ":seconds")
+		console.log(seconds, ":seconds")
 		let delay = null;
 		let headsign = null;
 		//const seconds = Math.floor(Date.now() / 1000);
@@ -150,26 +150,26 @@ export default class SelectedVehicle {
 			const nextRow = list[i+1];
 
 			if(row.last_updated){
-				//console.log(((row.last_updated == nextRow.last_updated) && (row.last_updated > seconds - 30)), (row.last_updated == nextRow.last_updated), (row.last_updated > seconds - 30) , "||", row.last_updated , nextRow.last_updated , " " , row.last_updated , seconds - 30, + `:` +  (row.last_updated - (seconds - 30)))
+				//console.log(((row.last_updated == nextRow.last_updated) && (row.last_updated > seconds - 30)), (row.last_updated == nextRow.last_updated), (row.last_updated > seconds - 30) , "||", row.last_updated , nextRow.last_updated , " " , row.last_updated , seconds - 30, `:` ,  (row.last_updated - (seconds - 30)))
 				if((row.last_updated == nextRow.last_updated)) {
 					headsign = row.stop_headsign
 					
-					let time = row.arrival
-					if(!time) time = row.departure
+					let time = row.arrival_time
+					if(!time) time = row.departure_time
 					if(!time) {continue;}; // if no time, keep searching untill
 
-					let rtTime = row.new_arrival
-					if(!rtTime) rtTime = row.new_departure;
+					let rtTime = row.new_arrival_time
+					if(!rtTime) rtTime = row.new_departure_time;
 
 
 					delay = (seconds + time - rtTime)
-					//console.log(seconds + time - rtTime, seconds , time , rtTime)
+					console.log((seconds + time - rtTime), seconds,  time - rtTime, time , rtTime)
 					break;	// end of done
 				}
 			}
 			//console.log(row)
 		}
-		//console.log(delay, headsign)
+		console.log(delay, headsign)
 		return [delay, headsign]
 	}
 

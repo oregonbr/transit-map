@@ -191,6 +191,7 @@ export default class VehiclePopup {
 		}	
 	}
 	createDelay(trip){
+		console.log(trip)
 		if(trip.delay != null){
 			let s = document.createElement('div');
 			s.innerHTML = util.getTripDelay(trip.delay)

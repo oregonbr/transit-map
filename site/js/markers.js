@@ -8,17 +8,15 @@ export function placeVehicleMarkers(timed = false){
 	vehicleLayer.clearGroup()
 
 	const currentUTC = Math.floor(Date.now() / 1000);
-	//console.log(G.mappedVehicles)
 	for(let v of G.mappedVehicles){
 		let {real_feed_id, lon, lat} = v;		
 		let v_id = v.vehicle_id
-		const time = (Math.floor(new Date(v.timestamp).getTime()) / 1000);
-		//console.log("d", time - currentUTC, time ,currentUTC, v.last_updated)
+		const time = (Math.floor(new Date(v.last_updated).getTime()) / 1000);
 
 		const IS_STALE = (currentUTC - time > stale_time);
 		const ON_TRIP = (v.trip) ? true:false;
 		const HAS_ROUTE = (v.route)?true:false;
-
+		console.log("sd",IS_STALE)
 		if(!settingsData.hide_stale && IS_STALE){
 			continue;
 		}
@@ -48,7 +46,6 @@ export function placeVehicleMarkers(timed = false){
 		let vehBody = mark.getElementsByClassName("mainVehColor")[0];
 
 		vehBody.style.borderColor = v.color; 
-
 		if(!IS_STALE)
 		{
 			if(HAS_ROUTE){
