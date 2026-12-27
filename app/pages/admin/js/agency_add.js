@@ -48,4 +48,23 @@ function populateTimezones(d) {
     }
 }
 
+async function sendUpdates() {
+    // get code
+    let code = document.getElementById("code").value;
+    let title = document.getElementById('title').value;
+    let title_short = document.getElementById('title_short').value;
+    let mdb = document.getElementById('mdb').value;
+    let tl = document.getElementById('tl').value;
+    let color = document.getElementById('color').value;
+    let color_text = document.getElementById('color_text').value;
+    let country = document.getElementById('country').value;
+    let region = document.getElementById('region').value;
+    let timezone = document.getElementById('timezone_select').value;
+
+    let response = await fetchPostBackend("/ud/agency/add", {values: [code, title, title_short, country, region, timezone, color, color_text, mdb, tl]})
+    if (response.status == "error") {
+        alert('there was an issue');
+    }
+}
+
 ini();

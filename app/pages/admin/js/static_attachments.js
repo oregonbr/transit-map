@@ -1,25 +1,3 @@
-// const ws = new WebSocket("wss://data.oregonbr.com/ws?key=BEANSIfBEVO1");
-
-// ws.onopen = () => {
-//     console.log("ws connected")
-//     // ws.send(JSON.stringify({
-//     //     action: "channelSubcribe",
-//     //     channels:["rt_parse"]
-//     // }));
-// };
-
-// ws.onmessage = (event) => {
-//     const response = JSON.parse(event.data);
-//     const action = response.action
-//     const data = response.data
-//     console.log(data)
-    
-//     if(action === "subs"){
-
-//     }
-    
-// };
-
 async function ini(){
     let {static_feeds, available_site_agencies} = await getBackend("static_feeds/attachments");
     console.log(static_feeds, available_site_agencies)
@@ -50,8 +28,6 @@ function populate(feeds, a){
         }
 
         let sele = createSelector(`selector*${feed.static_feed_id}*${feed.id}`, options)
-
-        
 
         main.append(id, agency_id, name, cur, sele)
         body.append(main)

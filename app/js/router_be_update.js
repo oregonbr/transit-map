@@ -6,6 +6,19 @@ const com = require("./common.js");
 
 const router = express.Router();
 
+router.post('/agency/add', async (req, res) => {
+    let values = req.body.values;
+    let query = `INSERT INTO agency (code, title, title_short, country, region, timezone_id, color, color_text, mdb, tl) VALUES (${db.pgPlaceholder(1, values.length)})`;
+    try {
+        let y = (await db.pgPool().query(query, values)).rows;
+        console.log(y)
+        res.status(200).json({status: "ok", message: `Agency added was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }  
+})
+
 router.post('/static_feed/parse', async (req, res) =>{
 	let id = req.body.static_feed_id
 	s.upsertGTFSFeed(id)
