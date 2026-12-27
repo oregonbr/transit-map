@@ -6,6 +6,19 @@ const com = require("./common.js");
 
 const router = express.Router();
 
+router.post('/agency/add', async (req, res) => {
+    let values = req.body.values;
+    let query = `INSERT INTO agency (code, title, title_short, country, region, timezone_id, color, color_text, mdb, tl) VALUES (${db.pgPlaceholder(1, values.length)})`;
+    try {
+        let y = (await db.pgPool().query(query, values)).rows;
+        console.log(y)
+        res.status(200).json({status: "ok", message: `Agency added was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }  
+})
+
 router.post('/static_feed/parse', async (req, res) =>{
 	let id = req.body.static_feed_id
 	s.upsertGTFSFeed(id)
@@ -19,22 +32,21 @@ router.post('/static_feeds/all', async (req, res) => {
 })
 
 
-router.post('/static_feed/attachments', async (req, res)=>{
-    let {updates} = req.body
-    try {
+router.post('/static_feed/attachment', async (req, res)=>{
+    let {static_feed_id, static_agency_id, new_site_agency_id} = req.body
+    console.log(static_feed_id, static_agency_id, new_site_agency_id)
 
-        let query = `INSERT INTO static_site_agency 
+    let query = `INSERT INTO static_site_agency 
         (static_feed_id, static_agency_id, site_agency_id)
-        VALUES ${db.pgPlaceholder(updates.length, updates[0].length)}
+        VALUES ($1, $2, $3)
         ON CONFLICT (static_feed_id, static_agency_id)
         DO UPDATE SET
             site_agency_id = EXCLUDED.site_agency_id
          `
 
-        await db.pgPool().query(query, updates.flat())
-
+    try {
+        await db.pgPool().query(query, [ static_feed_id, static_agency_id, new_site_agency_id ])
         res.status(200).json({status:"ok"})
-
     } catch(e) {
         console.error(e)
         res.status(500).json({status:"error", message:e})
@@ -42,20 +54,15 @@ router.post('/static_feed/attachments', async (req, res)=>{
 })
 
 
-router.post('/real/feed_attachments', async (req, res)=>{
-    let updates = req.body.updates
+router.post('/real/attachment', async (req, res) => {
+    let {parent_static_id, parent_static_agency_id, update_id} = req.body
+    console.log(parent_static_id, parent_static_agency_id, update_id);
     try {
 
-        let query = `INSERT INTO real_feed
-        (id, parent_static_id, parent_static_agency_id) OVERRIDING SYSTEM VALUE
-        VALUES ${db.pgPlaceholder(updates.length, updates[0].length)}
-        ON CONFLICT (id)
-        DO UPDATE SET
-            parent_static_id = EXCLUDED.parent_static_id,
-            parent_static_agency_id = EXCLUDED.parent_static_agency_id
+        let query = `UPDATE real_feed SET parent_static_id = $1, parent_static_agency_id = $2
+        WHERE id = $3
          `
-
-        await db.pgPool().query(query, updates.flat())
+        await db.pgPool().query(query, [parent_static_id, parent_static_agency_id, update_id]);
 
         res.status(200).json({status:"ok"})
 
@@ -63,6 +70,38 @@ router.post('/real/feed_attachments', async (req, res)=>{
         console.error(e)
         res.status(500).json({status:"error", message: e})
     }
+})
+
+router.post('/real', async (req, res) => {
+    const columns = ["vehicles", "trips", "alerts", "other", "update", "display", "format", "display_type", "vehicle_id_setup"];
+    let updateIndex = req.body.updateTable;
+    let updateValue = req.body.updateValue;
+    let updateId = req.body.updateId;
+
+    let query = `UPDATE real_feed SET ${columns[updateIndex]} = $1 WHERE id = $2`;
+    try {
+        await db.pgPool().query(query, [updateValue, updateId]);
+        res.status(200).json({status: "ok", message: `Real id: ${updateId} ${columns[updateIndex]} was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }   
+})
+
+router.post('/static', async (req, res) => {
+    const columns = ["url", "mdb", "tl", "comments"];
+    let updateIndex = req.body.updateTable;
+    let updateValue = req.body.updateValue;
+    let updateId = req.body.updateId;
+
+    let query = `UPDATE static_feed SET ${columns[updateIndex]} = $1 WHERE id = $2`;
+    try {
+        await db.pgPool().query(query, [updateValue, updateId]);
+        res.status(200).json({status: "ok", message: `Static id: ${updateId} ${columns[updateIndex]} was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }   
 })
 
 module.exports = router;

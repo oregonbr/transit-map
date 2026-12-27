@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<head>
+    <title>Add Agency</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/admin/css/admin-header.css">
+    <link rel="stylesheet" href="/admin/css/common.css">
+    <style>
+        .icon {
+            font-size:30px;
+            padding:10px;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div id="header-location">
+    </div>
+    <div class="content-body lato-regular">
+        <h1 class="lato-bold">Add agency</h1>
+        <div id="basic-details" class="content-element"> 
+            <div class="flex-row"><label for="agency_code">Code</label><input type="text" placeholder="tm" id="code"></div>
+            <div class="flex-row"><label for="title">Agency Name/Title</label><input type="text" placeholder="Title" id="title" onchange="display_sample_text()"></div>
+            <div class="flex-row"><label for="title_short">Agency Name/Title Short</label> <input type="text" placeholder="Title" id="title_short" onchange="display_sample_text()"></div>
+        </div>
+        <div class="content-element">
+            <div class="flex-row"><label for="mdb">Mobility Database</label><input type="text" placeholder="mdb-247" id="mdb"  class="skip"></div>
+            <div class="flex-row"><label for="tl">Transit.land</label><input type="text" placeholder="f-dr72-mtanyctbusbronx" id="tl"  class="skip"></div>
+        </div>
+        <div class="content-element">
+            <div class="flex-row">
+                <div class="flex-row">
+                    <label for="color">Color</label>
+                    <input type="color" id="color"  value="#000000" onchange="display_sample_text()">
+                </div>
+                <div class="flex-row">
+                    <label for="color">Text Color</label>
+                    <input type="color" id="color_text" value="#FFFFFF" onchange="display_sample_text()">
+                </div>
+            </div>
+            <div class="flex-row">
+                <a id="title_name" class="icon"></a>
+                <a id="short_title_name" class="icon"></a>
+            </div>
+        </div>
+        <div class="content-element">
+            <h3>Localization</h3>
+            <div class="flex-row">
+                <label for="country">Country</label>
+                <input type="text" placeholder="us" id="country">
+            </div>
+            <div class="flex-row">
+                <label for="region">Region</label>
+                <input type="text" placeholder="ny" id="region">
+            </div>
+            <div class="flex-row">
+                <a>Timezone</a>
+                <!-- For later implementation -->   
+                <!-- <div class="dropdown-element">
+                    <div class="selected">
+                        <a>text</a>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M20,25l-8.33-8.31H28.33L20,25Z"/></svg>
+                    </div>
+                    
+                    <div class="float-container">
+                        <input type="text">
+                        <ul class="list-elements">
+                            <li>he</li>
+                        </ul>
+                    </div>
+                </div> -->
+                
+                <select id="timezone_select">
+                </select>
+            </div>            
+        </div>
+        <div class="content-element">
+            <p class="error none" id="error">Error</p>
+            <p class="error none" id="error_exist">Code Exists</p>
+            <p class="updating none" id="db_updating">Database is updating</p>
+            <p class="updated none" id="db_updated">Database Updated</p>
+            <div><button id="add_agency" onclick="addAgency()">Add Agency</button></div>
+        </div>  
+    </div>
+    <script src="/admin/js/common.js"></script>
+    <script src="/admin/js/agency_add.js"></script>
+</body>
