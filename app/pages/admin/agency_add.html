@@ -7,10 +7,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/private/css/admin/reset.css">
-    <link rel="stylesheet" href="/private/css/admin/common/admin-header.css">
-    <link rel="stylesheet" href="/private/css/admin/common/common.css">
-    <link rel="stylesheet" href="/private/css/admin/agencies/add.css">
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/admin/css/admin-header.css">
+    <link rel="stylesheet" href="/admin/css/common.css">
+    <style>
+        .icon {
+            font-size:30px;
+            padding:10px;
+            border-radius: 15px;
+        }
+    </style>
 </head>
 <body>
     <div id="header-location">
@@ -54,18 +60,23 @@
             </div>
             <div class="flex-row">
                 <a>Timezone</a>
-                <div class="dropdown-element">
+                <!-- For later implementation -->   
+                <!-- <div class="dropdown-element">
                     <div class="selected">
                         <a>text</a>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M20,25l-8.33-8.31H28.33L20,25Z"/></svg>
                     </div>
+                    
                     <div class="float-container">
                         <input type="text">
                         <ul class="list-elements">
                             <li>he</li>
                         </ul>
                     </div>
-                </div>
+                </div> -->
+                
+                <select id="timezone_select">
+                </select>
             </div>            
         </div>
         <div class="content-element">
@@ -76,6 +87,6 @@
             <div><button id="add_agency" onclick="addAgency()">Add Agency</button></div>
         </div>  
     </div>
-    <script src="/private/js/admin/common/common.js"></script>
-    <script src="/private/js/admin/agencies/add.js"></script>
+    <script src="/admin/js/common.js"></script>
+    <script src="/admin/js/agency_add.js"></script>
 </body>

@@ -2,11 +2,12 @@ let sent = false;
 let running_checks = false;
 
 async function ini(){
-    let headerHtml = await getHTML("../common/header.html")
-    document.querySelector("#header-location").innerHTML = headerHtml
+    await setAdminHeader();
+
 
     // get timezone lists
     let timezones = await fetchGetBackend('/timezones');
+    populateTimezones(timezones);
     console.log(timezones)
 }
 
@@ -36,6 +37,15 @@ function display_sample_text(){
 
     if(title_short_text == '') sample_title_short.classList.add('none');
     else sample_title_short.classList.remove('none');
+}
+function populateTimezones(d) {
+    let main = document.getElementById("timezone_select");
+    for (const row of d) {
+        let option = document.createElement('option')
+        option.value = row.id;
+        option.textContent = row.name;
+        main.append(option)
+    }
 }
 
 ini();

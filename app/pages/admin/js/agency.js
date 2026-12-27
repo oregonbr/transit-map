@@ -55,8 +55,7 @@ function populateData(data){
     document.getElementById("country").textContent = data['country']
     document.getElementById("region").textContent = data['region']
     document.getElementById("timezone").textContent = data['timezone']
-    
-    
+
 }
 
 function changedBox(e){
