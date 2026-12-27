@@ -32,22 +32,21 @@ router.post('/static_feeds/all', async (req, res) => {
 })
 
 
-router.post('/static_feed/attachments', async (req, res)=>{
-    let {updates} = req.body
-    try {
+router.post('/static_feed/attachment', async (req, res)=>{
+    let {static_feed_id, static_agency_id, new_site_agency_id} = req.body
+    console.log(static_feed_id, static_agency_id, new_site_agency_id)
 
-        let query = `INSERT INTO static_site_agency 
+    let query = `INSERT INTO static_site_agency 
         (static_feed_id, static_agency_id, site_agency_id)
-        VALUES ${db.pgPlaceholder(updates.length, updates[0].length)}
+        VALUES ($1, $2, $3)
         ON CONFLICT (static_feed_id, static_agency_id)
         DO UPDATE SET
             site_agency_id = EXCLUDED.site_agency_id
          `
 
-        await db.pgPool().query(query, updates.flat())
-
+    try {
+        await db.pgPool().query(query, [ static_feed_id, static_agency_id, new_site_agency_id ])
         res.status(200).json({status:"ok"})
-
     } catch(e) {
         console.error(e)
         res.status(500).json({status:"error", message:e})

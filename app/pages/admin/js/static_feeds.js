@@ -1,5 +1,5 @@
-const table = new TableController('feed-list')
-;const forWarning = ["url"];
+const table = new TableController('feed-list');
+const forWarning = ["url"];
 const columns = ["url", "mdb", "tl", "comments"];
 
 async function ini(){

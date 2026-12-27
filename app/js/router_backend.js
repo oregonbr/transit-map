@@ -34,6 +34,28 @@ router.get("/agencies", async (req, res )=> {
     }
 })
 
+router.get('/agencies/:type', async (req, res) => {
+    let {type} = req.params;
+
+    switch(type) {
+        case "code":
+            query =  `SELECT id, code, title, title_short FROM agency ORDER BY id ASC;`
+            break;
+    }
+
+    if (!query) {
+        res.status(501).json({status: "notfound", message: `${type.toUpperCase()} is not valid`})
+    }
+
+    try {
+        let d = await db.pgPool().query(query);
+        res.status(200).json(d.rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status:"error", message: e});
+    }
+})
+
 router.get("/agency/:id", async (req, res) => {
     let id = Number(req.params.id);
     let query = `SELECT 
@@ -69,6 +91,43 @@ router.get('/static_feeds', async (req, res) => {
     } catch (e) {
         console.error(e);
         res.status(500).json({status:"error", message, e});
+    }
+})
+
+router.get("/static_feeds/:type", async (req, res) => {
+    let {type} = req.params;
+
+    let query;
+
+    switch (type) {
+        case "attachments":
+            query = `SELECT 
+                    agency.id::integer AS site_agency_id,
+                    agency.code AS site_agency_code,
+                    agency.color AS site_agency_color,
+                    agency.color_text AS site_agency_color_text,
+                    COALESCE(title_short, title) AS site_agency_title,
+                    sa.static_feed_id::integer, 
+                    sa.id AS static_agency_id,
+                    sa.name AS static_agency_name
+                FROM static_agency sa
+                LEFT JOIN static_site_agency ssa ON ssa.static_feed_id = sa.static_feed_id
+                    AND ssa.static_agency_id = sa.id
+                LEFT JOIN agency ON agency.id = ssa.site_agency_id
+                ORDER BY (sa.static_feed_id, sa.id)`
+            break;
+    }
+
+    if (!query) {
+        res.status(501).json({status: "notfound", message: `${type.toUpperCase()} is not valid`})
+    }
+
+    try {
+        let d = await db.pgPool().query(query);
+        res.status(200).json(d.rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status:"error", message: e});
     }
 })
 
