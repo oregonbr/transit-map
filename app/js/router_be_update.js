@@ -49,7 +49,6 @@ router.post('/static_feeds/all', async (req, res) => {
 
 router.post('/static_feed/attachment', async (req, res)=>{
     let {static_feed_id, static_agency_id, new_site_agency_id} = req.body
-    console.log(static_feed_id, static_agency_id, new_site_agency_id)
 
     let query = `INSERT INTO static_site_agency 
         (static_feed_id, static_agency_id, site_agency_id)
@@ -117,6 +116,24 @@ router.post('/static', async (req, res) => {
         console.error(e);
         res.status(500).json({status: "error", message: e});
     }   
+})
+
+router.post('/static/:type', async (req, res) => {
+    let {type} = req.params;
+    try {
+        switch (type) {
+            case "add": 
+                let {new_data} = req.body;
+                let query = `INSERT INTO static_feed (mdb, tl, url, comments, update) VALUES ($1, $2, $3, $4, $5);`
+                await db.pgPool().query(query, new_data);
+                res.status(200).json({status: "ok", message: "Data was added"});
+            return;
+        }
+    } catch (e) {
+        console.error(e);
+         res.status(500).json({status: "error", message: e});
+    }
+    
 })
 
 module.exports = router;

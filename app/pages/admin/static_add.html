@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<head>
+    <title>Add Static Feed</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/admin/css/admin-header.css">
+    <link rel="stylesheet" href="/admin/css/common.css">
+</head>
+<body>
+    <div id="header-location">
+    </div>
+    <div class="content-body lato-regular">
+        <h1 class="lato-bold">Add new static feed</h1>
+        <div id="basic-details" class="content-element"> 
+            <div class="flex-row">
+                <label for="mdb">Mobility Database</label>
+                <input type="text" placeholder="mdb-3532" id="mdb">
+            </div>
+            <div class="flex-row">
+                <label for="tl">Transit.land</label>
+                <input type="text" placeholder="f-c28-clallamtransitsystem" id="tl">
+            </div>
+        </div>
+        <div class="content-element">
+            <div class="flex-row">
+                <label for="url">URL</label> 
+                <input type="text" placeholder="https//:" id="url">
+            </div>
+            <div class="flex-col">
+                <label for="comments">Feed Comments</label>
+                <textarea id="comments" rows="4", cols="60"></textarea>
+            </div>
+        </div>
+        <div><button onclick="submitData()">Submit</button></div>
+    </div>
+    <script src="/admin/js/common.js"></script>
+    <script>
+        async function ini(){
+            await setAdminHeader();
+        }
+
+        async function submitData() {
+            let mdb = document.getElementById("mdb").value;
+            let tl = document.getElementById('tl').value;
+            let url = document.getElementById('url').value;
+            let comments = document.getElementById("comments").value;
+
+            let o = [mdb, tl, url, comments, true]
+            let response = await fetchPostBackend('/ud/static/add', {new_data: o});
+
+            if (response.status == "error") {
+                alert('there was an issue');
+                return;
+            }
+            window.location.reload();
+        }
+
+        ini();
+    </script>
+</body>
