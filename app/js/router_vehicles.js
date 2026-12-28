@@ -56,7 +56,7 @@ router.get('/screen', async (req, res) => {
     let values = []
     // bbox
     values.push(minLng, minLat, maxLng, maxLat);
-    conditions.push(`(geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
+    conditions.push(`(vp.geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
 
     // optional
     if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
@@ -77,11 +77,15 @@ router.get('/screen', async (req, res) => {
             real_feed_id::integer,
             sf.id::integer AS static_feed_id,
             vehicle_id,
-            bearing,
+            CASE
+                WHEN vp.bearing IS NOT NULL AND vp.bearing <> -1
+                    THEN vp.bearing
+                ELSE COALESCE(shape_bearing.bearing, -1)
+            END AS bearing,
             vp.last_updated,
             start_date::text,
-            ST_X(geom) AS lon,
-            ST_Y(geom) AS lat,
+            ST_X(vp.geom) AS lon,
+            ST_Y(vp.geom) AS lat,
             CASE -- build a trip element
                 WHEN vp.trip_id IS NOT NULL THEN
                     jsonb_build_object (
@@ -124,12 +128,44 @@ router.get('/screen', async (req, res) => {
             ON ssa.static_feed_id = rf.parent_static_id
             AND ssa.static_agency_id = rf.parent_static_agency_id
         LEFT JOIN agency ON ssa.site_agency_id = agency.id
+        LEFT JOIN shape
+            ON shape.static_feed_id = trip.static_feed_id
+            AND shape.id = trip.shape_id
+        LEFT JOIN LATERAL (
+            SELECT
+                DEGREES(
+                    ST_Azimuth(
+                        ST_LineInterpolatePoint(
+                            shape.geom,
+                            GREATEST(0, loc.fraction - loc.offset_fraction)
+                        )::geography,
+                        ST_LineInterpolatePoint(
+                            shape.geom,
+                            LEAST(1, loc.fraction + loc.offset_fraction)
+                        )::geography
+                    )
+                ) AS bearing
+            FROM (
+                SELECT
+                    ST_LineLocatePoint(
+                        shape.geom,
+                        vp.geom
+                    ) AS fraction,
+                    15.0 / NULLIF(
+                        ST_Length(shape.geom::geography),
+                        0
+                    ) AS offset_fraction
+            ) loc
+            WHERE shape.geom IS NOT NULL
+        ) shape_bearing ON TRUE
         WHERE (${conditions.join(" AND ")})
         ${or}
     `;
     let vehicles
     try{
+        console.time("sda");
         vehicles = await db.pgPool().query(query, values);
+        console.timeEnd("sda")
         vehicles = vehicles.rows
         res.status(200).json(vehicles);
     }
