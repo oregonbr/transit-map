@@ -20,9 +20,11 @@ router.get("/agencies", async (req, res )=> {
         agency.title_short,
         agency.color,
         agency.color_text,
+        timezone.name AS timezone,
         count(vehicle.*) AS vehicle_count
     FROM agency 
     LEFT JOIN vehicle ON agency.id = vehicle.agency_id
+    JOIN timezone ON timezone.id = agency.timezone_id
     GROUP BY agency.id
     ORDER BY agency.id`;
     try {
