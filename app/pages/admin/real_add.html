@@ -22,40 +22,54 @@
                 <input type="text" id="v_url">
             </div>
             <div class="flex-row">
-                <label for="t_url">Trips</label>
+                <label for="t_url">Trips URL</label>
                 <input type="text" id="t_url">
             </div>
              <div class="flex-row">
-                <label for="a_url">Alerts</label>
+                <label for="a_url">Alerts URL</label>
                 <input type="text" id="a_url">
             </div>
         </div>
         <div class="content-element">
-            <div>
-                <a>Preview Select</a>
-                <select id="preview_list">
-                    <option value="v_url">Vehicles</option>
-                    <option value="t_url">Trips</option>
-                    <option value="a_url">Alerts</option>
-                </select>
-            </div>
-            <div>
-                <a>Format Select</a>
-                <select id="preview_list">
-                    <option value="default">Default</option>
-                    <option value="umo">UMO</option>
-                </select>
-            </div>
+            <div class="flex-row">
+                <div>
+                    <a>Preview Select</a>
+                    <select id="preview_list">
+                        <option value="v_url">Vehicles</option>
+                        <option value="t_url">Trips</option>
+                        <option value="a_url">Alerts</option>
+                    </select>
+                </div>
+                <div>
+                    <a>Format Select</a>
+                    <select id="preview_format">
+                        <option value="default">Default</option>
+                        <option value="umo">UMO</option>
+                    </select>
+                </div>        
+            </div> 
+            <textarea id="preview_box" rows="25", cols="100"></textarea>
+            <div><button onclick="previewData()">See Feed</button></div>
         </div>
         <div class="content-element">
             <div class="flex-row">
-                <label for="url">URL</label> 
-                <input type="text" placeholder="https//:" id="url">
-            </div>
-            <div class="flex-col">
-                <label for="comments">Feed Comments</label>
-                <textarea id="comments" rows="4", cols="60"></textarea>
-            </div>
+                <div>
+                    <a>Display Type</a>
+                    <select id="display_type">
+                        <option value="transit">Transit</option>
+                        <option value="passenger">Passenger</option>
+                    </select>
+                </div> 
+                <div>
+                    <a>Vehicle Id set up</a>
+                    <select id="vehicle_id_setup">
+                        <option value=""></option>
+                        <option value="vehicle-id">ID</option>
+                        <option value="vehicle-label">Label</option>
+                    </select>
+                </div> 
+            </div> 
+            <textarea id="comment_box" rows="4" cols="40" placeholder="Comments"></textarea> 
         </div>
         <div><button onclick="submitData()">Submit</button></div>
     </div>
@@ -65,14 +79,30 @@
             await setAdminHeader();
         }
 
-        async function submitData() {
-            let mdb = document.getElementById("mdb").value;
-            let tl = document.getElementById('tl').value;
-            let url = document.getElementById('url').value;
-            let comments = document.getElementById("comments").value;
+        async function previewData(){
+            let url_select= document.getElementById("preview_list").value;
+            let format = document.getElementById("preview_format").value;
 
-            let o = [mdb, tl, url, comments, true]
-            let response = await fetchPostBackend('/ud/static/add', {new_data: o});
+            let url = document.getElementById(url_select).value;
+
+            let result = await fetchPostBackend("/real/preview", {url, format});
+            let data = JSON.stringify(result.data, null, 4)
+            document.getElementById("preview_box").value = data;
+        }
+
+        async function submitData() {
+            let v_url = document.getElementById("v_url").value;
+            let t_url = document.getElementById("t_url").value;
+            let a_url = document.getElementById("a_url").value;
+
+            let format = document.getElementById('preview_format').value;
+            let display_type = document.getElementById("display_type").value;
+            let vehicle_id = document.getElementById("vehicle_id_setup").value;
+            let comments = document.getElementById("comment_box").value;
+
+            let o = [v_url, t_url, a_url, format, display_type, vehicle_id, comments]
+
+            let response = await fetchPostBackend('/ud/real/add', {new_data: o});
 
             if (response.status == "error") {
                 alert('there was an issue');
