@@ -78,7 +78,7 @@ router.get('/screen', async (req, res) => {
             sf.id::integer AS static_feed_id,
             vehicle_id,
             CASE
-                WHEN vp.bearing = -1 AND vp.trip_id IS NOT NULL THEN shape_bearing.bearing
+                WHEN vp.bearing = -1 AND trip.id IS NOT NULL THEN shape_bearing.bearing
                 ELSE vp.bearing
             END AS bearing,
             vp.last_updated,
@@ -157,7 +157,7 @@ router.get('/screen', async (req, res) => {
             ) loc
             WHERE shape.geom IS NOT NULL
                 AND vp.bearing = -1
-                AND vp.trip_id IS NOT NULL
+                AND trip.id IS NOT NULL
         ) shape_bearing ON TRUE
         WHERE (${conditions.join(" AND ")})
         ${or}
