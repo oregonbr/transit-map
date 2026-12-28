@@ -334,5 +334,6 @@
     -ms-overflow-style: none; 
 }
 .mapUIalertsList {
-    /* min-height: 30px; */
+    max-height: 600px;
+    overflow: auto;
 }

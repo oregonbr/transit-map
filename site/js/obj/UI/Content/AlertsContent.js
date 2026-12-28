@@ -1,5 +1,5 @@
 import UIContent from "./UIContent.js";
-import { uiOverlay, visableAgencies , alertsDatabase, agency_database} from "../../../globals.js";
+import { visableAgencies , alertsDatabase, agency_database} from "../../../globals.js";
 
 export default class AlertsContent extends UIContent {
     constructor(id) {
@@ -11,8 +11,10 @@ export default class AlertsContent extends UIContent {
         this.selected_agency = null
     }
     
-    initialize() {
-        let display = document.getElementById(this.id)
+    createContent() {
+        let display = document.createElement("div");
+        display.classList.add("mapUIContent")
+        display.id = this.id
         console.log(display)
 
         let header_list = document.createElement('div')
@@ -23,12 +25,13 @@ export default class AlertsContent extends UIContent {
         alerts_container.classList.add("mapUIalertsList")
         this.alerts_list = alerts_container;
         //alerts_container.id = this.alerts_list_id;
-
         display.append(header_list, alerts_container)
+
+        return display
     }
 
     updateContent() {
-        if(!this.alerts_list){this.initialize()}
+        //if(!this.alerts_list){this.initialize()}
 
         //let data = alertsDatabase.getAlerts()
         let visable = visableAgencies.getIsOnDisplay()
@@ -229,10 +232,5 @@ export default class AlertsContent extends UIContent {
     }
     showHeader(){
         this.header_list.style.display = ''
-    }
-    show(){
-        uiOverlay.setSize("medium")
-        uiOverlay.setContent(this, "Service Alerts", this.id)
-        uiOverlay.displayPopout()
     }
 }
