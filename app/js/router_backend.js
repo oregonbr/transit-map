@@ -20,12 +20,13 @@ router.get("/agencies", async (req, res )=> {
         agency.title_short,
         agency.color,
         agency.color_text,
+        agency.timezone_id::integer,
         timezone.name AS timezone,
         count(vehicle.*) AS vehicle_count
     FROM agency 
     LEFT JOIN vehicle ON agency.id = vehicle.agency_id
-    JOIN timezone ON timezone.id = agency.timezone_id
-    GROUP BY agency.id
+    LEFT JOIN timezone ON timezone.id = agency.timezone_id
+    GROUP BY agency.id, timezone.name
     ORDER BY agency.id`;
     try {
         let o = await db.pgPool().query(ageQuery)

@@ -17,6 +17,24 @@ router.post('/agency/add', async (req, res) => {
         console.error(e);
         res.status(500).json({status: "error", message: e});
     }  
+});
+
+router.post('/agency', async (req, res) => {
+    const columns = ["timezone_id"];
+    let updateIndex = req.body.updateTable;
+    let updateValue = req.body.updateValue;
+    let updateId = req.body.updateId;
+
+    console.log([updateValue, updateId, updateIndex]);
+
+    let query = `UPDATE agency SET ${columns[updateIndex]} = $1 WHERE id = $2`;
+    try {
+        await db.pgPool().query(query, [updateValue, updateId]);
+        res.status(200).json({status: "ok", message: `Real id: ${updateId} ${columns[updateIndex]} was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }   
 })
 
 router.post('/static_feed/parse', async (req, res) =>{

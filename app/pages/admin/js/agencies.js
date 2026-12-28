@@ -1,18 +1,27 @@
 
 const table = new TableController('agencies-list')
+const columns = ['timezone_id']
+const forWarning = [];
 
 async function ini(){
     await setAdminHeader();
 
-    let agencies = await fetchGetBackend("/agencies")
+    let agencies = await fetchGetBackend("/agencies");
+    let timezones = await fetchGetBackend("/timezones");
 
-    populateAgencies(agencies)
+    let o = []
+    o.push(['', ''])
+    for (const row of timezones){
+        o.push([row.id, row.name]);
+    }
+
+    populateAgencies(agencies, o);
 }
 
 ini()
 
 
-function populateAgencies(agencies){
+function populateAgencies(agencies, o) {
     let body = table.getTableBody();
 
     for (const row of agencies) {
@@ -28,7 +37,12 @@ function populateAgencies(agencies){
         let code_ele = table.createCell(row.code)
         let v_cnt_ele = table.createCell(row.vehicle_count);
 
-        main.append(id, title, icon_ele, code_ele,v_cnt_ele);
+        // timezone
+        let tz = createDisplayTypeDropdown(o, `timezone_id-${row.id}`, (e) => updateFeed(e, row.timezone_id, columns, "/agency"));
+        tz.value = row.timezone_id;
+        let timezone = table.createCellContent(tz);
+
+        main.append(id, title, icon_ele, code_ele,v_cnt_ele, timezone);
         body.append(main);
     }
     return;
