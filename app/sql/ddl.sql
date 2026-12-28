@@ -276,13 +276,14 @@ CREATE TABLE real_feed (
     trips VARCHAR(255),
     alerts VARCHAR(255), 
     other VARCHAR(255) DEFAULT NULL,
-    parent_static_id BIGINT,
-    parent_static_agency_id VARCHAR(255),
+    parent_static_id BIGINT DEFAULT NULL,
+    parent_static_agency_id VARCHAR(255) DEFAULT NULL,
     update BOOLEAN DEFAULT FALSE,
     display BOOLEAN DEFAULT FALSE,
     format VARCHAR(15),
     display_type VARCHAR(15),
     vehicle_id_setup VARCHAR(15),
+    comments TEXT
 
     CONSTRAINT real_static_fk
         FOREIGN KEY (parent_static_id, parent_static_agency_id)
