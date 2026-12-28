@@ -24,7 +24,12 @@
 	<body>
 		<div id="map_content">
             <div id="map"></div>
-			<div id="mapContainer" class="lato-regular"></div>
+			<div id="mapContainer" class="lato-regular">
+				<div id="mainOverlay" class="mapUIPopout hide">
+					<div class="mapUIcloseButton">X</div>
+					<div id="mainOverlayContainer" class="mapUIPopoutContainer"></div>
+				</div>
+			</div>
 		</div>
 		<script type="module" src="main.js"></script>
 	</body>

@@ -3,8 +3,6 @@
  */
 
 // TODO document and clean
-import { uiOverlay } from "../../../globals.js";
-
 export default class UIContent {
     static checkmark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M400-304 240-464l56-56 104 104 264-264 56 56-320 320Z"/></svg>'
 
@@ -183,23 +181,5 @@ export default class UIContent {
      * @param {HTMLDocument} content 
      */
     set(content){this.content = content;}
-    show(){
-        uiOverlay.setSize("small")
-        uiOverlay.setContent(this, "")
-        uiOverlay.displayPopout()
-    }
-    close(){
-        uiOverlay.close()
-    }
-    toggle(){
-        if(uiOverlay.isDisplay()) {
-            this.close();
-            if(uiOverlay.getId() != this.id){
-                this.show();
-                return;
-            }
-        } 
-        else this.show()
-    }
     getId(){return this.id}
 }

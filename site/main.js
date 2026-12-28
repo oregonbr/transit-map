@@ -1,9 +1,9 @@
 import { map, settingsData, G , agency_database,transitVehicleLayer, passengerVehicleLayer, updateZooms, maplibregl, visableAgencies, stopInfoController} from './js/globals.js';
 import { placeVehicleMarkers } from "./js/markers.js"
 import { setStartRegion } from './js/util.js';
-import AlertsButton from "./js/obj/UI/Button/AlertsButton.js"
-import LocationButton from "./js/obj/UI/Button/LocationButton.js"
-import SettingButton from "./js/obj/UI/Button/SettingButton.js"
+import AlertsButton from "./js/obj/UI/ButtonAlerts.js"
+import LocationButton from "./js/obj/UI/ButtonLocation.js"
+import SettingButton from "./js/obj/UI/ButtonSetting.js"
 
 map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true},trackUserLocation: true}));
 map.addControl(new AlertsButton(), 'top-right');

@@ -134,8 +134,7 @@
 .mapUIListElement:hover{
 		 background-color:red;
  }
- .show{display:block;}
- .hide{display:none;}
+ 
  .mapUIListDisable{background-color:darkgray;color:grey;}
  
  .mapUICheckBox{

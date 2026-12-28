@@ -1,7 +1,7 @@
-import UIContent from "./UIContent.js";
-import { settingsData } from "../../../globals.js";
-import { placeVehicleMarkers } from "../../../markers.js";
-import { uiOverlay } from "../../../globals.js";
+import UIContent from "./Content/UIContent.js";
+import { settingsData } from "../../globals.js";
+import { placeVehicleMarkers } from "../../markers.js";
+import { uiOverlay } from "../../globals.js";
 
 
 export default class SettingContent extends UIContent {

@@ -6,8 +6,6 @@
 
 .mapUIPopout{
     position:absolute;
-    display: flex;
-    flex-direction: column;
     visibility: visible;
     background-color:#dfe4e4;
     gap:8px;
