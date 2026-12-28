@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<head>
+    <title>Add Real time Feed</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/admin/css/admin-header.css">
+    <link rel="stylesheet" href="/admin/css/common.css">
+</head>
+<body>
+    <div id="header-location">
+    </div>
+    <div class="content-body lato-regular">
+        <h1 class="lato-bold">Add new real time feed</h1>
+        <div id="basic-details" class="content-element"> 
+            <div class="flex-row">
+                <label for="v_url">Vehicle URL</label>
+                <input type="text" id="v_url">
+            </div>
+            <div class="flex-row">
+                <label for="t_url">Trips URL</label>
+                <input type="text" id="t_url">
+            </div>
+             <div class="flex-row">
+                <label for="a_url">Alerts URL</label>
+                <input type="text" id="a_url">
+            </div>
+        </div>
+        <div class="content-element">
+            <div class="flex-row">
+                <div>
+                    <a>Preview Select</a>
+                    <select id="preview_list">
+                        <option value="v_url">Vehicles</option>
+                        <option value="t_url">Trips</option>
+                        <option value="a_url">Alerts</option>
+                    </select>
+                </div>
+                <div>
+                    <a>Format Select</a>
+                    <select id="preview_format">
+                        <option value="default">Default</option>
+                        <option value="umo">UMO</option>
+                    </select>
+                </div>        
+            </div> 
+            <textarea id="preview_box" rows="25", cols="100"></textarea>
+            <div><button onclick="previewData()">See Feed</button></div>
+        </div>
+        <div class="content-element">
+            <div class="flex-row">
+                <div>
+                    <a>Display Type</a>
+                    <select id="display_type">
+                        <option value="transit">Transit</option>
+                        <option value="passenger">Passenger</option>
+                    </select>
+                </div> 
+                <div>
+                    <a>Vehicle Id set up</a>
+                    <select id="vehicle_id_setup">
+                        <option value=""></option>
+                        <option value="vehicle-id">ID</option>
+                        <option value="vehicle-label">Label</option>
+                    </select>
+                </div> 
+            </div> 
+            <textarea id="comment_box" rows="4" cols="40" placeholder="Comments"></textarea> 
+        </div>
+        <div><button onclick="submitData()">Submit</button></div>
+    </div>
+    <script src="/admin/js/common.js"></script>
+    <script>
+        async function ini(){
+            await setAdminHeader();
+        }
+
+        async function previewData(){
+            let url_select= document.getElementById("preview_list").value;
+            let format = document.getElementById("preview_format").value;
+
+            let url = document.getElementById(url_select).value;
+
+            let result = await fetchPostBackend("/real/preview", {url, format});
+            let data = JSON.stringify(result.data, null, 4)
+            document.getElementById("preview_box").value = data;
+        }
+
+        async function submitData() {
+            let v_url = document.getElementById("v_url").value;
+            let t_url = document.getElementById("t_url").value;
+            let a_url = document.getElementById("a_url").value;
+
+            let format = document.getElementById('preview_format').value;
+            let display_type = document.getElementById("display_type").value;
+            let vehicle_id = document.getElementById("vehicle_id_setup").value;
+            let comments = document.getElementById("comment_box").value;
+
+            let o = [v_url, t_url, a_url, format, display_type, vehicle_id, comments]
+
+            let response = await fetchPostBackend('/ud/real/add', {new_data: o});
+
+            if (response.status == "error") {
+                alert('there was an issue');
+                return;
+            }
+            window.location.reload();
+        }
+
+        ini();
+    </script>
+</body>

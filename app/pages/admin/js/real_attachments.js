@@ -2,7 +2,7 @@ const table = new TableController('attach-table')
 async function ini(){
     await setAdminHeader();
 
-    let d = await fetchGetBackend("/real_feeds/attachments");
+    let d = await fetchGetBackend("/real/attachments");
     let a = await fetchGetBackend("/static_feeds/attachments");
 
     let o = []

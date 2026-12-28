@@ -8,7 +8,7 @@ const router = express.Router();
 
 router.post('/agency/add', async (req, res) => {
     let values = req.body.values;
-    let query = `INSERT INTO agency (code, title, title_short, country, region, timezone_id, color, color_text, mdb, tl) VALUES (${db.pgPlaceholder(1, values.length)})`;
+    let query = `INSERT INTO agency (code, title, title_short, country, region, timezone_id, color, color_text, mdb, tl) VALUES ${db.pgPlaceholder(1, values.length)}`;
     try {
         let y = (await db.pgPool().query(query, values)).rows;
         console.log(y)
@@ -17,6 +17,21 @@ router.post('/agency/add', async (req, res) => {
         console.error(e);
         res.status(500).json({status: "error", message: e});
     }  
+});
+
+router.post('/agency', async (req, res) => {
+    const columns = ["timezone_id"];
+    let updateIndex = req.body.updateTable;
+    let updateValue = req.body.updateValue;
+    let updateId = req.body.updateId;
+    let query = `UPDATE agency SET ${columns[updateIndex]} = $1 WHERE id = $2`;
+    try {
+        await db.pgPool().query(query, [updateValue, updateId]);
+        res.status(200).json({status: "ok", message: `Real id: ${updateId} ${columns[updateIndex]} was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }   
 })
 
 router.post('/static_feed/parse', async (req, res) =>{
@@ -34,7 +49,6 @@ router.post('/static_feeds/all', async (req, res) => {
 
 router.post('/static_feed/attachment', async (req, res)=>{
     let {static_feed_id, static_agency_id, new_site_agency_id} = req.body
-    console.log(static_feed_id, static_agency_id, new_site_agency_id)
 
     let query = `INSERT INTO static_site_agency 
         (static_feed_id, static_agency_id, site_agency_id)
@@ -73,7 +87,7 @@ router.post('/real/attachment', async (req, res) => {
 })
 
 router.post('/real', async (req, res) => {
-    const columns = ["vehicles", "trips", "alerts", "other", "update", "display", "format", "display_type", "vehicle_id_setup"];
+    const columns = ["vehicles", "trips", "alerts", "other", "update", "display", "format", "display_type", "vehicle_id_setup", "comments"];
     let updateIndex = req.body.updateTable;
     let updateValue = req.body.updateValue;
     let updateId = req.body.updateId;
@@ -86,6 +100,19 @@ router.post('/real', async (req, res) => {
         console.error(e);
         res.status(500).json({status: "error", message: e});
     }   
+})
+
+router.post('/real/add', async (req, res) => {
+    let query = `INSERT INTO real_feed (vehicles, trips, alerts, format, display_type, vehicle_id_setup, comments) VALUES ($1, $2, $3, $4, $5, $6, $7);`
+    let {new_data} = req.body;
+    try {        
+        await db.pgPool().query(query, new_data);
+        res.status(200).json({status: "ok", message: "Data was added"});
+    } catch (e) {
+        console.error(e);
+         res.status(500).json({status: "error", message: e});
+    }
+    
 })
 
 router.post('/static', async (req, res) => {
@@ -102,6 +129,19 @@ router.post('/static', async (req, res) => {
         console.error(e);
         res.status(500).json({status: "error", message: e});
     }   
+})
+
+router.post('/static/add', async (req, res) => {
+    let query = `INSERT INTO static_feed (mdb, tl, url, comments, update) VALUES ($1, $2, $3, $4, $5);`
+    let {new_data} = req.body;
+    try {        
+        await db.pgPool().query(query, new_data);
+        res.status(200).json({status: "ok", message: "Data was added"});
+    } catch (e) {
+        console.error(e);
+         res.status(500).json({status: "error", message: e});
+    }
+    
 })
 
 module.exports = router;

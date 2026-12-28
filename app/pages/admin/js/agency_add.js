@@ -61,10 +61,17 @@ async function sendUpdates() {
     let region = document.getElementById('region').value;
     let timezone = document.getElementById('timezone_select').value;
 
+    if (title_short == '') title_short = null;
+    if (mdb == '') mdb = null;
+    if (tl == '') tl = null;
+
+    if(code == ''){alert("add a code!"); return;}
+
     let response = await fetchPostBackend("/ud/agency/add", {values: [code, title, title_short, country, region, timezone, color, color_text, mdb, tl]})
     if (response.status == "error") {
         alert('there was an issue');
     }
+    window.location.reload();
 }
 
 ini();

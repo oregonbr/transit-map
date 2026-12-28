@@ -514,7 +514,7 @@ async function downloadUnzipFeed(feed, dir){
 
     // try to download file
     try{
-        if(feed_id == 64 || feed_id == 65){
+        if(feed_id == 58 || feed_id == 59){
             await downloadFeedNJT(feed, file)
         } else {
             await downloadFeed(feed, file);
@@ -571,12 +571,12 @@ async function downloadFeedNJT(feed, file_end){
                 rfa.auth_link, 
                 rfa.valid_auth_link,
                 rfa.expires 
-            FROM real_feeds rf
-            JOIN real_feeds_auth rfa 
+            FROM real_feed rf
+            JOIN real_feed_auth rfa 
                 ON rfa.real_feed_id = rf.id
-            WHERE rf.parent_static_id = ?
+            WHERE rf.id = ?
         `
-        let [[result]] = await db.getMySql().query(q, [feed.id]);
+        let result = (await db.pgPool().query(q, [feed.id])).rows[0];
 
         const body = new FormData();
 	    body.append("token", result.token);

@@ -1,7 +1,7 @@
 const table = new TableController('feed-list')
 
 const forWarning = ['vehicle_id_setup', "other", "trips", "vehicles", "alerts"];
-const columns = ["vehicles", "trips", "alerts", "other", "update", "display", "format", "display_type", "vehicle_id_setup"];
+const columns = ["vehicles", "trips", "alerts", "other", "update", "display", "format", "display_type", "vehicle_id_setup", "comments"];
 
 
 async function ini(){
@@ -65,6 +65,7 @@ function populate(feeds){
         let display_type_ele = table.createCellContent(display_types_select);
         let format_ele = table.createCell(feed.format);
         let v_id_ele = table.createCellContent(v_id_select);
+        let area = table.createCellTextArea(feed.comments, `comments-${feed.id}`, (e) => updateFeed(e, feed.comments, columns, "/real"))
 
         main.append(id,
             vehicles_ele, 
@@ -75,7 +76,8 @@ function populate(feeds){
             display_ele,
             display_type_ele,
             format_ele,
-            v_id_ele
+            v_id_ele,
+            area
         );
         body.append(main)
     }
