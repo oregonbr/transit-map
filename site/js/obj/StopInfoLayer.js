@@ -14,7 +14,7 @@ export default class StopInfoLayer {
 	addStopInfo(real_feed_id, list){
 		let timezone = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real_feed_id));
 		let midnightSeconds = getTimzoneMidnight(timezone)
-
+		console.log(timezone, midnightSeconds)
 		for(let s of list){
 			if(s.timezone){midnightSeconds = getTimzoneMidnight(s.timezone); timezone = s.timezone}
 
@@ -40,31 +40,32 @@ export default class StopInfoLayer {
 	clear(){this.popups.clearGroup()}
 
 	createContent(row, timezone, midnight){
+		console.log(row, timezone, midnight)
 		let content = document.createElement('div');
-		const HAS_REAL = (row.new_arrival != null) || (row.new_departure != null)
+		const HAS_REAL = (row.new_arrival_time != null) || (row.new_departure_time != null)
 		// create displayTime time
 		let time = document.createElement('p')
 		time.classList.add('lato-bold')
 		if (HAS_REAL){
 			time.classList.add('textRTTime')
-			if(row.new_arrival != null){
-				let timeSec = row.new_arrival;
+			if(row.new_arrival_time != null){
+				let timeSec = row.new_arrival_time;
 				time.innerText = getEpochToFormat(timeSec, timezone)
 			}
 			else{
-				let timeSec = row.new_departure
+				let timeSec = row.new_departure_time_time
 				time.innerText = getEpochToFormat(timeSec, timezone);
 			}
 			content.append(time);
 		}
 		else{
-			if(row.arrival != null){
-				let timeSec = (row.arrival + midnight);
+			if(row.arrival_time != null){
+				let timeSec = (row.arrival_time + midnight);
 				time.innerText = getEpochToFormat(timeSec, timezone);
 				content.append(time);
 			}
-			else if(row.departure != null){
-				let timeSec = (row.departure + midnight);
+			else if(row.departure_time != null){
+				let timeSec = (row.departure_time + midnight);
 				time.innerText = getEpochToFormat(timeSec, timezone);
 				content.append(time);
 			}
