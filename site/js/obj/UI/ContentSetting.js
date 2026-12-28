@@ -1,4 +1,4 @@
-import UIContent from "./Content/UIContent.js";
+import UIContent from "./UIContent.js";
 import { settingsData } from "../../globals.js";
 import { placeVehicleMarkers } from "../../markers.js";
 import { uiOverlay } from "../../globals.js";

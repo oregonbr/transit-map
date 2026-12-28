@@ -1,5 +1,5 @@
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.mjs';
-import { agency_database } from '../globals.js';
+import { agency_database, scheduleUI, uiOverlay } from '../globals.js';
 import * as util from "../util.js"
 // TODO: document 
 export default class VehiclePopup {
@@ -185,7 +185,8 @@ export default class VehiclePopup {
 
 			t.addEventListener('click', async () => {
 				//let params = {agency: agency, blockId: id, startDate:startDate, stops:stops, routes:routes}
-				scheduleUI.show(agency_id, trip.block_id, start_date, real);
+				uiOverlay.setContent(scheduleUI, "large", false)
+				//scheduleUI.getBlockContent(agency_id, trip.block_id, start_date, real);
 			});
 			return s;
 		}	

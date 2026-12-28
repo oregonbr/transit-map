@@ -1,5 +1,5 @@
 import UIContent from "./UIContent.js";
-import { visableAgencies , alertsDatabase, agency_database} from "../../../globals.js";
+import { visableAgencies , alertsDatabase, agency_database} from "../../globals.js";
 
 export default class AlertsContent extends UIContent {
     constructor(id) {

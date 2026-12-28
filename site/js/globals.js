@@ -21,8 +21,9 @@ import LayerToggleController from './obj/LayerToggleController.js'
 
 import UIMapOverlay from './obj/UI/UIMapOverlay.js';
 import SettingContent from "./obj/UI/ContentSetting.js"
-import LocationContent from './obj/UI/Content/LocationContent.js'
-import AlertsContent from './obj/UI/Content/AlertsContent.js';
+import ScheduleContent from "./obj/UI/ContentSchedule.js"
+import LocationContent from './obj/UI/ContentLocation.js'
+import AlertsContent from './obj/UI/ContentAlerts.js';
 
 // local consts
 const MAX_ZOOM_AGENCIES = 10;
@@ -72,7 +73,7 @@ export const G = {
 
 export const uiOverlay = new UIMapOverlay();
 export const settingsUI = new SettingContent("settings_content");
-//export const scheduleUI = new ScheduleContent("schedule_content");
+export const scheduleUI = new ScheduleContent("schedule_content");
 export const locationUI = new LocationContent("location_content");
 export const alertsUI = new AlertsContent("alerts_content");
 

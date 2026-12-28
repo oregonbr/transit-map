@@ -1,6 +1,6 @@
 import UIContent from "./UIContent.js";
-import { uiOverlay } from "../../../globals.js";
-import { map } from "../../../globals.js";
+import { uiOverlay } from "../../globals.js";
+import { map } from "../../globals.js";
 
 export default class LocationContent extends UIContent {
     constructor(id) {

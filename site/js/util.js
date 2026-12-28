@@ -153,7 +153,7 @@ export async function getClickedVehicleShape(static_feed_id, shape_id)
 	return await getLink('https://data.oregonbr.com/shape', postData)
 }
 
-async function getBlockInfo(static_feed_id, block_id, start_date)
+export async function getBlockInfo(static_feed_id, block_id, start_date)
 {
 	const postData = JSON.stringify({static_feed_id, block_id, start_date});
 	return new Promise((res, rej) => {

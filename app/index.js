@@ -800,7 +800,7 @@ app.post("/getBlockInfo", async(req, res) => {
 	let trip_id_list = []
 	
 	let tripTimesQuery = `
-			SELECT * FROM trip_stops ts
+			SELECT * FROM trip_stop ts
 			JOIN stops s
 				ON s.static_feed_id = ts.static_feed_id
 				AND s.stop_id = ts.stop_id
@@ -819,7 +819,7 @@ app.post("/getBlockInfo", async(req, res) => {
 		const weekday = com.getYMDtoDayName(start_date);
 		query = `
 		SELECT 
-			t.trip_id,
+			t.id,
 			r.short_name,
 			COALESCE(t.headsign, r.long_name) AS headsign,
 			r.color,
@@ -828,13 +828,13 @@ app.post("/getBlockInfo", async(req, res) => {
 			t.end_time,
 			COUNT(ts.sequence) AS stop_count
 
-		FROM trips t
-		JOIN routes r
+		FROM trip t
+		JOIN route r
 			ON r.static_feed_id = t.static_feed_id
-			AND r.route_id = t.route_id
-		LEFT JOIN trip_stops ts
+			AND r.id = t.route_id
+		LEFT JOIN trip_stop ts
 			ON ts.static_feed_id = ${static_feed_id}
-			AND ts.trip_id = t.trip_id
+			AND ts.trip_id = t.id
 		JOIN (
 			SELECT DISTINCT s.service_id
 			FROM (
@@ -863,9 +863,9 @@ app.post("/getBlockInfo", async(req, res) => {
 		ON t.service_id = valid_si.service_id
 
 		WHERE t.static_feed_id = ${static_feed_id}
-			AND t.block_id = ?
+			AND t.block_id = $1
 		#	AND t.last_updated = asf.last_updated
-		GROUP BY t.trip_id
+		GROUP BY t.id
 		ORDER BY t.start_time
 		`
 	}
@@ -897,7 +897,7 @@ app.post("/getBlockInfo", async(req, res) => {
 				ON asf.id = t.static_feed_id
 
 			WHERE t.static_feed_id = ${static_feed_id} 
-				AND t.block_id = ?
+				AND t.block_id = $1
 				# AND t.last_updated = asf.last_updated
 				AND up.days_from_today = 0
 			GROUP BY t.trip_id
@@ -906,9 +906,9 @@ app.post("/getBlockInfo", async(req, res) => {
 	}	
 	
 	try{
-		mysql = await db.getClient("s");
+		mysql = await db.pgPool().connect();
 
-		[data] = await mysql.query(query, [block_id])
+		data = (await mysql.query(query, [block_id])).rows;
 		console.log(data)
 		//get the trip_ids
 		for(let row of data){
@@ -917,7 +917,7 @@ app.post("/getBlockInfo", async(req, res) => {
 		}
 
 		// get trips times
-		[d] = await mysql.query(tripTimesQuery, [static_feed_id, trip_id_list])
+		d = (await mysql.query(tripTimesQuery, [static_feed_id, trip_id_list])).rows;
 	}
 	catch(e){
 		console.error("Block getting error\n", e)

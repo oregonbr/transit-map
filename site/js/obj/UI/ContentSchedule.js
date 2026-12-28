@@ -1,5 +1,6 @@
 import UIContent from "./UIContent.js";
-import { uiOverlay } from "../../../globals.js";
+import { uiOverlay, agency_database } from "../../globals.js";
+import * as util from "../../util.js"
 
 export default class ScheduleContent extends UIContent {
     constructor(id) {
@@ -15,10 +16,10 @@ export default class ScheduleContent extends UIContent {
         uiOverlay.setContent(this)
 
         console.log(static_feed_id, block_id, start_date, real)
-        let [y, i] = await getBlockInfo(static_feed_id, block_id, start_date)
+        let [y, i] = await util.getBlockInfo(static_feed_id, block_id, start_date)
         console.log(y, i)
         let tz = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real))
-        let time = (start_date)? getYMDToEpoch(start_date, tz) : getTimzoneMidnight(tz)
+        let time = (start_date)? util.getYMDToEpoch(start_date, tz) : getTimzoneMidnight(tz)
 
         // create the structure
         //let table = this.createTableStructure()
