@@ -78,9 +78,8 @@ router.get('/screen', async (req, res) => {
             sf.id::integer AS static_feed_id,
             vehicle_id,
             CASE
-                WHEN vp.bearing IS NOT NULL AND vp.bearing <> -1
-                    THEN vp.bearing
-                ELSE COALESCE(shape_bearing.bearing, -1)
+                WHEN vp.bearing = -1 AND vp.trip_id IS NOT NULL THEN shape_bearing.bearing
+                ELSE vp.bearing
             END AS bearing,
             vp.last_updated,
             start_date::text,
@@ -157,15 +156,15 @@ router.get('/screen', async (req, res) => {
                     ) AS offset_fraction
             ) loc
             WHERE shape.geom IS NOT NULL
+                AND vp.bearing = -1
+                AND vp.trip_id IS NOT NULL
         ) shape_bearing ON TRUE
         WHERE (${conditions.join(" AND ")})
         ${or}
     `;
     let vehicles
     try{
-        console.time("sda");
         vehicles = await db.pgPool().query(query, values);
-        console.timeEnd("sda")
         vehicles = vehicles.rows
         res.status(200).json(vehicles);
     }
