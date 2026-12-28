@@ -8,7 +8,7 @@ const router = express.Router();
 
 router.post('/agency/add', async (req, res) => {
     let values = req.body.values;
-    let query = `INSERT INTO agency (code, title, title_short, country, region, timezone_id, color, color_text, mdb, tl) VALUES (${db.pgPlaceholder(1, values.length)})`;
+    let query = `INSERT INTO agency (code, title, title_short, country, region, timezone_id, color, color_text, mdb, tl) VALUES ${db.pgPlaceholder(1, values.length)}`;
     try {
         let y = (await db.pgPool().query(query, values)).rows;
         console.log(y)
@@ -24,9 +24,6 @@ router.post('/agency', async (req, res) => {
     let updateIndex = req.body.updateTable;
     let updateValue = req.body.updateValue;
     let updateId = req.body.updateId;
-
-    console.log([updateValue, updateId, updateIndex]);
-
     let query = `UPDATE agency SET ${columns[updateIndex]} = $1 WHERE id = $2`;
     try {
         await db.pgPool().query(query, [updateValue, updateId]);
