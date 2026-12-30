@@ -75,7 +75,7 @@ export const G = {
 export const uiOverlay = new UIMapOverlay();
 export const settingsUI = new SettingContent("settings_content", "Settings");
 export const scheduleUI = new ScheduleContent("schedule_content");
-export const locationUI = new LocationContent("location_content");
+export const locationUI = new LocationContent("location_content", "Teleport");
 export const alertsUI = new AlertsContent("alerts_content");
 
 

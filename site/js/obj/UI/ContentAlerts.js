@@ -1,9 +1,11 @@
 import UIContent from "./UIContent.js";
 import { visableAgencies , alertsDatabase, agency_database} from "../../globals.js";
 
+// TO DO REDO
+
 export default class AlertsContent extends UIContent {
-    constructor(id) {
-        super(id)
+    constructor(id, title = null) {
+        super(id, title)
         this.alerts_list_id = "mapUIAlertList"
         this.alerts_list = null;
         this.header_list = null;
@@ -11,11 +13,10 @@ export default class AlertsContent extends UIContent {
         this.selected_agency = null
     }
     
-    createContent() {
+    createContentBody() {
         let display = document.createElement("div");
         display.classList.add("mapUIContent")
         display.id = this.id
-        console.log(display)
 
         let header_list = document.createElement('div')
         header_list.classList.add("mapUIalertsAgencyTab", "no-scrollbar", 'hide')
@@ -24,7 +25,6 @@ export default class AlertsContent extends UIContent {
         let alerts_container = document.createElement('div')
         alerts_container.classList.add("mapUIalertsList")
         this.alerts_list = alerts_container;
-        //alerts_container.id = this.alerts_list_id;
         display.append(header_list, alerts_container)
 
         return display
@@ -85,7 +85,7 @@ export default class AlertsContent extends UIContent {
             p.push(y)
         }
 
-        this.header_list.replaceChildren(...p)
+        if(this.header_list) this.header_list.replaceChildren(...p)
         //remove not here
         // for(let r of agency_icons){
         //     let o = r.id.split("-");
@@ -228,9 +228,9 @@ export default class AlertsContent extends UIContent {
     }
 
     hideHeader(){
-        this.header_list.style.display = 'none'
+        if(this.header_list) this.header_list.style.display = 'none'
     }
     showHeader(){
-        this.header_list.style.display = ''
+        if(this.header_list) this.header_list.style.display = ''
     }
 }

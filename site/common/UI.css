@@ -7,10 +7,10 @@
 .mapUIPopout{
     position:absolute;
     visibility: visible;
-    background-color:#dfe4e4;
+    background-color:#f7f7f7;
     gap:8px;
     z-index: 4000;
-    border: 2px solid rgba(121, 121, 124, 0.692);
+    border: 1px solid rgba(121, 121, 124, 0.692);
     overflow-y:auto;
     .loading{
         align-items: center;
@@ -34,7 +34,7 @@
     height:380px; 
     top:30px;
     padding:20px;
-    border-radius:6px;
+    border-radius:2px;
     .mapUIContentTitle{
         font-size:20px;
     }  
@@ -43,7 +43,7 @@
     width:min(80%, 800px);
     height:80%;
     padding:30px;
-    border-radius:7px;
+    border-radius:4px;
     .mapUIContentTitle{
         font-size:28px;
     }
@@ -52,7 +52,7 @@
  
     min-height: 35%;
     max-height: 90%;
-    border-radius:6px;
+    border-radius:2px;
     padding:20px;
     top:30px;
     width:min(400px, 80%);
