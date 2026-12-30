@@ -40,7 +40,7 @@ export default class UIMapOverlay {
         this.setSize(size)
         // add the content pointer and add its content
         this.uiContent = content;
-        this.contentBox.append(this.uiContent.createContent());
+        this.contentBox.append(this.uiContent.getContent());
 
         // if show, add/remove classes
         if(display) this.displayPopout();

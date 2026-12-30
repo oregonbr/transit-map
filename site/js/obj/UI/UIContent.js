@@ -6,17 +6,33 @@
 export default class UIContent {
     static checkmark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M400-304 240-464l56-56 104 104 264-264 56 56-320 320Z"/></svg>'
 
-    constructor(id) {
+    constructor(id, title = null) {
         this.id = id
-        this.onDisplay = false; /// for checking is something is showing
-        this.content = this.createContent(); // the stuff we see
+        this.main = this.createBaseTemplate();
+        this.content_title = this.main.querySelector(".mapUIContentTitle");
+        if(title) this.content_title.innerHTML = title; 
+        this.content_body = this.main.querySelector(".mapUIContentBody");
+    }
+
+    createBaseTemplate() {
+        let main = document.createElement("div");
+        main.classList.add("mapUIContentContainer");
+        main.id = this.id
+
+        let title_element = document.createElement("a");
+        title_element.classList.add("mapUIContentTitle","lato-bold");
+
+        let content_container = document.createElement("div");
+        content_container.classList.add("mapUIContentBody")
+
+        main.append(title_element, content_container);
+        return main;
     }
 
     createContent(){
-        let main = document.createElement("div")
-        main.classList.add("mapUIContent")
-        main.id = this.id
-        return main
+        let body = document.createElement("div")
+
+        return body
     }
 
     // name title, data we have with current, optons, selctked key
@@ -173,13 +189,19 @@ export default class UIContent {
     }
 
     /**
-     * get the viable conntet
+     * get content title and body
      */
-    get(){return this.content;}
+    getContent(){return this.main;}
     /**
      * Set the viable conntent
      * @param {HTMLDocument} content 
      */
-    set(content){this.content = content;}
+    setContent(content){this.content_body = content;}
+    
+    /**
+     * Set the title of the body
+     * @param {String} title header of body
+     */
+    setTitle(title) {this.content_title.innerHTML = title;}
     getId(){return this.id}
 }
