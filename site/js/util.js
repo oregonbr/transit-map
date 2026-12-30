@@ -112,7 +112,7 @@ async function getAgencyDatabase()
   		});
 	})
 }
-async function getTransitStopInfo(agency_id, stop_id)
+export async function getTransitStopInfo(agency_id, stop_id)
 {
 	const postData = JSON.stringify({agency_id: agency_id, stop_id: stop_id});
 	return new Promise((res, rej) => {
@@ -156,6 +156,7 @@ export async function getClickedVehicleShape(static_feed_id, shape_id)
 export async function getBlockInfo(static_feed_id, block_id, start_date)
 {
 	const postData = JSON.stringify({static_feed_id, block_id, start_date});
+	console.log(postData)
 	return new Promise((res, rej) => {
 		fetch('https://data.oregonbr.com/getBlockInfo', {
 			method: 'POST',

@@ -76,10 +76,10 @@ export default class VehiclePopup {
 		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
 		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let block = this.createBlockId(clicked.s_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
+		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 		let delay = this.createDelay(clicked.trip)
-
+		console.log("hi",clicked, clicked.static_feed_id)
 		main.append(headsign, title, v_id,block, alerts,delay, updated)
 		this.popup.setDOMContent(main)
 	}
@@ -109,7 +109,7 @@ export default class VehiclePopup {
 		let headsign = this.createHead(clicked)
 		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
 		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let block = this.createBlockId(clicked.s_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
+		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 
 		main.append(headsign, title, v_id,block, updated)
@@ -185,8 +185,8 @@ export default class VehiclePopup {
 
 			t.addEventListener('click', async () => {
 				//let params = {agency: agency, blockId: id, startDate:startDate, stops:stops, routes:routes}
-				uiOverlay.setContent(scheduleUI, "large", false)
-				//scheduleUI.getBlockContent(agency_id, trip.block_id, start_date, real);
+				uiOverlay.setContent(scheduleUI,"large", true)
+				scheduleUI.getBlockContent(agency_id, trip.block_id, start_date, real);
 			});
 			return s;
 		}	

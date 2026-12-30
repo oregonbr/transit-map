@@ -13,7 +13,7 @@ export default class ScheduleContent extends UIContent {
 
     async getBlockContent(static_feed_id, block_id, start_date, real){
         this.set(this.createLoadingScreen())
-        uiOverlay.setContent(this)
+        uiOverlay.setContent(this, 'large', true)
 
         console.log(static_feed_id, block_id, start_date, real)
         let [y, i] = await util.getBlockInfo(static_feed_id, block_id, start_date)
@@ -44,7 +44,7 @@ export default class ScheduleContent extends UIContent {
             sn_icon.classList.add("lato-bold")
             if(short_name){
                 sn_icon.classList.add("number_icon")
-                sn_icon.textContent = filterText(row.short_name);
+                sn_icon.textContent = util.filterText(row.short_name);
                 sn_icon.style.backgroundColor = "#"+row.color;
                 sn_icon.style.color = "#"+row.color_text;
             } else {
@@ -60,7 +60,7 @@ export default class ScheduleContent extends UIContent {
             route.append(sn_icon, name)
 
             let timesDis = document.createElement("div")
-            let three = `${getEpochToFormat((row.start_time + time), tz)} - ${getEpochToFormat((row.end_time + time), tz)}`
+            let three = `${util.getEpochToFormat((row.start_time + time), tz)} - ${util.getEpochToFormat((row.end_time + time), tz)}`
             //console.log(three, getEpochToFormat((row.start_time + time), tz))
             timesDis.textContent = three
             timesDis.classList.add("text", "times", "cell")
@@ -71,7 +71,7 @@ export default class ScheduleContent extends UIContent {
 
             let details = document.createElement("div");
             details.classList.add("tripDetails", "hide");
-            details.id = "t-" + row.trip_id;
+            details.id = "t-" + row.id;
 
             // // encaspulate the details
             // let details_main = document.createElement("tr")
@@ -83,7 +83,7 @@ export default class ScheduleContent extends UIContent {
             tr.append(route, timesDis, stop_cnt);
 
             tr.addEventListener("click", (e) => {
-                let box = document.getElementById("t-" + row.trip_id);
+                let box = document.getElementById("t-" + row.id);
                 box.classList.toggle("hide")
             });
             
@@ -92,23 +92,17 @@ export default class ScheduleContent extends UIContent {
 
         // add arrival time
         for(let line of i){
-            let box = main.querySelector("#t-" + line.trip_id);
+            let box = main.querySelector("#t-" + line.id);
             //console.log(box)
             let stop = document.createElement("div");
-            stop.innerText = getEpochToFormat((line.arrival + time), tz) + " | " + line.stop_id + " | " + line.name
+            stop.innerText = util.getEpochToFormat((line.arrival + time), tz) + " | " + line.stop_id + " | " + line.name
             box.append(stop)
         }
 
         this.set(main);
-        uiOverlay.setContent(this, `Block: ${block_id} Schedule`)
-        uiOverlay.displayPopout() // keep this bc idr why it closes
-    }
-
-    show(static_feed_id, block_id, start_date, real){
-        uiOverlay.setSize("large")
-        uiOverlay.setContent(this, "Schedule", this.id)
-        this.getBlockContent(static_feed_id, block_id, start_date, real);
-        uiOverlay.displayPopout()
+        uiOverlay.contentBox.innerHTML = ''
+        uiOverlay.contentBox.append(main)
+        //uiOverlay.displayPopout() // keep this bc idr why it closes
     }
 
     /**

@@ -23,11 +23,11 @@ function pgPool() {
 /**
  * this function is for creating nodejs 'pg' library placeholders for inserting data
  */
-function pgPlaceholder(row, columns)
+function pgPlaceholder(row, columns, start_cnt = 1)
 {
     // main container to hold rows
     const stringify = [];
-    let c = 1; // counter for incrementing
+    let c = start_cnt; // counter for incrementing
 
     // read each row
     for (let j = 0; j < row; j++) {

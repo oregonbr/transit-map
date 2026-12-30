@@ -14,7 +14,6 @@ export default class StopInfoLayer {
 	addStopInfo(real_feed_id, list){
 		let timezone = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real_feed_id));
 		let midnightSeconds = getTimzoneMidnight(timezone)
-		console.log(timezone, midnightSeconds)
 		for(let s of list){
 			if(s.timezone){midnightSeconds = getTimzoneMidnight(s.timezone); timezone = s.timezone}
 
@@ -40,7 +39,6 @@ export default class StopInfoLayer {
 	clear(){this.popups.clearGroup()}
 
 	createContent(row, timezone, midnight){
-		console.log(row, timezone, midnight)
 		let content = document.createElement('div');
 		const HAS_REAL = (row.new_arrival_time != null) || (row.new_departure_time != null)
 		// create displayTime time

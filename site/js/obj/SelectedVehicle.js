@@ -139,7 +139,6 @@ export default class SelectedVehicle {
 	}
 
 	parseList(list, seconds){
-		console.log(seconds, ":seconds")
 		let delay = null;
 		let headsign = null;
 		//const seconds = Math.floor(Date.now() / 1000);
@@ -163,7 +162,6 @@ export default class SelectedVehicle {
 
 
 					delay = (seconds + time - rtTime)
-					console.log((seconds + time - rtTime), seconds,  time - rtTime, time , rtTime)
 					break;	// end of done
 				}
 			}
