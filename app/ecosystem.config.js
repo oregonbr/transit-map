@@ -5,14 +5,14 @@ module.exports = {
             name: "data.obr",
             watch: true,
             watch_delay: 1000,
-            ignore_watch : ["node_modules", "gtfs", "public", "private", "router"]
+            ignore_watch : ["node_modules", "gtfs", "public", "private", "router", "sql"]
         },
         {
             script: 'cron.js',
             name: "data-cron.obr",
             watch: false,
             watch_delay: 1000,
-            ignore_watch : ["node_modules", "gtfs", "public", "private", "router" ]
+            ignore_watch : ["node_modules", "gtfs", "public", "private", "router", "sql" ]
         }
         // {
         //     script: 'websocket.js',

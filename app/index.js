@@ -113,136 +113,6 @@ app.post("/shape", async (req, res) => {
 	res.json(JSON.parse(result.rows[0].geojson))
 })
 
-// get vehicles in bounding box
-// will not return geojson!
-// app.get('/vehicles', async (req, res)=>{
-	
-// 	const [minLng, minLat, maxLng, maxLat ] = req.query.bbox.split(",");
-// 	const {onScreen, selected, stale_time} = req.query;
-// 	//console.log(req.query)
-
-// 	let or = '';
-// 	let conditions = []
-// 	let values = []
-// 	// bbox
-// 	values.push(minLng, minLat, maxLng, maxLat);
-// 	conditions.push(`(geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
-
-// 	// optional
-// 	if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
-// 	if(stale_time){values.push(Number(stale_time)*60);
-// 		conditions.push(`vp.timestamp >= NOW() - ($${values.length} * INTERVAL '1 second')`);}
-
-// 	if(selected){
-// 		let d = selected.split('-');
-// 		let real_feed_id = Number(d[0]);
-// 		let vehicle_id = d[1];
-// 		values.push(real_feed_id, vehicle_id)
-// 		or = `OR (real_feed_id = $${values.length -1}::integer AND vehicle_id = $${values.length}::text)`
-
-// 	}
-
-//     const query = `
-// 		SELECT
-// 			real_feed_id,
-// 			vehicle_id,
-// 			trip_id,
-// 			route_id,
-// 			bearing,
-// 			timestamp,
-// 			start_date,
-// 			ST_X(geom) AS lon,
-// 			ST_Y(geom) AS lat
-// 		FROM vehicle_position vp
-// 		LEFT JOIN real_feed rf
-// 			ON rf.id = vp.real_feed_id
-// 		WHERE (${conditions.join(" AND ")})
-// 		${or}
-//     `;
-// 	//console.log(query)
-// 	let postgre;
-// 	let result
-// 	try{
-// 		result = await db.pgPool().query(query, values);
-		
-// 	}
-// 	catch(e){
-// 		console.error(e, query);
-// 		return res.status(500).send('Tile error');
-// 	}
-// 	finally{
-// 		if(postgre) postgre.release();
-// 	}
-
-// 	// FINAL JSON	
-// 	let returnJson = {
-// 		vehicles: result.rows
-// 	}
-
-// 	// if data was recieved
-// 	if (!result) {return res.json(returnJson)};
-
-// 	// get trip_ids
-// 	let trips_set = new Set()
-// 	for(const row of result.rows){
-// 		if(row.trip_id != null){
-// 			let o = row.real_feed_id+ "*" +row.trip_id
-// 			trips_set.add(o);
-// 		}
-// 	}
-// 	// get trip data
-// 	if(trips_set.size){
-// 		let pairs = []
-// 		for(const key of trips_set){
-// 			const [real_feed_id, trip_id] = key.split("*");
-//   			pairs.push([Number(real_feed_id), trip_id]);
-// 		}
-
-// 		const placeholders = pairs.map(() => "(?, ?)").join(",");
-// 		const values = pairs.flat();
-// 		let mysql;
-// 		try{
-// 			// const [tripRows] = await db.getMySql().query(`
-// 			// SELECT 
-// 			// 	t.static_feed_id,
-// 			// 	t.trip_id, 
-// 			// 	t.route_id, 
-// 			// 	t.block_id,
-// 			// 	t.shape_id,
-// 			// 	t.headsign,
-// 			// 	t.start_time,
-// 			// 	t.end_time,
-// 			// 	r.short_name, 
-// 			// 	r.long_name,
-// 			// 	r.type,
-// 			// 	r.color,
-// 			// 	r.color_text,
-// 			// 	EXISTS (
-// 			// 		SELECT 1
-// 			// 		FROM alerts_informed ai
-// 			// 		WHERE rf.parent_static_id = t.static_feed_id
-// 			// 		AND ai.route_id = t.route_id
-// 			// 	) AS has_alert
-
-// 			// FROM trips t
-// 			// JOIN routes r
-// 			// 	ON t.static_feed_id = r.static_feed_id
-// 			// 	AND t.route_id = r.route_id
-// 			// JOIN real_feeds rf
-// 			// 	ON rf.parent_static_id = t.static_feed_id
-
-// 			// WHERE (rf.id, t.trip_id) IN (${placeholders})
-// 			// ORDER BY t.trip_id;
-// 			// `, values);
-// 			// returnJson.trips = tripRows
-// 		}
-// 		catch(e){
-// 			console.error("Mysql vehicle trips fetch \n" ,e)
-// 		}
-// 	}
-//     res.json(returnJson);
-// })
-
 
 // get arrival at a stop
 app.post("/getStopArrivals", async(req, res)=>{
@@ -943,8 +813,79 @@ app.post("/getBlockInfo", async(req, res) => {
 	res.json([data, d]);
 })
 
-app.post("/block", async (req, res) => {
-	
+// get block schedule data
+app.post("/block/schedule", async (req, res) => {
+	const {static_feed_id, block_id, start_date} = req.body
+	const HAS_START_DATE = (start_date != null);
+
+	// if there is a start date, we calculate for that day, else grab from upcomming
+
+	if (HAS_START_DATE) {
+		const weekday = com.getYMDtoDayName(start_date);
+		query = `
+		WITH valid_service AS (
+			SELECT DISTINCT s.service_id
+			FROM (
+			    -- select service ids for this day
+				SELECT c.service_id
+				FROM calendar c
+				WHERE c.static_feed_id = $2
+					AND c.start_date <= $3
+					AND c.end_date >= $3
+					AND c.${weekday} = true
+
+				UNION
+
+				-- add the added ids
+				SELECT cd.service_id
+				FROM calendar_date cd
+					WHERE cd.static_feed_id = $2
+					AND cd.date = $3
+					AND cd.exception_type = 1
+			) s
+			-- filter out the ids that we don't need for this day
+			LEFT JOIN calendar_date cd2
+				ON cd2.static_feed_id = $2
+				AND cd2.service_id = s.service_id
+				AND cd2.date = $3
+				AND cd2.exception_type = 2
+			WHERE cd2.service_id IS NULL
+		)
+		SELECT 
+			t.id,
+			r.short_name,
+			COALESCE(t.headsign, r.long_name) AS headsign,
+			r.color,
+			r.color_text,
+			t.start_time,
+			t.end_time,
+			COUNT(ts.sequence) AS stop_count
+		FROM trip t
+		JOIN route r
+			ON r.static_feed_id = t.static_feed_id
+			AND r.id = t.route_id
+		LEFT JOIN trip_stop ts
+			ON ts.static_feed_id = $2
+			AND ts.trip_id = t.id
+		JOIN valid_service
+		ON t.service_id = valid_service.service_id
+
+		WHERE t.static_feed_id = $2
+			AND t.block_id = $1
+		GROUP BY
+			t.id,
+			r.short_name,
+			t.headsign,
+			r.long_name,
+			r.color,
+			r.color_text,
+			t.start_time,
+			t.end_time
+		ORDER BY t.start_time
+		`
+	//console.log(query.substring(1000, 1090));
+		data = (await mysql.query(query, [block_id, static_feed_id, start_date])).rows;
+	}
 })
 
 app.listen(3000, () => console.log("listening on port 3000"))
