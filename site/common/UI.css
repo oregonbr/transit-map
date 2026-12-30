@@ -79,6 +79,11 @@
     gap:4px;
 }
 
+.mapUIContentBody {
+    width:100%;
+    height:100%
+}
+
 .mapUIDropdown {
     position: relative;
     display: flex;
@@ -150,11 +155,13 @@
     gap:5px;
 }
 
-.loading{
+.mapUIloading{
     position:relative;
     width:100%;
     height:100%;
     display: flex;
+    justify-content: center;
+    align-items: center;
 }
 .mapUIScheduleTable{
     position:relative;

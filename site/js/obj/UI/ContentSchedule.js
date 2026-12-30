@@ -13,11 +13,10 @@ export default class ScheduleContent extends UIContent {
 
     async getBlockContent(static_feed_id, block_id, start_date, real){
         this.setContent(this.createLoadingScreen())
-
         let [y, i] = await util.getBlockInfo(static_feed_id, block_id, start_date)
         console.log(y, i)
         let tz = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real))
-        let time = (start_date)? util.getYMDToEpoch(start_date, tz) : getTimzoneMidnight(tz)
+        let time = (start_date) ? util.getYMDToEpoch(start_date, tz) : getTimzoneMidnight(tz)
 
         // create the structure
         //let table = this.createTableStructure()

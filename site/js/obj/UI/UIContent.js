@@ -155,7 +155,7 @@ export default class UIContent {
 
     createLoadingScreen(){
         let main = document.createElement("div")
-        main.classList.add("lato-regular", "loading")
+        main.classList.add("lato-regular", "mapUIloading")
         main.textContent = "loading"
 
         return main;
