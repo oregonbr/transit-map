@@ -3,19 +3,17 @@ import { uiOverlay, agency_database } from "../../globals.js";
 import * as util from "../../util.js"
 
 export default class ScheduleContent extends UIContent {
-    constructor(id) {
-        super(id)
+    constructor(id, title = null) {
+        super(id, title)
     }
 
-    createContent(){
+    createContentBody(){
         return this.createLoadingScreen();
     }
 
     async getBlockContent(static_feed_id, block_id, start_date, real){
-        this.set(this.createLoadingScreen())
-        uiOverlay.setContent(this, 'large', true)
+        this.setContent(this.createLoadingScreen())
 
-        console.log(static_feed_id, block_id, start_date, real)
         let [y, i] = await util.getBlockInfo(static_feed_id, block_id, start_date)
         console.log(y, i)
         let tz = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real))
@@ -99,7 +97,7 @@ export default class ScheduleContent extends UIContent {
             box.append(stop)
         }
 
-        this.set(main);
+        this.setContent(main);
         uiOverlay.contentBox.innerHTML = ''
         uiOverlay.contentBox.append(main)
         //uiOverlay.displayPopout() // keep this bc idr why it closes
@@ -130,8 +128,4 @@ export default class ScheduleContent extends UIContent {
 
         return main;
     }
-
-    
-
-
 }
