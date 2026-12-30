@@ -1,7 +1,6 @@
 import UIContent from "./UIContent.js";
 import { settingsData } from "../../globals.js";
 import { placeVehicleMarkers } from "../../markers.js";
-import { uiOverlay } from "../../globals.js";
 
 
 export default class SettingContent extends UIContent {
@@ -10,17 +9,12 @@ export default class SettingContent extends UIContent {
         "vid": "Vehicle",
         "no": "None"
     }
-    constructor(id) {
-        super(id)
+    constructor(id, title = null) {
+        super(id, title)
     }
 
-    createContent(){
+    createContentBody(){
         let main = document.createElement("div");
-        main.classList.add("mapUIContent")
-
-        let title = document.createElement("div")
-        title.textContent = "Settings"
-        title.classList.add("mapUIPopoutTitle", "lato-bold")
 
         let topDrop = this.createDropdown(
             "Icon Top: ", 
@@ -51,11 +45,5 @@ export default class SettingContent extends UIContent {
         
         main.append(topDrop, bottomDrop, stale, stale_time, onroute, bearing)
         return main;
-    }
-
-    show(){
-        uiOverlay.setSize("small")
-        uiOverlay.setContent(this, "Settings", this.id)
-        uiOverlay.displayPopout()
     }
 }

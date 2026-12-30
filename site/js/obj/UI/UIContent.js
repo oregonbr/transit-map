@@ -8,10 +8,17 @@ export default class UIContent {
 
     constructor(id, title = null) {
         this.id = id
+
+        // get the main
         this.main = this.createBaseTemplate();
+
+        // set the title
         this.content_title = this.main.querySelector(".mapUIContentTitle");
         if(title) this.content_title.innerHTML = title; 
+
+        // set the content body
         this.content_body = this.main.querySelector(".mapUIContentBody");
+        this.content_body.append(this.createContentBody());
     }
 
     createBaseTemplate() {
@@ -29,9 +36,12 @@ export default class UIContent {
         return main;
     }
 
-    createContent(){
+    /**
+     * Create a default view of what is to display
+     * @returns DOM element of body
+     */
+    createContentBody(){
         let body = document.createElement("div")
-
         return body
     }
 
