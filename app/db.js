@@ -1,7 +1,9 @@
 const { loadEnvFile } = require('node:process');
-const { Pool } = require('pg');
+const pg = require('pg');
+pg.types.setTypeParser(20, (val) => Number(val));
+
 loadEnvFile();
-const poolp = new Pool({
+const poolp = new pg.Pool({
 	user: process.env.DB_USER,
 	host: process.env.DB_HOST,
 	database: process.env.DB_NAME,
