@@ -64,7 +64,7 @@ export default class SelectedVehicle {
 			// map stops
 			stopLayer.mapStops(this.trip_content)
 			routeLayer.mapRoute(shape)
-			stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
+			stopInfoLayer.addStopInfo(this.trip_content)
 			stopInfoController.forceUpdateLayer()
 			//stopAlertsLayer.addStopAlerts()
 			//stopAlertsController.forceUpdateLayer()
@@ -121,7 +121,7 @@ export default class SelectedVehicle {
 					//console.log(this.stops)
 					stopInfoLayer.clear()
 					//stopAlertsLayer.clear();
-					stopInfoLayer.addStopInfo(this.real_feed_id, this.trip_content)
+					stopInfoLayer.addStopInfo( this.trip_content)
 					//stopAlertsLayer.addStopAlerts();
 					stopInfoController.forceUpdateLayer()
 					//stopAlertsController.forceUpdateLayer()

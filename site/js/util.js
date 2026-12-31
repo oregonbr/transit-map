@@ -300,6 +300,7 @@ export async function setStartRegion(map){
  */
 export function getEpochToFormat(epoch, timezone){
 	const date = new Date(epoch * 1000);
+	console.log(date,epoch, timezone)
 	const formattedTime = date.toLocaleString('en-US', {
 		timeZone: timezone,
 		hour: '2-digit',
