@@ -1,5 +1,6 @@
 -- By Levi Interian
 -- this is to select block trips
+-- this breaks if null is used so -1 is chosen as null
 
 WITH valid_service AS (
     -- we select service ids when we don't have a date
@@ -54,8 +55,7 @@ LEFT JOIN trip_stop ts
     ON ts.static_feed_id = $1
     AND ts.trip_id = t.id
 JOIN valid_service
-ON t.service_id = valid_service.id
-
+    ON t.service_id = valid_service.id
 WHERE t.static_feed_id = $1
     AND t.block_id = $3
 GROUP BY

@@ -660,232 +660,108 @@ app.post("/route/alerts", async (req, res) => {
 
 	res.json(result)
 })
-app.post("/getBlockInfo", async(req, res) => {
-	const {static_feed_id, block_id, start_date} = req.body
-	console.log(req.body)
-	let mysql;
-	let data;
-	let query;
-	let d;
-	let trip_id_list = []
-		
-	try{
-		mysql = await db.pgPool().connect();
-
-			// if we have a start_date
-		if(start_date != null){
-			// get the say at this start date
-			const weekday = com.getYMDtoDayName(start_date);
-			query = `
-			SELECT 
-				t.id,
-				r.short_name,
-				COALESCE(t.headsign, r.long_name) AS headsign,
-				r.color,
-				r.color_text,
-				t.start_time,
-				t.end_time,
-				COUNT(ts.sequence) AS stop_count
-
-			FROM trip t
-			JOIN route r
-				ON r.static_feed_id = t.static_feed_id
-				AND r.id = t.route_id
-			LEFT JOIN trip_stop ts
-				ON ts.static_feed_id = $2
-				AND ts.trip_id = t.id
-			JOIN (
-				SELECT DISTINCT s.service_id
-				FROM (
-					SELECT c.service_id
-					FROM calendar c
-					WHERE c.static_feed_id = $2
-					AND c.start_date <= $3
-					AND c.end_date >= $3
-					AND c.${weekday} = true
-
-					UNION
-
-					SELECT cd.service_id
-					FROM calendar_date cd
-					WHERE cd.static_feed_id = $2
-					AND cd.date = $3
-					AND cd.exception_type = 1
-				) s
-				LEFT JOIN calendar_date cd2
-					ON cd2.service_id = s.service_id
-					AND cd2.static_feed_id = $2
-					AND cd2.date = $3
-					AND cd2.exception_type = 2
-				WHERE cd2.service_id IS NULL
-			) valid_si
-			ON t.service_id = valid_si.service_id
-
-			WHERE t.static_feed_id = $2
-				AND t.block_id = $1
-			GROUP BY
-				t.id,
-				r.short_name,
-				t.headsign,
-				r.long_name,
-				r.color,
-				r.color_text,
-				t.start_time,
-				t.end_time
-			ORDER BY t.start_time
-			`
-		//console.log(query.substring(1000, 1090));
-			data = (await mysql.query(query, [block_id, static_feed_id, start_date])).rows;
-		}
-		else{
-			query = `SELECT 
-					t.id,
-					r.short_name,
-					COALESCE(t.headsign, r.long_name) AS headsign,
-					r.color,
-					r.color_text,
-					t.start_time,
-					t.end_time,
-					COUNT(ts.sequence) AS stop_count
-			
-				FROM trip t 
-				
-				JOIN route r
-					ON r.static_feed_id = t.static_feed_id
-					AND r.id = t.route_id
-				LEFT JOIN trip_stop ts
-					ON ts.static_feed_id = ${static_feed_id}
-					AND ts.trip_id = t.id	
-
-				JOIN upcomming_service up
-					ON up.static_feed_id = t.static_feed_id
-					AND up.service_id = t.service_id
-
-				JOIN static_feed asf
-					ON asf.id = t.static_feed_id
-
-				WHERE t.static_feed_id = ${static_feed_id} 
-					AND t.block_id = $1
-					AND up.days_from_today = 0
-				GROUP BY t.id,
-				up.days_from_today,
-				r.short_name,
-				t.headsign,
-				r.long_name,
-				r.color,
-				r.color_text,
-				t.start_time,
-				t.end_time
-				ORDER BY up.days_from_today, t.start_time
-				`
-				data = (await mysql.query(query, [block_id])).rows;
-				console.log(data)
-		}	
-		
-		//get the trip_ids
-		for(let row of data){
-			trip_id_list.push(row.id);
-		}
-
-		let tripTimesQuery = `
-			SELECT * FROM trip_stop ts
-			JOIN stop s
-				ON s.static_feed_id = ts.static_feed_id
-				AND s.id = ts.stop_id
-			LEFT JOIN trip t
-				ON t.static_feed_id = ts.static_feed_id 
-				AND t.id = ts.trip_id
-			WHERE ts.static_feed_id = $1
-				AND ts.trip_id IN ${db.pgPlaceholder(1, trip_id_list.length, 2)}
-			
-			ORDER BY ts.arrival_time, ts.sequence `	
-
-		// get trips times
-		console.log(tripTimesQuery)
-		d = (await mysql.query(tripTimesQuery, [static_feed_id, trip_id_list].flat())).rows;
-	}
-	catch(e){
-		console.error("Block getting error\n", e)
-	}
-	finally{
-		if(mysql) mysql.release()
-	}
-	res.json([data, d]);
-})
 
 // get block schedule data
 app.post("/block/schedule", async (req, res) => {
 	const {static_feed_id, block_id, start_date} = req.body
-	const HAS_START_DATE = (start_date != null);
+
+	let pg;
+	let trip_ids = [];
+	let times_holder = {}
 
 	// if there is a start date, we calculate for that day, else grab from upcomming
+	let block_trips_query = `
+	WITH valid_service AS (
+		SELECT us.service_id AS ID
+			FROM upcomming_service us
+			WHERE $2::integer = -1 AND us.days_from_today = 0
+		UNION ALL
+		SELECT DISTINCT service.id
+		FROM (
+			SELECT c.service_id AS id
+			FROM calendar c
+			WHERE $2::integer != -1
+				AND c.static_feed_id = $1
+				AND c.start_date <= $2
+				AND c.end_date >= $2
+				AND c.${com.getYMDtoDayName(start_date)} = true
+			UNION
+			SELECT cd.service_id AS id
+			FROM calendar_date cd
+			WHERE $2::integer != -1
+				AND cd.static_feed_id = $1
+				AND cd.date = $2
+				AND cd.exception_type = 1
+		) service
+		LEFT JOIN calendar_date cd2
+			ON cd2.static_feed_id = $1
+			AND cd2.service_id = service.id
+			AND cd2.date = $2
+			AND cd2.exception_type = 2
+		WHERE cd2.service_id IS NULL
+	)
+	SELECT 
+		t.id,
+		r.short_name,
+		COALESCE(t.headsign, r.long_name) AS headsign,
+		r.color,
+		r.color_text,
+		t.start_time,
+		t.end_time,
+		COUNT(ts.sequence) AS stop_count
+	FROM trip t
+	JOIN route r ON r.static_feed_id = t.static_feed_id AND r.id = t.route_id
+	LEFT JOIN trip_stop ts ON ts.static_feed_id = $1 AND ts.trip_id = t.id
+	JOIN valid_service ON t.service_id = valid_service.id
+	WHERE t.static_feed_id = $1 AND t.block_id = $3
+	GROUP BY t.id,r.short_name,t.headsign,r.long_name,r.color,r.color_text,t.start_time,t.end_time
+	ORDER BY t.start_time
+	`
+	
+	try {
+		let pg = await db.pgPool().connect();
+		let data = (await pg.query(block_trips_query, [static_feed_id, start_date, block_id])).rows;
+		// get the ids and add to the map for stop sorting
+		for (const row of data){
+			let trip_id = row.id;
+			trip_ids.push(trip_id);
+			times_holder[trip_id] = [];
+		}
+		let trip_times_query = `
+			SELECT 
+				ts.*,
+				ST_X(s.geom) AS stop_lng,
+				ST_Y(s.geom) AS stop_lat,
+				s.id AS stop_id,
+				s.name AS stop_name,
+				s.timezone AS stop_timezone
+			FROM trip_stop ts
+			JOIN stop s
+				ON s.static_feed_id = ts.static_feed_id
+				AND s.id = ts.stop_id
+			WHERE ts.static_feed_id = $1
+				AND ts.trip_id IN ${db.pgPlaceholder(1, trip_ids.length, 2)}
+			
+			ORDER BY ts.arrival_time, ts.sequence`
+		let times_data = (await pg.query(trip_times_query, [static_feed_id, trip_ids].flat())).rows;
+		// find the places for the times
+		for(const stop of times_data) {
+			times_holder[stop.trip_id].push(stop);
+		}
 
-	if (HAS_START_DATE) {
-		const weekday = com.getYMDtoDayName(start_date);
-		query = `
-		WITH valid_service AS (
-			SELECT DISTINCT s.service_id
-			FROM (
-			    -- select service ids for this day
-				SELECT c.service_id
-				FROM calendar c
-				WHERE c.static_feed_id = $2
-					AND c.start_date <= $3
-					AND c.end_date >= $3
-					AND c.${weekday} = true
+		// attach the trip tot heir set of stops
+		for (const trip of data) {
+			trip.stops = times_holder[trip.id];
+		}
 
-				UNION
-
-				-- add the added ids
-				SELECT cd.service_id
-				FROM calendar_date cd
-					WHERE cd.static_feed_id = $2
-					AND cd.date = $3
-					AND cd.exception_type = 1
-			) s
-			-- filter out the ids that we don't need for this day
-			LEFT JOIN calendar_date cd2
-				ON cd2.static_feed_id = $2
-				AND cd2.service_id = s.service_id
-				AND cd2.date = $3
-				AND cd2.exception_type = 2
-			WHERE cd2.service_id IS NULL
-		)
-		SELECT 
-			t.id,
-			r.short_name,
-			COALESCE(t.headsign, r.long_name) AS headsign,
-			r.color,
-			r.color_text,
-			t.start_time,
-			t.end_time,
-			COUNT(ts.sequence) AS stop_count
-		FROM trip t
-		JOIN route r
-			ON r.static_feed_id = t.static_feed_id
-			AND r.id = t.route_id
-		LEFT JOIN trip_stop ts
-			ON ts.static_feed_id = $2
-			AND ts.trip_id = t.id
-		JOIN valid_service
-		ON t.service_id = valid_service.service_id
-
-		WHERE t.static_feed_id = $2
-			AND t.block_id = $1
-		GROUP BY
-			t.id,
-			r.short_name,
-			t.headsign,
-			r.long_name,
-			r.color,
-			r.color_text,
-			t.start_time,
-			t.end_time
-		ORDER BY t.start_time
-		`
-	//console.log(query.substring(1000, 1090));
-		data = (await mysql.query(query, [block_id, static_feed_id, start_date])).rows;
+		res.status(200).json(data);
+	} catch (e) {
+		console.error(e);
+		res.status(500).json({status: "error", message: `There was an error in block: ${block_id} fetching`})
+	} finally {
+		if (pg) pg.release();
 	}
+	
 })
 
 app.listen(3000, () => console.log("listening on port 3000"))

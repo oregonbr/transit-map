@@ -7,14 +7,11 @@ export default class ScheduleContent extends UIContent {
         super(id, title)
     }
 
-    createContentBody(){
-        return this.createLoadingScreen();
-    }
-
     async getBlockContent(static_feed_id, block_id, start_date, real){
         this.setContent(this.createLoadingScreen())
-        let [y, i] = await util.getBlockInfo(static_feed_id, block_id, start_date)
-        console.log(y, i)
+        let tripInfo = await util.fetchPostBackend("/block/schedule",{static_feed_id, block_id, start_date})
+        console.log(tripInfo); 
+        return;
         let tz = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real))
         let time = (start_date) ? util.getYMDToEpoch(start_date, tz) : getTimzoneMidnight(tz)
 
