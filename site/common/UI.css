@@ -50,12 +50,12 @@
 }
 
 .mapUIPopout.schedule {
-    width:min(80%, 800px);
-    height:80%;
-    padding:30px;
-    border-radius:4px;
+    top:30px;
+    width:min(80%, 380px);
+    height:min(80%, 600px);
+    padding:25px;
     .mapUIContentTitle{
-        font-size:28px;
+        font-size:24px;
     }
 }
 
@@ -85,10 +85,7 @@
 }
 
 @media (min-width: 480px) {
-  	.mapUIPopout.small{
-		right:50px;
-	}
-	.mapUIPopout.medium{
+  	.mapUIPopout.small, .mapUIPopout.medium, .mapUIPopout.schedule{
 		right:50px;
 	}
 }
@@ -109,7 +106,8 @@
 
 .mapUIContentBody {
     width:100%;
-    height:100%
+    height:100%;
+    overflow:auto;
 }
 
 .mapUIDropdown {
@@ -194,7 +192,7 @@
 .mapUISchedule{
     position: relative;
     display: grid;
-    grid-template-columns: auto 3fr 1fr;
+    grid-template-columns: auto 3fr auto 1fr;
     width: 100%;
     row-gap: 6px;
     column-gap: 15px;
@@ -223,12 +221,15 @@
     }
     .icon {
         grid-area:icon;
+        align-content: center;
     }
     .headsign {
         grid-area:headsign;
     }
-    .times {
+    .schedule-times {
         grid-area:times;
+        display: flex;
+        flex-direction: column;
     }
     .stop-cnt {
         grid-area:stop-cnt;
@@ -240,9 +241,23 @@
         border-radius: 20px;
     }
 
-    .scheduleTable {
+    .schedule-table {
         grid-area:table;
         padding: 5px;
+        td, th {
+            padding: 4px;
+            border-right: 1px solid rgb(168, 166, 166);
+        }
+        td:last-child, th:last-child {
+            border-right-width: 0;
+            padding-left: 15px;
+            width: 70px;
+        }
+    }
+    .grid-cell {
+        width: 100%;
+        height: 100%;
+        align-content: center;
     }
 
 }

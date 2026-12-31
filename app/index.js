@@ -76,7 +76,7 @@ app.use("/trips", require("./js/router_trips.js"));
 app.use("/be", isAuthen, require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
-	await real.upsertAlerts();
+	await static.upsertGTFSFeed(34);
 	//await ma.updateAllUpcommingSIDs()
 	res.json({"sd": "ds"})
 })
@@ -668,13 +668,15 @@ app.post("/block/schedule", async (req, res) => {
 	let pg;
 	let trip_ids = [];
 	let times_holder = {}
+	let weekday = (start_date) ? com.getYMDtoDayName(start_date) : "monday";
+	let search_start_date = start_date ?? -1
 
 	// if there is a start date, we calculate for that day, else grab from upcomming
 	let block_trips_query = `
 	WITH valid_service AS (
 		SELECT us.service_id AS ID
 			FROM upcomming_service us
-			WHERE $2::integer = -1 AND us.days_from_today = 0
+			WHERE $2::integer = -1 AND us.days_from_today = 0 AND us.static_feed_id = $1
 		UNION ALL
 		SELECT DISTINCT service.id
 		FROM (
@@ -684,7 +686,7 @@ app.post("/block/schedule", async (req, res) => {
 				AND c.static_feed_id = $1
 				AND c.start_date <= $2
 				AND c.end_date >= $2
-				AND c.${com.getYMDtoDayName(start_date)} = true
+				AND c.${weekday} = true
 			UNION
 			SELECT cd.service_id AS id
 			FROM calendar_date cd
@@ -720,13 +722,20 @@ app.post("/block/schedule", async (req, res) => {
 	
 	try {
 		let pg = await db.pgPool().connect();
-		let data = (await pg.query(block_trips_query, [static_feed_id, start_date, block_id])).rows;
+		let data = (await pg.query(block_trips_query, [static_feed_id, search_start_date, block_id])).rows;
 		// get the ids and add to the map for stop sorting
 		for (const row of data){
 			let trip_id = row.id;
 			trip_ids.push(trip_id);
 			times_holder[trip_id] = [];
 		}
+
+		// if no data return error
+		if(!trip_ids.length) {
+			res.status(200).json(data)
+			return;
+		}
+
 		let trip_times_query = `
 			SELECT 
 				ts.*,
@@ -749,7 +758,7 @@ app.post("/block/schedule", async (req, res) => {
 			WHERE ts.static_feed_id = $1
 				AND ts.trip_id IN ${db.pgPlaceholder(1, trip_ids.length, 2)}
 			
-			ORDER BY ts.arrival_time, ts.sequence`
+			ORDER BY ts.sequence, ts.arrival_time`
 		let times_data = (await pg.query(trip_times_query, [static_feed_id, trip_ids].flat())).rows;
 		// find the places for the times
 		for(const stop of times_data) {

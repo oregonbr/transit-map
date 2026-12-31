@@ -1,5 +1,5 @@
 import UIContent from "./UIContent.js";
-import { uiOverlay } from "../../globals.js";
+import { map } from "../../globals.js";
 import * as util from "../../util.js"
 
 export default class ScheduleContent extends UIContent {
@@ -10,6 +10,13 @@ export default class ScheduleContent extends UIContent {
     async getBlockContent(static_feed_id, block_id, start_date, real){
         this.setContent(this.createLoadingScreen())
         let tripResult = await util.fetchPostBackend("/block/schedule",{static_feed_id, block_id, start_date})
+
+        // if no data let us know
+        if(!tripResult.length) {
+            this.setContent(this.createNoData(`Block ${block_id}`));
+            return;
+        }
+
         this.setTitle(`Block ${block_id} Schedule`)
 
         let main = document.createElement("div");
@@ -24,30 +31,38 @@ export default class ScheduleContent extends UIContent {
 
             // create the cells of the grid
             let icon_dom = this.createIcon(trip);
+            icon_dom.classList.add("icon")
 
             let headsign_dom = document.createElement("div");
             headsign_dom.textContent = trip.headsign;
-            headsign_dom.classList.add("headsign");
+            headsign_dom.classList.add("headsign", "grid-cell");
+
+            let start_time = document.createElement("a");
+            start_time.textContent = util.getSecondsToHour(trip.start_time);
+
+            let end_time = document.createElement('a');
+            end_time.textContent = util.getSecondsToHour(trip.end_time);
 
             let times_dom = document.createElement("div");
-            times_dom.textContent = util.getSecondsToHour(trip.start_time);
-            times_dom.classList.add("times");
+            times_dom.append(start_time, end_time) ;
+            times_dom.classList.add("schedule-times", "grid-cell");
 
-            let stop_dom = document.createElement("div");
+            let stop_dom = document.createElement("a");
             stop_dom.textContent = trip.stop_count;
-            stop_dom.classList.add('stop-cnt')
+            stop_dom.classList.add('stop-cnt', "grid-cell")
 
-            let table = this.createTable("Stop Id", "Stop Name", "Arrival");
-            table.classList.add("scheduleTable", "hide"); // hide is outside of ui css
+            let table = this.createTable("Stop Name", "Arrival");
+            table.classList.add("schedule-table", "hide"); // hide is outside of ui css
             this.populateScheduleTable(table, trip.stops)
+            table.querySelector("thead").classList.add("lato-regular-italic")
+
+            // append cb
+            stop_dom.onclick = (e) => {table.classList.toggle("hide");}
+            times_dom.onclick = (e) => {table.classList.toggle("hide");}
+            headsign_dom.onclick = (e) => {table.classList.toggle("hide");}
 
             // append to section
             section.append(icon_dom, headsign_dom, times_dom, table, stop_dom);
-
-            // add callback to section
-            section.onclick = (e) => {
-                table.classList.toggle("hide");
-            }
 
             // append section to main
             main.append(section);
@@ -70,7 +85,7 @@ export default class ScheduleContent extends UIContent {
         times_head.textContent = "Times";
 
         let stop_cnt_head = document.createElement("div");
-        stop_cnt_head.textContent = "Stop Count"
+        stop_cnt_head.textContent = "Stops"
 
         header.append(icon_head, dest_head, times_head, stop_cnt_head);
 
@@ -98,17 +113,24 @@ export default class ScheduleContent extends UIContent {
         for(const stop of schedule) {
             let tr = document.createElement("tr");
 
-            let stopId = document.createElement("td");
-            stopId.textContent = stop.stop_id;
-
             let stopName = document.createElement("td");
             stopName.textContent = stop.stop_name;
+            // cb for teleporting to stop
+            stopName.onclick = (e) => {
+                map.jumpTo({center: [stop.stop_lng, stop.stop_lat], zoom:18})
+            }
 
             let arrival = document.createElement("td");
             arrival.textContent = util.getSecondsToHour(stop.arrival_time);
 
-            tr.append(stopId, stopName, arrival);
+            tr.append(stopName, arrival);
             body.append(tr);
         }
+    }
+
+    createNoData(text) {
+        let main = document.createElement("a");
+        main.textContent = `Data not available for: ${text} \n Try again later.`
+        return main;
     }
 }

@@ -185,7 +185,7 @@ export default class VehiclePopup {
 
 			t.addEventListener('click', async () => {
 				//let params = {agency: agency, blockId: id, startDate:startDate, stops:stops, routes:routes}
-				uiOverlay.setContent(scheduleUI,"large", true)
+				uiOverlay.setContent(scheduleUI,"schedule", true)
 				scheduleUI.getBlockContent(agency_id, trip.block_id, start_date, real);
 			});
 			return s;

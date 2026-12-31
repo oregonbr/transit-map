@@ -480,7 +480,6 @@ function alertsTriMetParse(feed, alertsData, timestamp){
 // +++++++++++++++++++++ STATIC GTFS PARSE +++++++++++++++++
 
 function parseAgency(feed_id, data, timezones){
-    console.log(timezones)
     data[0] = data[0].replaceAll('\"', '');
     let fl = data[0].split(regex)
 

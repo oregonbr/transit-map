@@ -164,8 +164,8 @@ async function upsertParseGTFSFeed(
         SET last_updated = ${seconds} 
         WHERE id = ${feed_id}`
 
+        await updateServiceIds(post, feed_id);
         await post.query(setUpdated)
-
         await post.query("COMMIT")
     } catch(e) {
         console.error(e)
@@ -473,6 +473,42 @@ async function clearAllTables(feed_id, clientp){
     await clientp.query(`DELETE FROM shapes WHERE static_feed_id = $1;`, [feed_id]);
 }
 
+async function updateServiceIds(client, static_feed_id) {
+    let {timezone} = (await client.query("SELECT timezone.name AS timezone FROM static_agency JOIN timezone ON timezone.id = static_agency.timezone_id WHERE static_agency.static_feed_id = $1", [static_feed_id])).rows[0]
+    console.log(timezone);
+    let today = com.getRegionDate(timezone, 0);
+    let tomorrow = com.getRegionDate(timezone, 1);
+    let pasadoManana = com.getRegionDate(timezone, 2);
+    let todayday = com.getRegionWeekday(timezone, 0);
+    let tomorrowDay = com.getRegionWeekday(timezone, 1);
+    let pasadoMananaDay = com.getRegionWeekday(timezone, 2);
+
+    let sendServiceIds = []
+    let todaySId = await com.getDBServiceIds(client,static_feed_id, today, todayday);
+    for(let todayRow of todaySId){
+        sendServiceIds.push([static_feed_id, 0, todayRow.id, today])
+    }
+
+    let tomorrowSId = await com.getDBServiceIds(client,static_feed_id, tomorrow, tomorrowDay);
+    for(let tomRow of tomorrowSId){
+        sendServiceIds.push([static_feed_id, 1, tomRow.id, tomorrow])
+    }
+    let twodaySId = await com.getDBServiceIds(client,static_feed_id, pasadoManana, pasadoMananaDay);
+    //console.log(twodaySId)
+    for(let twoRow of twodaySId){
+        sendServiceIds.push([static_feed_id, 2, twoRow.id, pasadoManana])
+    }
+    if(!sendServiceIds.length) return;
+
+    let deleteSQL = `DELETE FROM upcomming_service WHERE static_feed_id = $1`; 
+    let mysqlToday = `INSERT INTO upcomming_service (static_feed_id, days_from_today, service_id, day) VALUES ${db.pgPlaceholder(sendServiceIds.length, sendServiceIds[0].length)}`
+
+    if(sendServiceIds.length){
+        await client.query(deleteSQL, [static_feed_id]);
+        await client.query(mysqlToday, sendServiceIds.flat())
+    }
+}
+
 // ------------------- get agines from the text ------------------------
 async function getStaticAgenciesFromFeed(link){
     let dir = `./gtfs/temp`
@@ -617,5 +653,4 @@ module.exports = {
     getAgencyFeedAttachment,
     getStaticFeedAttachments,
     getAgencyNoFeedAttachments,
-    getStaticAgenciesFromFeed
 }
