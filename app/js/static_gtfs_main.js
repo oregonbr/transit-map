@@ -274,24 +274,25 @@ async function updateCalendar(feed_id, pg, seconds){
     }
 
     if(calendar){
-        if(!calendarValues.length) {return}
-        let calendarSQL = `INSERT INTO calendar
-            (static_feed_id, service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date)
-            VALUES ${db.pgPlaceholder(calendarValues.length, calendarValues[0].length)} 
-            ON CONFLICT (static_feed_id, service_id)
-            DO UPDATE SET
-                monday = EXCLUDED.monday,
-                tuesday = EXCLUDED.tuesday,
-                wednesday = EXCLUDED.wednesday,
-                thursday = EXCLUDED.thursday,
-                friday = EXCLUDED.friday,
-                saturday = EXCLUDED.saturday,
-                sunday = EXCLUDED.sunday,
-                start_date = EXCLUDED.start_date,
-                end_date = EXCLUDED.end_date
-                `
-                
-        await pg.query(calendarSQL, calendarValues.flat())
+        if(calendarValues.length) {
+            let calendarSQL = `INSERT INTO calendar
+                (static_feed_id, service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date)
+                VALUES ${db.pgPlaceholder(calendarValues.length, calendarValues[0].length)} 
+                ON CONFLICT (static_feed_id, service_id)
+                DO UPDATE SET
+                    monday = EXCLUDED.monday,
+                    tuesday = EXCLUDED.tuesday,
+                    wednesday = EXCLUDED.wednesday,
+                    thursday = EXCLUDED.thursday,
+                    friday = EXCLUDED.friday,
+                    saturday = EXCLUDED.saturday,
+                    sunday = EXCLUDED.sunday,
+                    start_date = EXCLUDED.start_date,
+                    end_date = EXCLUDED.end_date
+                    `
+                    
+            await pg.query(calendarSQL, calendarValues.flat())
+        }
     }
     
 
