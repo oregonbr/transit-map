@@ -79,7 +79,6 @@ export default class VehiclePopup {
 		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 		let delay = this.createDelay(clicked.trip)
-		console.log("hi",clicked, clicked.static_feed_id)
 		main.append(headsign, title, v_id,block, alerts,delay, updated)
 		this.popup.setDOMContent(main)
 	}
@@ -172,7 +171,6 @@ export default class VehiclePopup {
 		return s;
 	}
 	createBlockId(agency_id, trip, start_date, real){
-		console.log(agency_id, trip, start_date, real)
 		if(trip.block_id){
 			let s = document.createElement('div');
 			let t = document.createElement("a")
@@ -192,7 +190,6 @@ export default class VehiclePopup {
 		}	
 	}
 	createDelay(trip){
-		console.log(trip)
 		if(trip.delay != null){
 			let s = document.createElement('div');
 			s.innerHTML = util.getTripDelay(trip.delay)
@@ -202,7 +199,6 @@ export default class VehiclePopup {
 		return "";
 	}
 	createLastUpdated(time){
-		console.log(time,"sd")
 		let main = document.createElement("div")
 		main.classList.add("lato-regular")
 
@@ -225,7 +221,6 @@ export default class VehiclePopup {
 
 		text.addEventListener("click", async () => {
 			let alerts = await getRouteAlerts(agency_id, route.id)
-			console.log(alerts)
 		})
 
 		main.append(alert_icon, text)
