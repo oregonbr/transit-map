@@ -135,6 +135,22 @@ async function updateFeed(e, original_value, columns, route){
     return;
 }
 
+function parseCSV(data) {
+    const regex = /,(?=(?:(?:[^"]*"){2})*[^"]*$)/;
+
+    let result = [];
+    
+	data = data.replaceAll("\r", "").replaceAll('\'', '').split("\n");
+
+    for (const row of data) {
+        if(row == '') continue;
+        let line = row.split(regex);
+        result.push(line);
+    }
+
+    return result;
+}
+
 function createButton (id, text, onclick_cb){
     let b = document.createElement("button")
     b.textContent = text

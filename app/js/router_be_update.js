@@ -34,6 +34,26 @@ router.post('/agency', async (req, res) => {
     }   
 })
 
+router.post('/agency/vehicles', async (req, res) => {
+    const {data} = req.body;
+
+    let query = `INSERT INTO vehicle (agency_id, label, manufacturer, model, length, year, series, color_scheme,fuel, service_type, year_retired, service_status, notes) 
+    VALUES ${db.pgPlaceholder(data.length, data[0].length)}
+    ON CONFLICT (agency_id, vehicle_name) DO UPDATE SET
+        year_retired = EXCLUDED.year_retired,
+        service_status = EXCLUDED.service_status,
+        notes = EXCLUDED.notes
+        
+    `;
+    try {
+        await db.pgPool().query(query, data.flat());
+        res.status(200).json({status: "ok", message: `updating vehicles was updated`});
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }   
+})
+
 router.post('/static_feed/parse', async (req, res) =>{
 	let id = req.body.static_feed_id
 	s.upsertGTFSFeed(id)

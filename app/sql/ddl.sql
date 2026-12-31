@@ -35,23 +35,30 @@ ALTER TABLE agency ADD CONSTRAINT fk_agency_timezone
 FOREIGN KEY (timezone_id) REFERENCES timezone(id);
 CREATE UNIQUE INDEX timezone_name_idx ON timezone(name);
 
+CREATE TYPE vehicle_service_type AS ENUM ('bus', 'lrv', 'train', 'streetcar', 'ferry');
+CREATE TYPE vehicle_fuel AS ENUM ('diesel', 'diesel-electric', 'electric', 'coal', 'cng', 'trolley');
+CREATE TYPE vehicle_service_status AS ENUM ('in-service', 'contingency', 'retired', 'new', 'on-order', 'storage');
+
 CREATE TABLE vehicle (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     agency_id BIGINT REFERENCES agency(id),
-    vehicle_name VARCHAR(32), -- aka vehicle id
+    label VARCHAR(32), -- aka vehicle id
     manufacturer VARCHAR(64),
     model VARCHAR(64),
     length INT,
     year INT,
     series VARCHAR(15),
-    color_scheme VARCHAR(15),
-    fuel VARCHAR(2),
-    service_type VARCHAR(3),
+    color_scheme VARCHAR(32),
+    fuel vehicle_fuel,
+    service_type vehicle_service_type,
     year_retired INT,
+    service_status vehicle_service_status,
     notes TEXT
 );
 
 CREATE INDEX v_man_mod_idx ON vehicle (manufacturer, model);
+CREATE UNIQUE INDEX v_name_idx ON vehicle (agency_id, vehicle_name);
+CREATE INDEX v_series_idx ON vehicle (agency_id, series);
 
 
 -- static entities

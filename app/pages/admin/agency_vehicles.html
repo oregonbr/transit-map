@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<head>
+    <title>Web</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/admin/css/admin-header.css">
+    <link rel="stylesheet" href="/admin/css/common.css">
+</head>
+<body>
+    <div id="header-location">
+    </div>
+    <div class="content-body">
+        <div id="actions">
+            <label for="myfile">Select a file:</label><input type="file" id="myfile" accept=".csv">
+            <button onclick="addData()">Add vehicles</button>
+        </div>
+        <div class="content-element overflow">
+            <table id="vehicles" class="content-table">
+                <thead>
+                    <tr>
+                        <th>Int Id</th>
+                        <th>Id</th>
+                        <th>Manufacturer</th>
+                        <th>Model</th>
+                        <th>Length</th>
+                        <th>Year</th>
+                        <th>Series</th>
+                        <th>Color</th>
+                        <th>Fuel</th>
+                        <th>Service Type</th>
+                        <th>Year Retired</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="/admin/js/common.js"></script>
+    <script>
+
+const urlParams = new URLSearchParams(window.location.search);
+const id = Number(urlParams.get('id'));
+const table = new TableController('vehicles')
+
+const columns = ['label', 'manufacturer', "model", "length", "year", "series", "color_scheme","fuel", 'service_type', "year_retired", 'service_status', 'notes']
+const column_types = ['String', 'String', "String", "Number", "Number", "String", "String", "String", "String", "Number", "String", "String"]
+
+let vehicles = [];
+
+async function ini() {
+    await setAdminHeader();
+    vehicles = await fetchGetBackend(`/agency/${id}/vehicles`);
+    
+    populate();
+}
+
+function populate(){
+    let body = table.getTableBody();
+
+    for (const row of vehicles) {
+        let main = document.createElement("tr");
+        main.id = `vehicle-${row.id}`;
+        main.append(table.createCell(row.id));
+
+        for(const col of columns) {
+            main.append(table.createCell(row[col]));
+        }
+        body.append(main);
+    }
+}
+
+async function addData(e) {
+    let file_input = document.getElementById("myfile");
+
+    const files = file_input.files;
+    let all_data = [];
+
+    for (const file of files) {
+        const reader = new FileReader();
+
+        reader.onload = async function(e) {
+            const csvText = e.target.result;
+
+            let vehicle_data = parseCSV(csvText);
+            let data = parseVehicleData(vehicle_data);
+
+            const CHUNK_SIZE = 100
+            for (let i = 0; i < data.length; i += CHUNK_SIZE) {
+                const chunk = data.slice(i, i + CHUNK_SIZE);
+
+                let response = await fetchPostBackend(`/ud/agency/vehicles`, {data: chunk})
+                if (response.status === "error") {
+                    return;
+                }
+            }
+        };
+        reader.readAsText(file);
+    }
+}
+
+function parseVehicleData(data) {
+
+    let final_data = [];
+    // get headers and index
+    // define columns
+    let index_list = {}
+
+    let fLine = data[0];
+
+    // get the indecies
+    for(let col of columns) {
+        // initialize map
+        index_list[col] = fLine.indexOf(col);
+    }
+    console.log(index_list);
+
+    for (let i = 1; i < data.length; i++) {
+        // get csv line
+        let line = data[i];
+
+        // iterate though each column and get data for that row
+        let data_row_result = []
+        // add agency_id
+        data_row_result.push(id);
+        for(const col of columns) {
+            let cell_index = index_list[col]; 
+            let cell = line[cell_index];
+
+            // parse the type
+            if(column_types[cell_index] === "Number") cell = Number(cell);
+            else if(column_types[cell_index] === "String") cell = (cell == '') ? null : cell
+
+            // parse nulls
+            if (col == 'year_retired') cell = (cell == 0) ? null : cell;
+            else if (col == 'service_type') cell = "bus";
+            // add result
+            data_row_result.push(cell);
+        }
+        final_data.push(data_row_result);
+
+    }
+    return final_data;
+}
+
+ini();
+
+    </script>
+</body>
