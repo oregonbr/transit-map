@@ -74,7 +74,7 @@ function vehicleDefaultParse(feed,data){
         if(v.trip != null){
             let trip = v.trip
             tId = trip.tripId;
-            r = trip.routeId
+            r = (trip.routeId != '') ? trip.routeId : null
             tStart = (trip.startDate != null && trip.startDate != "")? trip.startDate : null
         }
         out.push(feed_id,vId,tId,r,bearing,s,timestamp,lon,lat,tStart);
