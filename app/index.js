@@ -76,7 +76,7 @@ app.use("/trips", require("./js/router_trips.js"));
 app.use("/be", isAuthen, require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
-	await static.upsertGTFSFeed(34);
+	await static.upsertGTFSFeed(10);
 	//await ma.updateAllUpcommingSIDs()
 	res.json({"sd": "ds"})
 })

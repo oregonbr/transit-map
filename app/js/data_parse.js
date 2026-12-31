@@ -597,7 +597,7 @@ function parseStops(feed_id, data){
     }
     return stopData
 }
-function parseShapes(feed_id, data, shape_route_map, route_agency_map){
+function parseShapes(feed_id, data, shape_route_map, route_agency_map, shapes_map){
     data[0] = data[0].replaceAll("\"","")
     fLine = data[0].split(",")
     distIndex = fLine.indexOf("shape_dist_traveled")
@@ -618,10 +618,10 @@ function parseShapes(feed_id, data, shape_route_map, route_agency_map){
         let shapeLat = line[shapeLatIndex];
         let shapeLon = line[shapeLonIndex];
         let seq = Number(line[shapeSeqIndex]);
+        // add to collector
         if(!(shapeId in shapeIds)){
             shapeIds[shapeId] = []
         }
-
         shapeIds[shapeId].push({coord:[shapeLon, shapeLat], seq:seq})
     }
     // sort each shape
@@ -631,6 +631,8 @@ function parseShapes(feed_id, data, shape_route_map, route_agency_map){
     for(let key in shapeIds){
         //can't have one point
         if(shapeIds[key].length < 2){continue};
+        // add to global map bc we filted single dots
+        shapes_map.add(key);
         shapeIds[key] = com.mergeSortIn(shapeIds[key], "seq")
 
         // generate out string of all point contatinated
@@ -648,7 +650,7 @@ function parseShapes(feed_id, data, shape_route_map, route_agency_map){
 
     return [shapesData, values];    
 }
-function parseTrips(feed_id, data, seconds, shape_route_map, route_agency_map){
+function parseTrips(feed_id, data, seconds, shape_route_map, route_agency_map, shapes_map){
     data[0] = data[0].replaceAll('\"', '');
     let fl = data[0].split(regex)
     let trip_idIndex = fl.indexOf("trip_id");
@@ -675,6 +677,8 @@ function parseTrips(feed_id, data, seconds, shape_route_map, route_agency_map){
         }
 
         if(shape_id == ''){shape_id = null}
+        // check if that shape exists. Thanks translink lol
+        if (shape_id) {if (!shapes_map.has(shape_id)) continue;}
         let d = purifyArray([feed_id, trip_id, route_id,service_id, block_id, shape_id, headsign, seconds])
     
         // check if valid shape to agency

@@ -156,8 +156,9 @@ async function upsertParseGTFSFeed(
         await updateRoutes(feed_id, post, route_agency_map, main_agency_id)
         await updateStops(feed_id, post)
         await updateCalendar(feed_id, post, seconds)
-        await updateShapes(feed_id, post, shape_route_map, route_agency_map)
-        await updateTrips(feed_id, post, seconds, shape_route_map, route_agency_map)
+        let shapes_map = new Set();
+        await updateShapes(feed_id, post, shape_route_map, route_agency_map, shapes_map)
+        await updateTrips(feed_id, post, seconds, shape_route_map, route_agency_map, shapes_map)
         await updateTripStops(feed_id, post)
 
         let setUpdated = `UPDATE static_feed
@@ -317,10 +318,10 @@ async function updateCalendar(feed_id, pg, seconds){
  * @param {pg} clients pg pool
  * @param {int} seconds time of latest updated
  */
-async function updateTrips(feed_id, clients, seconds, shape_route_map, route_agency_map) {
+async function updateTrips(feed_id, clients, seconds, shape_route_map, route_agency_map, shapes_map) {
     // get csv
     let trips = await com.getGTFSFile(feed_id, "trips.txt")
-    let tripsValues = dp.parseTrips(feed_id, trips, seconds,shape_route_map, route_agency_map);
+    let tripsValues = dp.parseTrips(feed_id, trips, seconds,shape_route_map, route_agency_map, shapes_map);
     const CHUNK_SIZE = 1000;
 
     for (let i = 0; i < tripsValues.length; i += CHUNK_SIZE) {
@@ -436,10 +437,10 @@ async function updateStops(feed_id, clientp) {
  * @param {integer} agency_id id
  * @param {postgres} clientp postgres client
  */
-async function updateShapes(feed_id, clientp, shape_route_map, route_agency_map){
+async function updateShapes(feed_id, clientp, shape_route_map, route_agency_map, shapes_map){
     let shapes = await com.getGTFSFile(feed_id, "shapes.txt");
 
-    let [shapesData, shapesValues] = dp.parseShapes(feed_id, shapes, shape_route_map, route_agency_map);
+    let [shapesData, shapesValues] = dp.parseShapes(feed_id, shapes, shape_route_map, route_agency_map, shapes_map);
 
     if(!shapesData.length) {return}
     const shapessql = `
