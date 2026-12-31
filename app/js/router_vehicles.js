@@ -108,7 +108,8 @@ router.get('/screen', async (req, res) => {
                 ELSE NULL
             END AS route,
         agency.color,
-        agency.color_text
+        agency.color_text,
+        agency.title AS agency_title
         FROM vehicle_position vp
         LEFT JOIN real_feed rf
             ON rf.id = vp.real_feed_id
@@ -124,8 +125,8 @@ router.get('/screen', async (req, res) => {
             ON route_mod.static_feed_id = sf.id
             AND route_mod.route_id = route.id 
         LEFT JOIN static_site_agency ssa
-            ON ssa.static_feed_id = rf.parent_static_id
-            AND ssa.static_agency_id = rf.parent_static_agency_id
+            ON ssa.static_feed_id = route.static_feed_id
+            AND ssa.static_agency_id = route.static_agency_id
         LEFT JOIN agency ON ssa.site_agency_id = agency.id
         LEFT JOIN shape
             ON shape.static_feed_id = trip.static_feed_id
