@@ -4,6 +4,8 @@ const id = urlParams.get('id');
 async function ini(){
     await setAdminHeader();
 
+    document.getElementById("vehicle-link").href = `/admin/agency_vehicles?id=${id}`
+
     let d = await fetchGetBackend(`/agency/${id}`)
     populateData(d)
 }

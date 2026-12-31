@@ -75,6 +75,19 @@ router.get("/agency/:id", async (req, res) => {
     }
 })
 
+router.get("/agency/:id/vehicles", async (req, res) => {
+    let id = Number(req.params.id);
+    let query = `SELECT * FROM vehicle WHERE agency_id = $1 ORDER BY label ASC`
+
+    try {
+        let d = await db.pgPool().query(query, [id]);
+        res.status(200).json(d.rows);
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({status: "error", message: e});
+    }
+})
+
 router.get('/static_feeds', async (req, res) => {
     let query = `
     SELECT 
