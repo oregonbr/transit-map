@@ -114,6 +114,7 @@ router.get('/screen', async (req, res) => {
             CASE -- build vehicle_info
                 WHEN vehicle.id IS NOT NULL THEN
                     jsonb_build_object (
+                        'l', vehicle.id,
                         'id', vehicle.label,
                         'manufacturer', vehicle.manufacturer,
                         'model', vehicle.model,

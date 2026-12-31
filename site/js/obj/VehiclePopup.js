@@ -57,8 +57,9 @@ export default class VehiclePopup {
 		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
+		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
 
-		main.append(head, title, v_id,updated)
+		main.append(head, title, v_id,model,updated)
 
 		this.popup.setDOMContent(main)
 	}
@@ -79,7 +80,8 @@ export default class VehiclePopup {
 		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 		let delay = this.createDelay(clicked.trip)
-		main.append(headsign, title, v_id,block, alerts,delay, updated)
+		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
+		main.append(headsign, title, v_id,model,block, alerts,delay, updated)
 		this.popup.setDOMContent(main)
 	}
 
@@ -92,17 +94,18 @@ export default class VehiclePopup {
 		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
+		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
 
 		let updated = this.createLastUpdated(clicked.last_updated)
 
-		main.append(headsign, title, v_id,alerts, updated)
+		main.append(headsign, title, v_id,model,alerts, updated)
 		
 		this.popup.setDOMContent(main)
 	}
 
 	createIS_loading(clicked){
 		let main = document.createElement("div")
-		main.classList.add("vehiclePopUp");
+		main.classList.add("vehiclePopUp", "lato-regular");
 		main.id = "mainClickedPopUp"
 
 		let headsign = this.createHead(clicked)
@@ -111,7 +114,8 @@ export default class VehiclePopup {
 		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 
-		main.append(headsign, title, v_id,block, updated)
+		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
+		main.append(headsign, title, v_id,model,block, updated)
 		this.popup.setDOMContent(main)
 	}
 
@@ -159,7 +163,7 @@ export default class VehiclePopup {
 	{
 		let s = document.createElement('div');
 		s.innerHTML = title;
-		s.classList.add("agencyTitle", "lato-regular");
+		s.classList.add("agencyTitle");
 		return s;
 	}
 
@@ -167,7 +171,7 @@ export default class VehiclePopup {
 	{
 		let s = document.createElement('div');
 		s.innerHTML = "Vehicle ID: "+id;
-		s.classList.add('vehicleId', "lato-regular")
+		s.classList.add('vehicleId')
 		return s;
 	}
 	createBlockId(agency_id, trip, start_date, real){
@@ -179,7 +183,7 @@ export default class VehiclePopup {
 
 			s.innerHTML = "Block ID: ";
 			s.append(t)
-			s.classList.add('blockId', "lato-regular")
+			s.classList.add('blockId')
 
 			t.addEventListener('click', async () => {
 				//let params = {agency: agency, blockId: id, startDate:startDate, stops:stops, routes:routes}
@@ -193,14 +197,12 @@ export default class VehiclePopup {
 		if(trip.delay != null){
 			let s = document.createElement('div');
 			s.innerHTML = util.getTripDelay(trip.delay)
-			s.classList.add("lato-regular")
 			return s;
 		}
 		return "";
 	}
 	createLastUpdated(time){
 		let main = document.createElement("div")
-		main.classList.add("lato-regular")
 
 		main.textContent = "Last Reported: \n"+util.formatTime(time)
 
@@ -208,7 +210,7 @@ export default class VehiclePopup {
 	}
 	createHasAlert(agency_id, route){
 		let main = document.createElement("div")
-		main.classList.add("lato-regular", "mapUIalertContainer")
+		main.classList.add("mapUIalertContainer")
 		
 		
 		let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M508.5-291.5Q520-303 520-320t-11.5-28.5Q497-360 480-360t-28.5 11.5Q440-337 440-320t11.5 28.5Q463-280 480-280t28.5-11.5ZM440-440h80v-240h-80v240ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm301.5-598.5Q510-807 510-820t-8.5-21.5Q493-850 480-850t-21.5 8.5Q450-833 450-820t8.5 21.5Q467-790 480-790t21.5-8.5ZM200-200v-560 560Z"/></svg>`
@@ -226,5 +228,13 @@ export default class VehiclePopup {
 		main.append(alert_icon, text)
 
 		return main
+	}
+
+	createVehicleInfo(detail) {
+		let main = document.createElement("div");
+		main.textContent = `${detail.year} ${detail.manufacturer} ${detail.model}`
+		main.classList.add("mapUIvehicleDetails");
+		console.log(detail);
+		return main;
 	}
 }
