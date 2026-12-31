@@ -79,39 +79,7 @@ async function getLink(link, params)
 	})
 }
 
-async function getAgencyStructure()
-{
-	return new Promise((res, rej) => {
-		fetch('https://data.oregonbr.com/site/agencyStructure')
-		.then(rep => {
-			if (!rep.ok) {console.log(`HTTP error! status: ${rep.status}`);}
-			return rep.json();
-		})
-		.then(a => {
-			res(a);
-			})
-		.catch(e => {
-	    console.error('Error fetching agnecy structure\n'+ e);
-  		});
-	})
-}
 
-async function getAgencyDatabase()
-{
-	return new Promise((res, rej) => {
-		fetch('https://data.oregonbr.com/agencyData')
-		.then(rep => {
-			if (!rep.ok) {console.log(`HTTP error! status: ${rep.status}`);}
-			return rep.json();
-		})
-		.then(a => {
-			res(a);
-			})
-		.catch(e => {
-	    console.error('Error fetching agnecy structure\n'+ e);
-  		});
-	})
-}
 export async function getTransitStopInfo(agency_id, stop_id)
 {
 	const postData = JSON.stringify({agency_id: agency_id, stop_id: stop_id});
@@ -176,16 +144,6 @@ export async function getBlockInfo(static_feed_id, block_id, start_date)
 	})
 }
 
-async function getAreaAgenciesBounds(){
-	const bounds = map.getBounds();
-	const params = {
-		west: bounds.getWest(),
-		south: bounds.getSouth(),
-		east: bounds.getEast(),
-		north: bounds.getNorth()
-	}
-	return await getLink('https://data.oregonbr.com/agencies/in-view', params)
-}
 export async function getAreaAgenciesCenter(map) {
 	const center = map.getCenter();
 	return await getLink('https://data.oregonbr.com/agencies/in-view-center', center)
@@ -349,4 +307,16 @@ export function getEpochToFormat(epoch, timezone){
 		hour12: true
 	});
 	return formattedTime;
+}
+
+export function getSecondsToHour(seconds) {
+	let hours = Math.floor(seconds/3600);
+	let min = Math.floor((seconds - (hours*3600))/60);
+	let ap = "AM"
+	if(hours > 11 && hours < 24){ap = "PM";};
+	hours = hours % 12;
+	if(hours == 0) hours = 12
+
+	let out = `${hours}:${String(min).padStart(2, "0")} ${ap}`
+	return out
 }

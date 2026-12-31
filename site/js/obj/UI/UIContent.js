@@ -198,6 +198,26 @@ export default class UIContent {
         return main
     }
 
+    createTable(...headers) {
+        let table = document.createElement("table");
+
+        // create headers
+        let header = document.createElement("thead");
+        let htr = document.createElement("tr");
+
+        for (const head of headers) {
+            let cell = document.createElement("th");
+            cell.textContent = head;
+            htr.append(cell);
+        }
+        header.append(htr)
+        // create row
+        let body = document.createElement("tbody")
+
+        table.append(header, body);
+        return table;
+    }
+
     /**
      * get content title and body
      */
@@ -206,8 +226,8 @@ export default class UIContent {
      * Set the viable conntent
      * @param {HTMLDocument} content 
      */
-    setContent(content){this.content_body = content;}
-    
+    setContent(content){ this.clearContent(); this.content_body.append(content);}
+    clearContent() {this.content_body.innerHTML = ""}
     /**
      * Set the title of the body
      * @param {String} title header of body
