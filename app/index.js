@@ -734,11 +734,18 @@ app.post("/block/schedule", async (req, res) => {
 				ST_Y(s.geom) AS stop_lat,
 				s.id AS stop_id,
 				s.name AS stop_name,
-				s.timezone AS stop_timezone
+				COALESCE(s.timezone, timezone.name) AS stop_timezone
 			FROM trip_stop ts
-			JOIN stop s
+			LEFT JOIN stop s
 				ON s.static_feed_id = ts.static_feed_id
 				AND s.id = ts.stop_id
+			LEFT JOIN trip ON trip.static_feed_id = ts.static_feed_id AND trip.id = ts.trip_id
+			LEFT JOIN route r ON r.static_feed_id = trip.static_feed_id AND r.id = trip.route_id
+			LEFT JOIN static_site_agency ssa
+				ON ssa.static_feed_id = r.static_feed_id
+				AND ssa.static_agency_id = r.static_agency_id
+			LEFT JOIN agency ON agency.id = ssa.site_agency_id
+			LEFT JOIN timezone ON timezone.id = agency.timezone_id
 			WHERE ts.static_feed_id = $1
 				AND ts.trip_id IN ${db.pgPlaceholder(1, trip_ids.length, 2)}
 			
