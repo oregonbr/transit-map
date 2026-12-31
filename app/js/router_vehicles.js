@@ -76,7 +76,8 @@ router.get('/screen', async (req, res) => {
         SELECT
             real_feed_id::integer,
             sf.id::integer AS static_feed_id,
-            vehicle_id,
+            vp.vehicle_id,
+            vp.site_vehicle_id,
             CASE
                 WHEN vp.bearing = -1 AND trip.id IS NOT NULL THEN shape_bearing.bearing
                 ELSE vp.bearing
@@ -107,17 +108,24 @@ router.get('/screen', async (req, res) => {
                 )
                 ELSE NULL
             END AS route,
-        agency.color,
-        agency.color_text,
-        agency.title AS agency_title
+            agency.color,
+            agency.color_text,
+            agency.title AS agency_title,
+            CASE -- build vehicle_info
+                WHEN vehicle.id IS NOT NULL THEN
+                    jsonb_build_object (
+                        'id', vehicle.label,
+                        'manufacturer', vehicle.manufacturer,
+                        'model', vehicle.model,
+                        'year', vehicle.year
+                    )
+                ELSE NULL
+            END AS vehicle_detail
         FROM vehicle_position vp
-        LEFT JOIN real_feed rf
-            ON rf.id = vp.real_feed_id
-        LEFT JOIN static_feed sf
-            ON sf.id = rf.parent_static_id
-        LEFT JOIN trip
-            ON trip.static_feed_id = sf.id
-            AND trip.id = vp.trip_id
+        LEFT JOIN vehicle ON vehicle.id = vp.site_vehicle_id
+        LEFT JOIN real_feed rf ON rf.id = vp.real_feed_id
+        LEFT JOIN static_feed sf ON sf.id = rf.parent_static_id
+        LEFT JOIN trip ON trip.static_feed_id = sf.id AND trip.id = vp.trip_id
         LEFT JOIN route
             ON route.static_feed_id = sf.id
             AND route.id = COALESCE(vp.route_id, trip.route_id)
@@ -135,7 +143,12 @@ router.get('/screen', async (req, res) => {
                 AND ssa.static_feed_id = rf.parent_static_id
                 AND ssa.static_agency_id = rf.parent_static_agency_id
             )
-        LEFT JOIN agency ON ssa.site_agency_id = agency.id
+        LEFT JOIN agency ON (
+            vehicle.id IS NULL AND
+            ssa.site_agency_id = agency.id
+        ) OR (
+            vehicle.agency_id = agency.id
+        )
         LEFT JOIN shape
             ON shape.static_feed_id = trip.static_feed_id
             AND shape.id = trip.shape_id
