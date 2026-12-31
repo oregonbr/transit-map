@@ -1,7 +1,9 @@
 const { loadEnvFile } = require('node:process');
-const { Pool } = require('pg');
+const pg = require('pg');
+pg.types.setTypeParser(20, (val) => Number(val));
+
 loadEnvFile();
-const poolp = new Pool({
+const poolp = new pg.Pool({
 	user: process.env.DB_USER,
 	host: process.env.DB_HOST,
 	database: process.env.DB_NAME,
@@ -23,11 +25,11 @@ function pgPool() {
 /**
  * this function is for creating nodejs 'pg' library placeholders for inserting data
  */
-function pgPlaceholder(row, columns)
+function pgPlaceholder(row, columns, start_cnt = 1)
 {
     // main container to hold rows
     const stringify = [];
-    let c = 1; // counter for incrementing
+    let c = start_cnt; // counter for incrementing
 
     // read each row
     for (let j = 0; j < row; j++) {

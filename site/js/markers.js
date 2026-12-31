@@ -16,15 +16,14 @@ export function placeVehicleMarkers(timed = false){
 		const IS_STALE = (currentUTC - time > stale_time);
 		const ON_TRIP = (v.trip) ? true:false;
 		const HAS_ROUTE = (v.route)?true:false;
-		console.log("sd",IS_STALE)
 		if(!settingsData.hide_stale && IS_STALE){
 			continue;
 		}
 
-		if(real_feed_id === 22){
-             v_id = v_id.split("_")
-             v_id = v_id[2]
-         }
+		// if(real_feed_id === 22){
+        //      v_id = v_id.split("_")
+        //      v_id = v_id[2]
+        //  }
 
 		let trip_type = 3;	// default to bus for lights
 		let trip_short_name = null

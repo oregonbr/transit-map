@@ -11,13 +11,9 @@ export default class StopInfoLayer {
 		this.popups = new MarkerGroup(map)
 	}
 
-	addStopInfo(real_feed_id, list){
-		let timezone = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(real_feed_id));
-		let midnightSeconds = getTimzoneMidnight(timezone)
-		console.log(timezone, midnightSeconds)
+	addStopInfo(list){
 		for(let s of list){
-			if(s.timezone){midnightSeconds = getTimzoneMidnight(s.timezone); timezone = s.timezone}
-
+			let midnightSeconds = getTimzoneMidnight(s.timezone);
 			let popup = new maplibregl.Popup({
 				anchor:"left",
 				closeButton: false,
@@ -25,7 +21,7 @@ export default class StopInfoLayer {
 				maxWidth: "150px",
 				offset: [20,0]
 			});
-			popup.setDOMContent(this.createContent(s, timezone, midnightSeconds))
+			popup.setDOMContent(this.createContent(s, s.timezone, midnightSeconds))
 				.setLngLat([s.lng, s.lat])
 			this.popups.addMarker(popup)
 			
@@ -40,7 +36,6 @@ export default class StopInfoLayer {
 	clear(){this.popups.clearGroup()}
 
 	createContent(row, timezone, midnight){
-		console.log(row, timezone, midnight)
 		let content = document.createElement('div');
 		const HAS_REAL = (row.new_arrival_time != null) || (row.new_departure_time != null)
 		// create displayTime time
@@ -53,7 +48,7 @@ export default class StopInfoLayer {
 				time.innerText = getEpochToFormat(timeSec, timezone)
 			}
 			else{
-				let timeSec = row.new_departure_time_time
+				let timeSec = row.new_departure_time
 				time.innerText = getEpochToFormat(timeSec, timezone);
 			}
 			content.append(time);

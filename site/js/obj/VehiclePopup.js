@@ -1,5 +1,5 @@
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.mjs';
-import { agency_database } from '../globals.js';
+import { agency_database, scheduleUI, uiOverlay } from '../globals.js';
 import * as util from "../util.js"
 // TODO: document 
 export default class VehiclePopup {
@@ -54,7 +54,7 @@ export default class VehiclePopup {
 		head.innerText = "Not In Service";
 		head.classList.add("nis", "lato-bold")
 
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 
@@ -73,13 +73,12 @@ export default class VehiclePopup {
 		main.id = "mainClickedPopUp"
 
 		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
 		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let block = this.createBlockId(clicked.s_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
+		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 		let delay = this.createDelay(clicked.trip)
-
 		main.append(headsign, title, v_id,block, alerts,delay, updated)
 		this.popup.setDOMContent(main)
 	}
@@ -90,7 +89,7 @@ export default class VehiclePopup {
 		main.id = "mainClickedPopUp"
 
 		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
 
@@ -107,9 +106,9 @@ export default class VehiclePopup {
 		main.id = "mainClickedPopUp"
 
 		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let block = this.createBlockId(clicked.s_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
+		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 
 		main.append(headsign, title, v_id,block, updated)
@@ -172,7 +171,6 @@ export default class VehiclePopup {
 		return s;
 	}
 	createBlockId(agency_id, trip, start_date, real){
-		console.log(agency_id, trip, start_date, real)
 		if(trip.block_id){
 			let s = document.createElement('div');
 			let t = document.createElement("a")
@@ -185,13 +183,13 @@ export default class VehiclePopup {
 
 			t.addEventListener('click', async () => {
 				//let params = {agency: agency, blockId: id, startDate:startDate, stops:stops, routes:routes}
-				scheduleUI.show(agency_id, trip.block_id, start_date, real);
+				uiOverlay.setContent(scheduleUI,"schedule", true)
+				scheduleUI.getBlockContent(agency_id, trip.block_id, start_date, real);
 			});
 			return s;
 		}	
 	}
 	createDelay(trip){
-		console.log(trip)
 		if(trip.delay != null){
 			let s = document.createElement('div');
 			s.innerHTML = util.getTripDelay(trip.delay)
@@ -201,7 +199,6 @@ export default class VehiclePopup {
 		return "";
 	}
 	createLastUpdated(time){
-		console.log(time,"sd")
 		let main = document.createElement("div")
 		main.classList.add("lato-regular")
 
@@ -224,7 +221,6 @@ export default class VehiclePopup {
 
 		text.addEventListener("click", async () => {
 			let alerts = await getRouteAlerts(agency_id, route.id)
-			console.log(alerts)
 		})
 
 		main.append(alert_icon, text)

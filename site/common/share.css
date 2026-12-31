@@ -8,6 +8,9 @@
   --obr-black:#181c1f;
 }
 
+.show{display:block;}
+.hide{display:none;}
+
 .dm-serif {
   font-family: "DM Serif Text", serif;
   font-weight: 400;

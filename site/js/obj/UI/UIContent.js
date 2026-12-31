@@ -3,22 +3,46 @@
  */
 
 // TODO document and clean
-import { uiOverlay } from "../../../globals.js";
-
 export default class UIContent {
     static checkmark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M400-304 240-464l56-56 104 104 264-264 56 56-320 320Z"/></svg>'
 
-    constructor(id) {
+    constructor(id, title = null) {
         this.id = id
-        this.onDisplay = false; /// for checking is something is showing
-        this.content = this.createContent(); // the stuff we see
+
+        // get the main
+        this.main = this.createBaseTemplate();
+
+        // set the title
+        this.content_title = this.main.querySelector(".mapUIContentTitle");
+        if(title) this.content_title.innerHTML = title; 
+
+        // set the content body
+        this.content_body = this.main.querySelector(".mapUIContentBody");
+        this.content_body.append(this.createContentBody());
     }
 
-    createContent(){
-        let main = document.createElement("div")
-        main.classList.add("mapUIContent")
+    createBaseTemplate() {
+        let main = document.createElement("div");
+        main.classList.add("mapUIContentContainer");
         main.id = this.id
-        return main
+
+        let title_element = document.createElement("a");
+        title_element.classList.add("mapUIContentTitle","lato-bold");
+
+        let content_container = document.createElement("div");
+        content_container.classList.add("mapUIContentBody")
+
+        main.append(title_element, content_container);
+        return main;
+    }
+
+    /**
+     * Create a default view of what is to display
+     * @returns DOM element of body
+     */
+    createContentBody(){
+        let body = document.createElement("div")
+        return body
     }
 
     // name title, data we have with current, optons, selctked key
@@ -131,7 +155,7 @@ export default class UIContent {
 
     createLoadingScreen(){
         let main = document.createElement("div")
-        main.classList.add("lato-regular", "loading")
+        main.classList.add("lato-regular", "mapUIloading")
         main.textContent = "loading"
 
         return main;
@@ -174,32 +198,40 @@ export default class UIContent {
         return main
     }
 
+    createTable(...headers) {
+        let table = document.createElement("table");
+
+        // create headers
+        let header = document.createElement("thead");
+        let htr = document.createElement("tr");
+
+        for (const head of headers) {
+            let cell = document.createElement("th");
+            cell.textContent = head;
+            htr.append(cell);
+        }
+        header.append(htr)
+        // create row
+        let body = document.createElement("tbody")
+
+        table.append(header, body);
+        return table;
+    }
+
     /**
-     * get the viable conntet
+     * get content title and body
      */
-    get(){return this.content;}
+    getContent(){return this.main;}
     /**
      * Set the viable conntent
      * @param {HTMLDocument} content 
      */
-    set(content){this.content = content;}
-    show(){
-        uiOverlay.setSize("small")
-        uiOverlay.setContent(this, "")
-        uiOverlay.displayPopout()
-    }
-    close(){
-        uiOverlay.close()
-    }
-    toggle(){
-        if(uiOverlay.isDisplay()) {
-            this.close();
-            if(uiOverlay.getId() != this.id){
-                this.show();
-                return;
-            }
-        } 
-        else this.show()
-    }
+    setContent(content){ this.clearContent(); this.content_body.append(content);}
+    clearContent() {this.content_body.innerHTML = ""}
+    /**
+     * Set the title of the body
+     * @param {String} title header of body
+     */
+    setTitle(title) {this.content_title.innerHTML = title;}
     getId(){return this.id}
 }

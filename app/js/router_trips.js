@@ -16,17 +16,17 @@ router.post("/getInfo", async (req, res)=>{
     let start = "s-"+start_date
     let veh = "v-"+vehicle_id
 
-    let	selectStops = `SELECT DISTINCT
+    let	selectStops = `SELECT
         ts.sequence,
         ts.stop_id,
         ts.arrival_time::integer,
         ts.departure_time::integer,
         ts.stop_headsign,
-        rts.new_arrival_time::bigint,
-        rts.new_departure_time::bigint,
+        rts.new_arrival_time,
+        rts.new_departure_time,
         rts.trip_tag,
-        rts.last_updated::bigint,
-        s.timezone,
+        rts.last_updated,
+        COALESCE(s.timezone, timezone.name) AS timezone,
         s.name,
         ST_X(s.geom) AS lng,
         ST_Y(s.geom) AS lat
@@ -43,6 +43,12 @@ router.post("/getInfo", async (req, res)=>{
     LEFT JOIN stop s 
         ON s.static_feed_id = ts.static_feed_id
         AND s.id = ts.stop_id
+    -- to get timezone
+    LEFT JOIN trip ON trip.static_feed_id = ts.static_feed_id AND trip.id = ts.trip_id
+    LEFT JOIN route r ON r.static_feed_id = trip.static_feed_id AND r.id = trip.route_id
+    LEFT JOIN static_site_agency ssa ON ssa.static_feed_id = r.static_feed_id AND ssa.static_agency_id = r.static_agency_id
+    LEFT JOIN agency ON agency.id = ssa.site_agency_id
+    LEFT JOIN timezone ON timezone.id = agency.timezone_id
 
     WHERE ts.static_feed_id = $3
     AND ts.trip_id = $4

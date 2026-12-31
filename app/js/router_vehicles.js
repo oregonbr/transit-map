@@ -56,7 +56,7 @@ router.get('/screen', async (req, res) => {
     let values = []
     // bbox
     values.push(minLng, minLat, maxLng, maxLat);
-    conditions.push(`(geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
+    conditions.push(`(vp.geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
 
     // optional
     if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
@@ -77,11 +77,14 @@ router.get('/screen', async (req, res) => {
             real_feed_id::integer,
             sf.id::integer AS static_feed_id,
             vehicle_id,
-            bearing,
+            CASE
+                WHEN vp.bearing = -1 AND trip.id IS NOT NULL THEN shape_bearing.bearing
+                ELSE vp.bearing
+            END AS bearing,
             vp.last_updated,
             start_date::text,
-            ST_X(geom) AS lon,
-            ST_Y(geom) AS lat,
+            ST_X(vp.geom) AS lon,
+            ST_Y(vp.geom) AS lat,
             CASE -- build a trip element
                 WHEN vp.trip_id IS NOT NULL THEN
                     jsonb_build_object (
@@ -105,7 +108,8 @@ router.get('/screen', async (req, res) => {
                 ELSE NULL
             END AS route,
         agency.color,
-        agency.color_text
+        agency.color_text,
+        agency.title AS agency_title
         FROM vehicle_position vp
         LEFT JOIN real_feed rf
             ON rf.id = vp.real_feed_id
@@ -121,9 +125,49 @@ router.get('/screen', async (req, res) => {
             ON route_mod.static_feed_id = sf.id
             AND route_mod.route_id = route.id 
         LEFT JOIN static_site_agency ssa
-            ON ssa.static_feed_id = rf.parent_static_id
-            AND ssa.static_agency_id = rf.parent_static_agency_id
+            ON (
+                route.id IS NOT NULL
+                AND ssa.static_feed_id = route.static_feed_id
+                AND ssa.static_agency_id = route.static_agency_id
+            )
+            OR (
+                route.id IS NULL
+                AND ssa.static_feed_id = rf.parent_static_id
+                AND ssa.static_agency_id = rf.parent_static_agency_id
+            )
         LEFT JOIN agency ON ssa.site_agency_id = agency.id
+        LEFT JOIN shape
+            ON shape.static_feed_id = trip.static_feed_id
+            AND shape.id = trip.shape_id
+        LEFT JOIN LATERAL (
+            SELECT
+                DEGREES(
+                    ST_Azimuth(
+                        ST_LineInterpolatePoint(
+                            shape.geom,
+                            GREATEST(0, loc.fraction - loc.offset_fraction)
+                        )::geography,
+                        ST_LineInterpolatePoint(
+                            shape.geom,
+                            LEAST(1, loc.fraction + loc.offset_fraction)
+                        )::geography
+                    )
+                ) AS bearing
+            FROM (
+                SELECT
+                    ST_LineLocatePoint(
+                        shape.geom,
+                        vp.geom
+                    ) AS fraction,
+                    15.0 / NULLIF(
+                        ST_Length(shape.geom::geography),
+                        0
+                    ) AS offset_fraction
+            ) loc
+            WHERE shape.geom IS NOT NULL
+                AND vp.bearing = -1
+                AND trip.id IS NOT NULL
+        ) shape_bearing ON TRUE
         WHERE (${conditions.join(" AND ")})
         ${or}
     `;

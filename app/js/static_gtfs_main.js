@@ -156,16 +156,17 @@ async function upsertParseGTFSFeed(
         await updateRoutes(feed_id, post, route_agency_map, main_agency_id)
         await updateStops(feed_id, post)
         await updateCalendar(feed_id, post, seconds)
-        await updateShapes(feed_id, post, shape_route_map, route_agency_map)
-        await updateTrips(feed_id, post, seconds, shape_route_map, route_agency_map)
+        let shapes_map = new Set();
+        await updateShapes(feed_id, post, shape_route_map, route_agency_map, shapes_map)
+        await updateTrips(feed_id, post, seconds, shape_route_map, route_agency_map, shapes_map)
         await updateTripStops(feed_id, post)
 
         let setUpdated = `UPDATE static_feed
         SET last_updated = ${seconds} 
         WHERE id = ${feed_id}`
 
+        await updateServiceIds(post, feed_id);
         await post.query(setUpdated)
-
         await post.query("COMMIT")
     } catch(e) {
         console.error(e)
@@ -274,24 +275,25 @@ async function updateCalendar(feed_id, pg, seconds){
     }
 
     if(calendar){
-        if(!calendarValues.length) {return}
-        let calendarSQL = `INSERT INTO calendar
-            (static_feed_id, service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date)
-            VALUES ${db.pgPlaceholder(calendarValues.length, calendarValues[0].length)} 
-            ON CONFLICT (static_feed_id, service_id)
-            DO UPDATE SET
-                monday = EXCLUDED.monday,
-                tuesday = EXCLUDED.tuesday,
-                wednesday = EXCLUDED.wednesday,
-                thursday = EXCLUDED.thursday,
-                friday = EXCLUDED.friday,
-                saturday = EXCLUDED.saturday,
-                sunday = EXCLUDED.sunday,
-                start_date = EXCLUDED.start_date,
-                end_date = EXCLUDED.end_date
-                `
-                
-        await pg.query(calendarSQL, calendarValues.flat())
+        if(calendarValues.length) {
+            let calendarSQL = `INSERT INTO calendar
+                (static_feed_id, service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date)
+                VALUES ${db.pgPlaceholder(calendarValues.length, calendarValues[0].length)} 
+                ON CONFLICT (static_feed_id, service_id)
+                DO UPDATE SET
+                    monday = EXCLUDED.monday,
+                    tuesday = EXCLUDED.tuesday,
+                    wednesday = EXCLUDED.wednesday,
+                    thursday = EXCLUDED.thursday,
+                    friday = EXCLUDED.friday,
+                    saturday = EXCLUDED.saturday,
+                    sunday = EXCLUDED.sunday,
+                    start_date = EXCLUDED.start_date,
+                    end_date = EXCLUDED.end_date
+                    `
+                    
+            await pg.query(calendarSQL, calendarValues.flat())
+        }
     }
     
 
@@ -316,10 +318,10 @@ async function updateCalendar(feed_id, pg, seconds){
  * @param {pg} clients pg pool
  * @param {int} seconds time of latest updated
  */
-async function updateTrips(feed_id, clients, seconds, shape_route_map, route_agency_map) {
+async function updateTrips(feed_id, clients, seconds, shape_route_map, route_agency_map, shapes_map) {
     // get csv
     let trips = await com.getGTFSFile(feed_id, "trips.txt")
-    let tripsValues = dp.parseTrips(feed_id, trips, seconds,shape_route_map, route_agency_map);
+    let tripsValues = dp.parseTrips(feed_id, trips, seconds,shape_route_map, route_agency_map, shapes_map);
     const CHUNK_SIZE = 1000;
 
     for (let i = 0; i < tripsValues.length; i += CHUNK_SIZE) {
@@ -435,10 +437,10 @@ async function updateStops(feed_id, clientp) {
  * @param {integer} agency_id id
  * @param {postgres} clientp postgres client
  */
-async function updateShapes(feed_id, clientp, shape_route_map, route_agency_map){
+async function updateShapes(feed_id, clientp, shape_route_map, route_agency_map, shapes_map){
     let shapes = await com.getGTFSFile(feed_id, "shapes.txt");
 
-    let [shapesData, shapesValues] = dp.parseShapes(feed_id, shapes, shape_route_map, route_agency_map);
+    let [shapesData, shapesValues] = dp.parseShapes(feed_id, shapes, shape_route_map, route_agency_map, shapes_map);
 
     if(!shapesData.length) {return}
     const shapessql = `
@@ -471,6 +473,42 @@ async function clearAllTables(feed_id, clientp){
     await clientp.query(`DELETE FROM route WHERE static_feed_id = $1`, [feed_id]);
     await clientp.query(`DELETE FROM stops WHERE static_feed_id = $1`, [feed_id]);
     await clientp.query(`DELETE FROM shapes WHERE static_feed_id = $1;`, [feed_id]);
+}
+
+async function updateServiceIds(client, static_feed_id) {
+    let {timezone} = (await client.query("SELECT timezone.name AS timezone FROM static_agency JOIN timezone ON timezone.id = static_agency.timezone_id WHERE static_agency.static_feed_id = $1", [static_feed_id])).rows[0]
+    console.log(timezone);
+    let today = com.getRegionDate(timezone, 0);
+    let tomorrow = com.getRegionDate(timezone, 1);
+    let pasadoManana = com.getRegionDate(timezone, 2);
+    let todayday = com.getRegionWeekday(timezone, 0);
+    let tomorrowDay = com.getRegionWeekday(timezone, 1);
+    let pasadoMananaDay = com.getRegionWeekday(timezone, 2);
+
+    let sendServiceIds = []
+    let todaySId = await com.getDBServiceIds(client,static_feed_id, today, todayday);
+    for(let todayRow of todaySId){
+        sendServiceIds.push([static_feed_id, 0, todayRow.id, today])
+    }
+
+    let tomorrowSId = await com.getDBServiceIds(client,static_feed_id, tomorrow, tomorrowDay);
+    for(let tomRow of tomorrowSId){
+        sendServiceIds.push([static_feed_id, 1, tomRow.id, tomorrow])
+    }
+    let twodaySId = await com.getDBServiceIds(client,static_feed_id, pasadoManana, pasadoMananaDay);
+    //console.log(twodaySId)
+    for(let twoRow of twodaySId){
+        sendServiceIds.push([static_feed_id, 2, twoRow.id, pasadoManana])
+    }
+    if(!sendServiceIds.length) return;
+
+    let deleteSQL = `DELETE FROM upcomming_service WHERE static_feed_id = $1`; 
+    let mysqlToday = `INSERT INTO upcomming_service (static_feed_id, days_from_today, service_id, day) VALUES ${db.pgPlaceholder(sendServiceIds.length, sendServiceIds[0].length)}`
+
+    if(sendServiceIds.length){
+        await client.query(deleteSQL, [static_feed_id]);
+        await client.query(mysqlToday, sendServiceIds.flat())
+    }
 }
 
 // ------------------- get agines from the text ------------------------
@@ -617,5 +655,4 @@ module.exports = {
     getAgencyFeedAttachment,
     getStaticFeedAttachments,
     getAgencyNoFeedAttachments,
-    getStaticAgenciesFromFeed
 }

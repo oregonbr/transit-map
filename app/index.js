@@ -58,7 +58,7 @@ app.use("/css", express.static(path.join(__dirname, "pages/public/css")));
 app.use("/js", express.static(path.join(__dirname, "pages/public/js")));
 
 const ADMIN_USER = process.env.ADMIN_USER;
-const ADMIN_PASS = "";
+const ADMIN_PASS = process.env.ADMIN_PASS;
 
 app.post('/ad-login', async (req, res) => {
   	const { username, password } = req.body;
@@ -76,7 +76,7 @@ app.use("/trips", require("./js/router_trips.js"));
 app.use("/be", isAuthen, require("./js/router_backend.js"));
 
 app.get("/test", async (req, res)=>{
-	await real.upsertAlerts();
+	await static.upsertGTFSFeed(10);
 	//await ma.updateAllUpcommingSIDs()
 	res.json({"sd": "ds"})
 })
@@ -113,136 +113,6 @@ app.post("/shape", async (req, res) => {
 	res.json(JSON.parse(result.rows[0].geojson))
 })
 
-// get vehicles in bounding box
-// will not return geojson!
-// app.get('/vehicles', async (req, res)=>{
-	
-// 	const [minLng, minLat, maxLng, maxLat ] = req.query.bbox.split(",");
-// 	const {onScreen, selected, stale_time} = req.query;
-// 	//console.log(req.query)
-
-// 	let or = '';
-// 	let conditions = []
-// 	let values = []
-// 	// bbox
-// 	values.push(minLng, minLat, maxLng, maxLat);
-// 	conditions.push(`(geom && ST_MakeEnvelope($1, $2, $3, $4, 4326))`);
-
-// 	// optional
-// 	if(onScreen){conditions.push(`rf.display_type IN (${onScreen})`)} 
-// 	if(stale_time){values.push(Number(stale_time)*60);
-// 		conditions.push(`vp.timestamp >= NOW() - ($${values.length} * INTERVAL '1 second')`);}
-
-// 	if(selected){
-// 		let d = selected.split('-');
-// 		let real_feed_id = Number(d[0]);
-// 		let vehicle_id = d[1];
-// 		values.push(real_feed_id, vehicle_id)
-// 		or = `OR (real_feed_id = $${values.length -1}::integer AND vehicle_id = $${values.length}::text)`
-
-// 	}
-
-//     const query = `
-// 		SELECT
-// 			real_feed_id,
-// 			vehicle_id,
-// 			trip_id,
-// 			route_id,
-// 			bearing,
-// 			timestamp,
-// 			start_date,
-// 			ST_X(geom) AS lon,
-// 			ST_Y(geom) AS lat
-// 		FROM vehicle_position vp
-// 		LEFT JOIN real_feed rf
-// 			ON rf.id = vp.real_feed_id
-// 		WHERE (${conditions.join(" AND ")})
-// 		${or}
-//     `;
-// 	//console.log(query)
-// 	let postgre;
-// 	let result
-// 	try{
-// 		result = await db.pgPool().query(query, values);
-		
-// 	}
-// 	catch(e){
-// 		console.error(e, query);
-// 		return res.status(500).send('Tile error');
-// 	}
-// 	finally{
-// 		if(postgre) postgre.release();
-// 	}
-
-// 	// FINAL JSON	
-// 	let returnJson = {
-// 		vehicles: result.rows
-// 	}
-
-// 	// if data was recieved
-// 	if (!result) {return res.json(returnJson)};
-
-// 	// get trip_ids
-// 	let trips_set = new Set()
-// 	for(const row of result.rows){
-// 		if(row.trip_id != null){
-// 			let o = row.real_feed_id+ "*" +row.trip_id
-// 			trips_set.add(o);
-// 		}
-// 	}
-// 	// get trip data
-// 	if(trips_set.size){
-// 		let pairs = []
-// 		for(const key of trips_set){
-// 			const [real_feed_id, trip_id] = key.split("*");
-//   			pairs.push([Number(real_feed_id), trip_id]);
-// 		}
-
-// 		const placeholders = pairs.map(() => "(?, ?)").join(",");
-// 		const values = pairs.flat();
-// 		let mysql;
-// 		try{
-// 			// const [tripRows] = await db.getMySql().query(`
-// 			// SELECT 
-// 			// 	t.static_feed_id,
-// 			// 	t.trip_id, 
-// 			// 	t.route_id, 
-// 			// 	t.block_id,
-// 			// 	t.shape_id,
-// 			// 	t.headsign,
-// 			// 	t.start_time,
-// 			// 	t.end_time,
-// 			// 	r.short_name, 
-// 			// 	r.long_name,
-// 			// 	r.type,
-// 			// 	r.color,
-// 			// 	r.color_text,
-// 			// 	EXISTS (
-// 			// 		SELECT 1
-// 			// 		FROM alerts_informed ai
-// 			// 		WHERE rf.parent_static_id = t.static_feed_id
-// 			// 		AND ai.route_id = t.route_id
-// 			// 	) AS has_alert
-
-// 			// FROM trips t
-// 			// JOIN routes r
-// 			// 	ON t.static_feed_id = r.static_feed_id
-// 			// 	AND t.route_id = r.route_id
-// 			// JOIN real_feeds rf
-// 			// 	ON rf.parent_static_id = t.static_feed_id
-
-// 			// WHERE (rf.id, t.trip_id) IN (${placeholders})
-// 			// ORDER BY t.trip_id;
-// 			// `, values);
-// 			// returnJson.trips = tripRows
-// 		}
-// 		catch(e){
-// 			console.error("Mysql vehicle trips fetch \n" ,e)
-// 		}
-// 	}
-//     res.json(returnJson);
-// })
-
 
 // get arrival at a stop
 app.post("/getStopArrivals", async(req, res)=>{
@@ -261,8 +131,8 @@ app.post("/getStopArrivals", async(req, res)=>{
 			t.service_id,
 			st.arrival,
 			st.departure
-		FROM trip_stops st
-		JOIN trips t
+		FROM trip_stop st
+		JOIN trip t
 		ON st.agency_id = t.agency_id
 		AND st.trip_id = t.trip_id
 		JOIN service_ids si
@@ -271,10 +141,10 @@ app.post("/getStopArrivals", async(req, res)=>{
 		JOIN upcomming_service_ids up
 		ON up.agency_id = t.agency_id
 		AND up.service_id = t.service_id
-		WHERE st.agency_id = ?
-		AND st.feed_index = ?
-		AND st.stop_id = ?
-		AND si.last_updated >= ?
+		WHERE st.agency_id = $1
+		AND st.feed_index = $2
+		AND st.stop_id = $3
+		AND si.last_updated >= $4
 		AND (
 			(up.days_from_today = 0 AND st.departure >= 0)
 			OR
@@ -790,142 +660,124 @@ app.post("/route/alerts", async (req, res) => {
 
 	res.json(result)
 })
-app.post("/getBlockInfo", async(req, res) => {
+
+// get block schedule data
+app.post("/block/schedule", async (req, res) => {
 	const {static_feed_id, block_id, start_date} = req.body
-	console.log(req.body)
-	let mysql;
-	let data;
-	let query;
-	let d;
-	let trip_id_list = []
-	
-	let tripTimesQuery = `
-			SELECT * FROM trip_stops ts
-			JOIN stops s
-				ON s.static_feed_id = ts.static_feed_id
-				AND s.stop_id = ts.stop_id
-			LEFT JOIN trips t
-				ON t.static_feed_id = ts.static_feed_id 
-				AND t.trip_id = ts.trip_id
-			WHERE ts.static_feed_id = ?
-				AND ts.trip_id IN (?)
-			
-			ORDER BY ts.arrival, ts.sequence `		
 
-	// if we have a start_date
-	if(start_date != null){
-		console.log("s")
-		// get the say at this start date
-		const weekday = com.getYMDtoDayName(start_date);
-		query = `
-		SELECT 
-			t.trip_id,
-			r.short_name,
-			COALESCE(t.headsign, r.long_name) AS headsign,
-			r.color,
-			r.color_text,
-			t.start_time,
-			t.end_time,
-			COUNT(ts.sequence) AS stop_count
+	let pg;
+	let trip_ids = [];
+	let times_holder = {}
+	let weekday = (start_date) ? com.getYMDtoDayName(start_date) : "monday";
+	let search_start_date = start_date ?? -1
 
-		FROM trips t
-		JOIN routes r
-			ON r.static_feed_id = t.static_feed_id
-			AND r.route_id = t.route_id
-		LEFT JOIN trip_stops ts
-			ON ts.static_feed_id = ${static_feed_id}
-			AND ts.trip_id = t.trip_id
-		JOIN (
-			SELECT DISTINCT s.service_id
-			FROM (
-				SELECT c.service_id
-				FROM calendar c
-				WHERE c.static_feed_id = ${static_feed_id}
-				AND c.start <= ${start_date}
-				AND c.end >= ${start_date}
-				AND c.${weekday} = 1
-
-				UNION
-
-				SELECT cd.service_id
-				FROM calendar_dates cd
-				WHERE cd.static_feed_id = ${static_feed_id}
-				AND cd.date = ${start_date}
+	// if there is a start date, we calculate for that day, else grab from upcomming
+	let block_trips_query = `
+	WITH valid_service AS (
+		SELECT us.service_id AS ID
+			FROM upcomming_service us
+			WHERE $2::integer = -1 AND us.days_from_today = 0 AND us.static_feed_id = $1
+		UNION ALL
+		SELECT DISTINCT service.id
+		FROM (
+			SELECT c.service_id AS id
+			FROM calendar c
+			WHERE $2::integer != -1
+				AND c.static_feed_id = $1
+				AND c.start_date <= $2
+				AND c.end_date >= $2
+				AND c.${weekday} = true
+			UNION
+			SELECT cd.service_id AS id
+			FROM calendar_date cd
+			WHERE $2::integer != -1
+				AND cd.static_feed_id = $1
+				AND cd.date = $2
 				AND cd.exception_type = 1
-			) s
-			LEFT JOIN calendar_dates cd2
-				ON cd2.service_id = s.service_id
-				AND cd2.static_feed_id = ${static_feed_id}
-				AND cd2.date = ${start_date}
-				AND cd2.exception_type = 2
-			WHERE cd2.service_id IS NULL
-		) valid_si
-		ON t.service_id = valid_si.service_id
-
-		WHERE t.static_feed_id = ${static_feed_id}
-			AND t.block_id = ?
-		#	AND t.last_updated = asf.last_updated
-		GROUP BY t.trip_id
-		ORDER BY t.start_time
-		`
-	}
-	else{
-		query = `SELECT 
-				t.trip_id,
-				r.short_name,
-				COALESCE(t.headsign, r.long_name) AS headsign,
-				r.color,
-				r.color_text,
-				t.start_time,
-				t.end_time,
-				COUNT(ts.sequence) AS stop_count
-		
-			FROM trips t 
-			
-			JOIN routes r
-				ON r.static_feed_id = t.static_feed_id
-				AND r.route_id = t.route_id
-			LEFT JOIN trip_stops ts
-				ON ts.static_feed_id = ${static_feed_id}
-				AND ts.trip_id = t.trip_id	
-
-			JOIN upcomming_service_ids up
-				ON up.static_feed_id = t.static_feed_id
-				AND up.service_id = t.service_id
-
-			JOIN static_feeds asf
-				ON asf.id = t.static_feed_id
-
-			WHERE t.static_feed_id = ${static_feed_id} 
-				AND t.block_id = ?
-				# AND t.last_updated = asf.last_updated
-				AND up.days_from_today = 0
-			GROUP BY t.trip_id
-			ORDER BY up.days_from_today, t.start_time
-			`
-	}	
+		) service
+		LEFT JOIN calendar_date cd2
+			ON cd2.static_feed_id = $1
+			AND cd2.service_id = service.id
+			AND cd2.date = $2
+			AND cd2.exception_type = 2
+		WHERE cd2.service_id IS NULL
+	)
+	SELECT 
+		t.id,
+		r.short_name,
+		COALESCE(t.headsign, r.long_name) AS headsign,
+		r.color,
+		r.color_text,
+		t.start_time,
+		t.end_time,
+		COUNT(ts.sequence) AS stop_count
+	FROM trip t
+	JOIN route r ON r.static_feed_id = t.static_feed_id AND r.id = t.route_id
+	LEFT JOIN trip_stop ts ON ts.static_feed_id = $1 AND ts.trip_id = t.id
+	JOIN valid_service ON t.service_id = valid_service.id
+	WHERE t.static_feed_id = $1 AND t.block_id = $3
+	GROUP BY t.id,r.short_name,t.headsign,r.long_name,r.color,r.color_text,t.start_time,t.end_time
+	ORDER BY t.start_time
+	`
 	
-	try{
-		mysql = await db.getClient("s");
-
-		[data] = await mysql.query(query, [block_id])
-		console.log(data)
-		//get the trip_ids
-		for(let row of data){
-			trip_id_list.push(row.trip_id);
-			console.log(row.trip_id)
+	try {
+		let pg = await db.pgPool().connect();
+		let data = (await pg.query(block_trips_query, [static_feed_id, search_start_date, block_id])).rows;
+		// get the ids and add to the map for stop sorting
+		for (const row of data){
+			let trip_id = row.id;
+			trip_ids.push(trip_id);
+			times_holder[trip_id] = [];
 		}
 
-		// get trips times
-		[d] = await mysql.query(tripTimesQuery, [static_feed_id, trip_id_list])
+		// if no data return error
+		if(!trip_ids.length) {
+			res.status(200).json(data)
+			return;
+		}
+
+		let trip_times_query = `
+			SELECT 
+				ts.*,
+				ST_X(s.geom) AS stop_lng,
+				ST_Y(s.geom) AS stop_lat,
+				s.id AS stop_id,
+				s.name AS stop_name,
+				COALESCE(s.timezone, timezone.name) AS stop_timezone
+			FROM trip_stop ts
+			LEFT JOIN stop s
+				ON s.static_feed_id = ts.static_feed_id
+				AND s.id = ts.stop_id
+			LEFT JOIN trip ON trip.static_feed_id = ts.static_feed_id AND trip.id = ts.trip_id
+			LEFT JOIN route r ON r.static_feed_id = trip.static_feed_id AND r.id = trip.route_id
+			LEFT JOIN static_site_agency ssa
+				ON ssa.static_feed_id = r.static_feed_id
+				AND ssa.static_agency_id = r.static_agency_id
+			LEFT JOIN agency ON agency.id = ssa.site_agency_id
+			LEFT JOIN timezone ON timezone.id = agency.timezone_id
+			WHERE ts.static_feed_id = $1
+				AND ts.trip_id IN ${db.pgPlaceholder(1, trip_ids.length, 2)}
+			
+			ORDER BY ts.sequence, ts.arrival_time`
+		let times_data = (await pg.query(trip_times_query, [static_feed_id, trip_ids].flat())).rows;
+		// find the places for the times
+		for(const stop of times_data) {
+			times_holder[stop.trip_id].push(stop);
+		}
+
+		// attach the trip tot heir set of stops
+		for (const trip of data) {
+			trip.stops = times_holder[trip.id];
+		}
+
+		res.status(200).json(data);
+	} catch (e) {
+		console.error(e);
+		res.status(500).json({status: "error", message: `There was an error in block: ${block_id} fetching`})
+	} finally {
+		if (pg) pg.release();
 	}
-	catch(e){
-		console.error("Block getting error\n", e)
-	}
-	finally{
-		if(mysql) mysql.release()
-	}
-	res.json([data, d]);
+	
 })
 
 app.listen(3000, () => console.log("listening on port 3000"))

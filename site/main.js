@@ -1,9 +1,9 @@
 import { map, settingsData, G , agency_database,transitVehicleLayer, passengerVehicleLayer, updateZooms, maplibregl, visableAgencies, stopInfoController} from './js/globals.js';
 import { placeVehicleMarkers } from "./js/markers.js"
 import { setStartRegion } from './js/util.js';
-import AlertsButton from "./js/obj/UI/Button/AlertsButton.js"
-import LocationButton from "./js/obj/UI/Button/LocationButton.js"
-import SettingButton from "./js/obj/UI/Button/SettingButton.js"
+import AlertsButton from "./js/obj/UI/ButtonAlerts.js"
+import LocationButton from "./js/obj/UI/ButtonLocation.js"
+import SettingButton from "./js/obj/UI/ButtonSetting.js"
 
 map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true},trackUserLocation: true}));
 map.addControl(new AlertsButton(), 'top-right');
@@ -85,7 +85,6 @@ map.on('load', async () => {
 
     //setup database
     await agency_database.initialize()
-    console.log(agency_database.getAllData())
 
     // clickable stops
     map.addSource('stops', {
@@ -222,7 +221,7 @@ map.on('load', async () => {
         const agency_id = e.features[0].properties.agency_id
         const stop_id = e.features[0].properties.stop_id
 
-        console.log(e.features[0]);
+        //console.log(e.features[0]);
 
         const coordinates = e.features[0].geometry.coordinates.slice();
 
@@ -242,7 +241,7 @@ map.on('load', async () => {
 
         // get info
         let stopsInfo = await getTransitStopInfo(agency_id, stop_id)
-        console.log(stopsInfo)
+        //console.log(stopsInfo)
     });
     
 
@@ -317,7 +316,6 @@ async function getVehicles(timed = false){
 	if(passenger) displays.push("'passenger'")
 	params.set("onScreen", displays.join(','))
 	if(G.clickedVehicle) params.set("selected", G.clickedVehicle.getSelected())
-		console.log(settingsData.hide_stale)
 	if(!settingsData.hide_stale){
 		params.set("stale_time", settingsData.stale_time_sec)
 	}

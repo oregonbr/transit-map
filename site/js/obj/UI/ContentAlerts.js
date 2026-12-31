@@ -1,9 +1,11 @@
 import UIContent from "./UIContent.js";
-import { uiOverlay, visableAgencies , alertsDatabase, agency_database} from "../../../globals.js";
+import { visableAgencies , alertsDatabase, agency_database} from "../../globals.js";
+
+// TO DO REDO
 
 export default class AlertsContent extends UIContent {
-    constructor(id) {
-        super(id)
+    constructor(id, title = null) {
+        super(id, title)
         this.alerts_list_id = "mapUIAlertList"
         this.alerts_list = null;
         this.header_list = null;
@@ -11,9 +13,10 @@ export default class AlertsContent extends UIContent {
         this.selected_agency = null
     }
     
-    initialize() {
-        let display = document.getElementById(this.id)
-        console.log(display)
+    createContentBody() {
+        let display = document.createElement("div");
+        display.classList.add("mapUIContent")
+        display.id = this.id
 
         let header_list = document.createElement('div')
         header_list.classList.add("mapUIalertsAgencyTab", "no-scrollbar", 'hide')
@@ -22,13 +25,13 @@ export default class AlertsContent extends UIContent {
         let alerts_container = document.createElement('div')
         alerts_container.classList.add("mapUIalertsList")
         this.alerts_list = alerts_container;
-        //alerts_container.id = this.alerts_list_id;
-
         display.append(header_list, alerts_container)
+
+        return display
     }
 
     updateContent() {
-        if(!this.alerts_list){this.initialize()}
+        //if(!this.alerts_list){this.initialize()}
 
         //let data = alertsDatabase.getAlerts()
         let visable = visableAgencies.getIsOnDisplay()
@@ -82,7 +85,7 @@ export default class AlertsContent extends UIContent {
             p.push(y)
         }
 
-        this.header_list.replaceChildren(...p)
+        if(this.header_list) this.header_list.replaceChildren(...p)
         //remove not here
         // for(let r of agency_icons){
         //     let o = r.id.split("-");
@@ -225,14 +228,9 @@ export default class AlertsContent extends UIContent {
     }
 
     hideHeader(){
-        this.header_list.style.display = 'none'
+        if(this.header_list) this.header_list.style.display = 'none'
     }
     showHeader(){
-        this.header_list.style.display = ''
-    }
-    show(){
-        uiOverlay.setSize("medium")
-        uiOverlay.setContent(this, "Service Alerts", this.id)
-        uiOverlay.displayPopout()
+        if(this.header_list) this.header_list.style.display = ''
     }
 }

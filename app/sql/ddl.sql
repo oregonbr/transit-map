@@ -1,3 +1,5 @@
+-- By Levi Interian Uc
+
 BEGIN;
 
 CREATE EXTENSION postgis;
@@ -244,8 +246,7 @@ CREATE TABLE trip (
 
 CREATE INDEX trip_idx ON trip(static_feed_id, service_id, route_id);
 CREATE INDEX trip_idx2 ON trip(static_feed_id, route_id);
-CREATE INDEX trip_idx3 ON trip(static_feed_id, block_id);
-CREATE INDEX trip_idx4 ON trip(static_feed_id, service_id, block_id);
+CREATE INDEX trip_block_search ON trip(static_feed_id, block_id, service_id);
 
 CREATE TABLE trip_stop (
     static_feed_id BIGINT,

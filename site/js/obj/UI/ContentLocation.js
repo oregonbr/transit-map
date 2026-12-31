@@ -1,22 +1,22 @@
 import UIContent from "./UIContent.js";
-import { uiOverlay } from "../../../globals.js";
-import { map } from "../../../globals.js";
+import { uiOverlay } from "../../globals.js";
+import { map } from "../../globals.js";
 
 export default class LocationContent extends UIContent {
-    constructor(id) {
-        super(id)
+    constructor(id, title = null) {
+        super(id, title);
         this.data = {
             state :null,
             city: null,
             region: null,
             other: null,
         }
-        this.id = "location_content"
+
+        this.drop; // drop down
     }
 
-    createContent(){
+    createContentBody(){
         let main = document.createElement("div");
-        main.classList.add("mapUIContent")
 
         // create selectable tabs, not confused with tag
         let tagContainer = this.createTabContainer()
@@ -82,12 +82,5 @@ export default class LocationContent extends UIContent {
             this.drop.append(ele);
         }
 
-    }
-
-
-    show(){
-        uiOverlay.setSize("small")
-        uiOverlay.setContent(this, "Jump To...", this.id)
-        uiOverlay.displayPopout()
     }
 }

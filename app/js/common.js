@@ -196,9 +196,10 @@ async function getProto(link){
 	if (!response.ok) {
 		// if intetnal error or timeout or busy
 		let stat = response.status;
-		if(stat == 500 || stat == 522 || stat == 503) {
+		if(stat == 500 || stat == 522 || stat == 503 || stat == 404) {
+			console.error(`${response.url} Status ${response.status}`)
 			return null;
-		}
+		} 
 		throw new Error(`${response.url}: ${response.status} ${response.statusText}\n`);
 	}
 	const buffer = await response.arrayBuffer();
@@ -414,6 +415,31 @@ async function getTimzoneMap(client) {
 	return out;
 }
 
+// get services ids of agency
+async function getDBServiceIds(client, static_feed_id, day, weekday){
+	let datesSQL = 
+	`SELECT DISTINCT service.id
+	FROM (
+		-- select service ids for this day
+		SELECT 
+			c.service_id AS id
+		FROM calendar c
+		WHERE c.static_feed_id = $1 AND c.start_date <= $2 AND c.end_date >= $2 AND c.${weekday} = true
+		UNION
+		SELECT 
+			cd.service_id AS id
+		FROM calendar_date cd WHERE cd.static_feed_id = $1 AND cd.date = $2 AND cd.exception_type = 1
+	) service
+	LEFT JOIN calendar_date cd2
+		ON cd2.static_feed_id = $1 AND cd2.service_id = service.id
+		AND cd2.date = $2 AND cd2.exception_type = 2 WHERE cd2.service_id IS NULL
+	`
+
+	let service_ids = (await client.query(datesSQL, [static_feed_id, day])).rows;
+
+	return service_ids
+}
+
 // ================ SORT NORMAL==================
 function merge(leftArr, rightArr){
 	let out = []
@@ -515,5 +541,6 @@ module.exports = {
 	mergeSortIn,
 	mergeSort,
 	getSwiftProto,
-	getTimzoneMap
+	getTimzoneMap,
+	getDBServiceIds
 }

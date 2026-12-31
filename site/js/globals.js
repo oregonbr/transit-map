@@ -19,10 +19,12 @@ import StopLayer from './obj/StopLayer.js';
 import StopInfoLayer from './obj/StopInfoLayer.js';
 import LayerToggleController from './obj/LayerToggleController.js'
 
-import MapOverlay from './obj/UI/MapOverlay.js';
-import SettingContent from "./obj/UI/Content/SettingContent.js"
-import LocationContent from './obj/UI/Content/LocationContent.js'
-import AlertsContent from './obj/UI/Content/AlertsContent.js';
+import UIMapOverlay from './obj/UI/UIMapOverlay.js';
+import SettingContent from "./obj/UI/ContentSetting.js"
+import UIContent from "./obj/UI/UIContent.js";
+import ScheduleContent from "./obj/UI/ContentSchedule.js"
+import LocationContent from './obj/UI/ContentLocation.js'
+import AlertsContent from './obj/UI/ContentAlerts.js';
 
 // local consts
 const MAX_ZOOM_AGENCIES = 10;
@@ -70,10 +72,10 @@ export const G = {
 
 
 
-export const uiOverlay = new MapOverlay();
-export const settingsUI = new SettingContent("settings_content");
-//export const scheduleUI = new ScheduleContent("schedule_content");
-export const locationUI = new LocationContent("location_content");
+export const uiOverlay = new UIMapOverlay();
+export const settingsUI = new SettingContent("settings_content", "Settings");
+export const scheduleUI = new ScheduleContent("schedule_content");
+export const locationUI = new LocationContent("location_content", "Teleport");
 export const alertsUI = new AlertsContent("alerts_content");
 
 
