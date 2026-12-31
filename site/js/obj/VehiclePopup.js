@@ -54,7 +54,7 @@ export default class VehiclePopup {
 		head.innerText = "Not In Service";
 		head.classList.add("nis", "lato-bold")
 
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
 
@@ -73,7 +73,7 @@ export default class VehiclePopup {
 		main.id = "mainClickedPopUp"
 
 		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
@@ -89,7 +89,7 @@ export default class VehiclePopup {
 		main.id = "mainClickedPopUp"
 
 		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
 
@@ -106,7 +106,7 @@ export default class VehiclePopup {
 		main.id = "mainClickedPopUp"
 
 		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(agency_database.getTitle(agency_database.getAgencyIdFromRealId(clicked.real_feed_id)))
+		let title = this.createAgencyTitle(clicked.agency_title)
 		let v_id = this.createVehicleId(clicked.vehicle_id)
 		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
 		let updated = this.createLastUpdated(clicked.last_updated)
