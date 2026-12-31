@@ -43,7 +43,6 @@ export default class StopInfoLayer {
 		time.classList.add('lato-bold')
 		if (HAS_REAL){
 			time.classList.add('textRTTime')
-			console.log(row.new_arrival_time != null)
 			if(row.new_arrival_time != null){
 				let timeSec = row.new_arrival_time;
 				time.innerText = getEpochToFormat(timeSec, timezone)

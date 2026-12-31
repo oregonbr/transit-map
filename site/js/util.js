@@ -226,17 +226,13 @@ export function getYMDToEpoch(date, timezone){
 
 	const m = year + '-'+ month + "-" + day
 	const ms = getTimzoneMidnight(timezone, m)
-	console.log(year, month, day, timezone, m, ms)
 	return ms;
 }
 
 export function getTimzoneMidnight(timezone, date = null){
 	// Start with UTC midnight of the same calendar date
-	//console.log(`getTimezoneMidnight(${timezone}, ${date})`, getRegionDate(timezone))
 	date = (date) ? date : getRegionDate(timezone)
-	//console.log(date + 'T00:00:00Z')
 	const now = new Date(date + 'T00:00:00Z')
-    //const utcGuess = new Date(dateStr + 'T00:00:00Z');
 
     const offsetPart = new Intl.DateTimeFormat('en-US', {
         timeZone: timezone,
@@ -300,7 +296,6 @@ export async function setStartRegion(map){
  */
 export function getEpochToFormat(epoch, timezone){
 	const date = new Date(epoch * 1000);
-	console.log(date,epoch, timezone)
 	const formattedTime = date.toLocaleString('en-US', {
 		timeZone: timezone,
 		hour: '2-digit',

@@ -17,27 +17,12 @@ export default class SelectedVehicle {
 		Object.assign(this, details)
 		this.onTrip = (this.trip != null); 	// if there isn't a trip
 		this.hasRoute = (this.route != null);
-
-		// set up if there is a trip
-		if(this.onTrip){
-			// adds/clears stops and list may need to change name
-			//this.resetTripDetails();
-
-			// get start date time if available in seconds
-			let timezone = agency_database.getTimezone(agency_database.getAgencyIdFromRealId(this.real_feed_id))
-			this.trip.daySeconds = (this.start_date) ? util.getYMDToEpoch(this.start_date, timezone): util.getTimzoneMidnight(timezone)
-		
-		}
-
-		//console.log(this)
-		
 		this.initialize()
 	}
 
 	async initialize() {
 		if(this.onTrip) {
 			// for loading 
-            console.log(vehiclePopup)
 			vehiclePopup.createIS_loading(this)
 			vehiclePopup.setLngLat([this.lon, this.lat])
 			vehiclePopup.openPopup();
@@ -52,7 +37,7 @@ export default class SelectedVehicle {
 			col.push(util.fetchPostBackend("/trips/getInfo", {static_feed_id, trip_id, start_date, vehicle_id}))
 			col.push(util.fetchPostBackend("/shape",{static_feed_id, shape_id}))
 			let [trip_content, shape] = await Promise.all(col)
-			console.log(trip_content)
+			console.log(trip_content, shape)
 			this.trip_content = trip_content;
 
 			// parse from list
@@ -60,7 +45,7 @@ export default class SelectedVehicle {
 			this.trip.seq_headsign = null;
 
 			// set up current delays
-			[this.trip.delay, this.trip.seq_headsign] = this.parseList(this.trip_content, this.trip.daySeconds);
+			[this.trip.delay, this.trip.seq_headsign] = this.parseList(this.trip_content, this.start_date);
 			// map stops
 			stopLayer.mapStops(this.trip_content)
 			routeLayer.mapRoute(shape)
@@ -116,7 +101,7 @@ export default class SelectedVehicle {
 					this.trip.delay;
 					this.trip.seq_headsign;
 					// set up current delays
-					[this.trip.delay, this.trip.seq_headsign] = this.parseList(this.trip_content, this.trip.daySeconds);
+					[this.trip.delay, this.trip.seq_headsign] = this.parseList(this.trip_content, this.start_date);
 					//console.log("here", this.trip_info.delay, this.trip_info.seq_headsign)
 					//console.log(this.stops)
 					stopInfoLayer.clear()
@@ -138,11 +123,9 @@ export default class SelectedVehicle {
 		vehiclePopup.setLngLat([this.lon, this.lat])
 	}
 
-	parseList(list, seconds){
+	parseList(list, start_date){
 		let delay = null;
 		let headsign = null;
-		//const seconds = Math.floor(Date.now() / 1000);
-		//console.log(list)
 		// loop list to extract data
 		for(let i = 0; i < list.length-1; i++){
 			const row = list[i];
@@ -161,7 +144,7 @@ export default class SelectedVehicle {
 					if(!rtTime) rtTime = row.new_departure_time;
 
 
-					delay = (seconds + time - rtTime)
+					delay = (util.getYMDToEpoch(start_date, row.timezone) + time - rtTime)
 					break;	// end of done
 				}
 			}
