@@ -17,6 +17,11 @@
     <div class="content-body">
         <div id="actions">
             <label for="myfile">Select a file:</label><input type="file" id="myfile" accept=".csv">
+            <select id="file-type">
+                <option value="lrv">LRV</option>
+                <option value="rail">Rail</option>
+                <option value="bus">Bus</option>
+            </select>
             <button onclick="addData()">Add vehicles</button>
         </div>
         <div class="content-element overflow">
@@ -129,6 +134,7 @@ function parseVehicleData(data) {
         let data_row_result = []
         // add agency_id
         data_row_result.push(id);
+        let data_type = document.getElementById("file-type").value;
         for(const col of columns) {
             let cell_index = index_list[col]; 
             let cell = line[cell_index];
@@ -139,7 +145,7 @@ function parseVehicleData(data) {
 
             // parse nulls
             if (col == 'year_retired') cell = (cell == 0) ? null : cell;
-            else if (col == 'service_type') cell = "bus";
+            else if (col == 'service_type') cell = data_type;
             // add result
             data_row_result.push(cell);
         }

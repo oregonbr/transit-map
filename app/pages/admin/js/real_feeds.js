@@ -19,7 +19,10 @@ function populate(feeds){
         main.id = `real-${feed.id}`
         main.classList.add("highlight");
 
-        let id = table.createCell(feed.id);
+        let id_ele = document.createElement("a");
+        id_ele.textContent = feed.id;
+        id_ele.href = `/admin/real_vehicles?id=${feed.id}`;
+        let id = table.createCellContent(id_ele);
 
         let vehicles_input = createTextInput(feed.vehicles, `vehicles-${feed.id}`,feed.vehicles, (e) => updateFeed(e, feed.vehicles, columns, "/real"));
         vehicles_input.addEventListener("blur", function() {
