@@ -39,7 +39,7 @@ router.post('/agency/vehicles', async (req, res) => {
 
     let query = `INSERT INTO vehicle (agency_id, label, manufacturer, model, length, year, series, color_scheme,fuel, service_type, year_retired, service_status, notes) 
     VALUES ${db.pgPlaceholder(data.length, data[0].length)}
-    ON CONFLICT (agency_id, vehicle_name) DO UPDATE SET
+    ON CONFLICT (agency_id, label) DO UPDATE SET
         year_retired = EXCLUDED.year_retired,
         service_status = EXCLUDED.service_status,
         notes = EXCLUDED.notes
@@ -133,6 +133,26 @@ router.post('/real/add', async (req, res) => {
          res.status(500).json({status: "error", message: e});
     }
     
+})
+
+router.post('/real/vehicle/site_vehicle', async (req, res) => {
+    let {data} = req.body;
+
+    let query = `UPDATE vehicle_position AS vp
+        SET 
+            site_vehicle_id = v.site_vehicle_id::bigint
+        FROM (
+            VALUES ${db.pgPlaceholder(data.length, data[0].length)}
+        ) AS v (real_vehicle_id, site_vehicle_id)
+        WHERE vp.id = v.real_vehicle_id::bigint
+    `
+    try {       
+        await db.pgPool().query(query, data.flat());
+        res.status(200).json({status: "ok", message: "Data was changed"});
+    } catch (e) {
+        console.error(e);
+         res.status(500).json({status: "error", message: e});
+    }
 })
 
 router.post('/static', async (req, res) => {

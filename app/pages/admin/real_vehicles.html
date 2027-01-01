@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<head>
+    <title>Real Time Vehicles</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta type="description" content="Web Page">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/reset.css">
+    <link rel="stylesheet" href="/admin/css/admin-header.css">
+    <link rel="stylesheet" href="/admin/css/common.css">
+</head>
+<body>
+    <div id="header-location">
+    </div>
+    <div class="content-body">
+        <div id="actions">
+        </div>
+        <div class="content-element overflow">
+            <table id="vehicles" class="content-table">
+                <thead>
+                    <tr>
+                        <th>Int Id</th>
+                        <th>Vehicle Id</th>
+                        <th>Trip Id</th>
+                        <th>Route Id</th>
+                        <th>last updated</th>
+                        <th>Site Vehicle</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                </tbody>
+            </table>
+        </div>
+        <div class="popup none" id="vehicle-id-assign-popup">
+            <div class="content-element">
+                <div class="flex-row">
+                    <label for="agency-select">Select an agency</label>
+                    <div id="agency-select-containter"></div>
+                </div>
+                <div class="flex-row">
+                    <label for="vehicle-fill-count">Fill Next Count</label>
+                    <input type="number" style="width: 40px;" id="vehicle-fill-count" value="1">
+                    <a id="popup-vehicle-id">From Vehicle</a>
+                </div>
+                <div class="flex-row">
+                    <label for="search-vehicle">Search list</label>
+                    <input type="text" id="search-vehicle" onchange="filterTable()">
+                    <div onclick="closePopup()">close</div>
+                </div>
+            </div>
+            <div class="content-element" style="max-height: 620px; overflow:auto;">
+                <table id="site-vehicles" class="content-table">
+                    <thead>
+                        <tr>
+                            <th>Internal Agency</th>
+                            <th>Vehicle Id</th>
+                            <th>Vehicle Label</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="/admin/js/common.js"></script>
+    <script>
+// forgive bad variable names
+const urlParams = new URLSearchParams(window.location.search);
+const id = Number(urlParams.get('id'));
+const table = new TableController('vehicles');
+const sv_table = new TableController('site-vehicles');
+
+//const columns = ['label', 'manufacturer', "model", "length", "year", "series", "color_scheme","fuel", 'service_type', "year_retired", 'service_status', 'notes']
+//const column_types = ['String', 'String', "String", "Number", "Number", "String", "String", "String", "String", "Number", "String", "String"]
+
+let vehicles = [];
+let agencies;
+let focus_id;
+
+async function ini() {
+    await setAdminHeader();
+    vehicles = await fetchGetBackend(`/real/${id}/vehicles`);
+    
+    populate();
+}
+
+function populate(){
+    let body = table.getTableBody();
+
+    for (const row of vehicles) {
+        let real_vehicle_id = row.id;
+        let main = document.createElement("tr");
+        main.id = `vehicle-${real_vehicle_id}`;
+        main.classList.add("highlight")
+
+        // create actions 
+        let action_cont = document.createElement("div");
+        let edit_button = document.createElement("button");
+        edit_button.textContent = "e"
+        edit_button.id = `edit_button-${real_vehicle_id}`
+        edit_button.onclick = (e) => openVehiclePopup(e);
+        action_cont.append(edit_button);
+
+        main.append(
+            table.createCell(real_vehicle_id), 
+            table.createCell(row.vehicle_id),
+            table.createCell(row.trip_id),
+            table.createCell(row.route_id),
+            table.createCell(row.last_updated),
+            table.createCell(
+                `${row.agency_name} ${row.vehicle_label} (Int ${row.internal_vehicle_id})`, 
+                `${row.agency_id}-${row.internal_vehicle_id}`
+            ),
+            table.createCellContent(action_cont)
+        );
+
+        
+        body.append(main);
+    }
+}
+
+async function addData(e) {
+    let file_input = document.getElementById("myfile");
+
+    const files = file_input.files;
+    let all_data = [];
+
+    for (const file of files) {
+        const reader = new FileReader();
+
+        reader.onload = async function(e) {
+            const csvText = e.target.result;
+
+            let vehicle_data = parseCSV(csvText);
+            let data = parseVehicleData(vehicle_data);
+
+            const CHUNK_SIZE = 100
+            for (let i = 0; i < data.length; i += CHUNK_SIZE) {
+                const chunk = data.slice(i, i + CHUNK_SIZE);
+
+                let response = await fetchPostBackend(`/ud/agency/vehicles`, {data: chunk})
+                if (response.status === "error") {
+                    return;
+                }
+            }
+        };
+        reader.readAsText(file);
+    }
+}
+
+function parseVehicleData(data) {
+
+    let final_data = [];
+    // get headers and index
+    // define columns
+    let index_list = {}
+
+    let fLine = data[0];
+
+    // get the indecies
+    for(let col of columns) {
+        // initialize map
+        index_list[col] = fLine.indexOf(col);
+    }
+    console.log(index_list);
+
+    for (let i = 1; i < data.length; i++) {
+        // get csv line
+        let line = data[i];
+
+        // iterate though each column and get data for that row
+        let data_row_result = []
+        // add agency_id
+        data_row_result.push(id);
+        for(const col of columns) {
+            let cell_index = index_list[col]; 
+            let cell = line[cell_index];
+
+            // parse the type
+            if(column_types[cell_index] === "Number") cell = Number(cell);
+            else if(column_types[cell_index] === "String") cell = (cell == '') ? null : cell
+
+            // parse nulls
+            if (col == 'year_retired') cell = (cell == 0) ? null : cell;
+            else if (col == 'service_type') cell = "bus";
+            // add result
+            data_row_result.push(cell);
+        }
+        final_data.push(data_row_result);
+
+    }
+    return final_data;
+}
+
+async function openVehiclePopup(e) {
+    let real_vehicle_id = e.target.id.split("-")[1];
+    focus_id = real_vehicle_id;
+    document.getElementById("vehicle-id-assign-popup").classList.remove('none')
+    if(!agencies) {
+        agencies = await fetchGetBackend('/agencies/code');
+        // populate popup
+        let select_agencies = [['', '']]
+        for(const agency of agencies) {
+            select_agencies.push([agency.id, `${agency.title} (${agency.code})`])
+        }
+        document.getElementById('agency-select-containter').append(createDisplayTypeDropdown(select_agencies, `agency-select`, popupPopulate));
+    }
+
+    // add the for what vehicle
+    document.getElementById("popup-vehicle-id").innerText = `For vehicle ${real_vehicle_id}`
+}
+
+async function popupPopulate(e) {
+    let main = e.target;
+    console.log(main);
+
+    let agency_id = main.value;
+    let site_vehicles = await fetchGetBackend(`/agency/${agency_id}/vehicles`)
+    let body = sv_table.getTableBody();
+    for(const vehicle of site_vehicles) {
+        let main = document.createElement("tr");
+        main.id = `site_vehicle-${vehicle.id}-${vehicle.label}-${vehicle.series}`;
+        main.classList.add("highlight")
+        main.onclick = setEdits
+        main.append(
+            table.createCell(vehicle.id), 
+            table.createCell(vehicle.agency_title),
+            table.createCell(vehicle.label),
+        );
+        body.append(main);
+    }
+}
+
+async function filterTable() {
+    let search_text = document.getElementById("search-vehicle").value;
+    
+    // search through each and add a filter
+    for (const row of sv_table.getTableBody().children){
+        let vehicle_label = row.id.split('-')[2];
+        let vehicle_id = row.id.split('-')[1];
+        let vehicle_series = row.id.split('-')[3];
+        row.classList.remove('none');
+
+        if(search_text != '') {
+            row.classList.add('none');
+            if (vehicle_label.startsWith(search_text) || vehicle_id.startsWith(search_text) || vehicle_series.startsWith(search_text)) {row.classList.remove('none')}
+        }
+    }
+}
+
+async function setEdits(e) {
+    let count = document.getElementById("vehicle-fill-count").value
+    // clear highlight
+    for (const row of sv_table.getTableBody().children) {
+        row.classList.remove("perm-highlight");
+    }
+
+    // iterate though each visable table row
+    // also highlight
+    let current_element = e.target.parentElement;
+    let i = 0;
+    let accepted_ids = []
+    while (i < count && current_element != null) {
+        if(!current_element.classList.contains('none')){
+            let site_vehicle_id = current_element.id.split('-')[1];
+            current_element.classList.add("perm-highlight");
+            accepted_ids.push(site_vehicle_id);
+            i++;
+        }
+        current_element = current_element.nextSibling
+    }
+    console.log(accepted_ids)
+    // find the id on the main table and highlight changes
+    let accepted_id2 = [];
+    current_element = document.getElementById(`vehicle-${focus_id}`);
+    for(let i = 0; i < accepted_ids.length; i++) {
+        let id = current_element.id.split("-")[1];
+        accepted_id2.push(id);
+        current_element.classList.add("perm-highlight");
+        current_element = current_element.nextSibling;
+    }
+    console.log(accepted_id2);
+
+    // rearrange
+    let data = []
+    for(let i = 0; i < accepted_id2.length; i++) {
+        let line = Number(accepted_id2[i]);
+        let line2 = Number(accepted_ids[i]);
+        data.push([line, line2]);
+    }
+    console.log(data);
+    let response = await fetchPostBackend("/ud/real/vehicle/site_vehicle", {data});
+
+    if (response.status === "error") {
+        alert("Nothing was updated!")
+        main.value = original_value;
+    }
+}
+
+function closePopup() {
+    document.getElementById("vehicle-id-assign-popup").classList.add("none")
+}
+
+ini();
+
+    </script>
+</body>

@@ -20,6 +20,7 @@ h2 {
 .none{display:none;}
 .error{color:red;}
 .highlight:hover{background-color: #c8c9ca;}
+.perm-highlight{background-color: rgb(180, 176, 169);}
 .overflow{overflow: auto;}
 
 .container{
@@ -39,6 +40,7 @@ h2 {
 }
 
 .content-element {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap:5px;
@@ -102,6 +104,21 @@ h2 {
         width: 20px;
         height: 20px;
     }
+}
+
+.popup {
+    position: fixed;
+    /* max-width: min(80%, 800); */
+    max-height: 700px;
+    background-color: white;
+    padding: 10px;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    top:50%;
+    left:50%;
+    translate: -50% -50%;
+    overflow: hidden;
 }
 
 .lato-thin {

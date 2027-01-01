@@ -77,7 +77,11 @@ router.get("/agency/:id", async (req, res) => {
 
 router.get("/agency/:id/vehicles", async (req, res) => {
     let id = Number(req.params.id);
-    let query = `SELECT * FROM vehicle WHERE agency_id = $1 ORDER BY label ASC`
+    let query = `
+        SELECT vehicle.*, COALESCE(agency.title_short, agency.title) AS agency_title, agency.id AS agency_id FROM vehicle 
+        JOIN agency ON agency.id = vehicle.agency_id
+        WHERE agency_id = $1 ORDER BY label ASC
+        `
 
     try {
         let d = await db.pgPool().query(query, [id]);
@@ -186,6 +190,22 @@ router.post("/real/preview/", async (req, res) => {
     let data = await com.getFetchData(feed);
     res.status(200).json({status:"ok", data});
 })
+
+router.get('/real/:id/vehicles', async (req, res) => {
+    const {id} = req.params;
+
+    // sort is from https://stackoverflow.com/questions/4080787/how-do-i-sort-a-varchar-column-in-postgresql-that-contains-words-and-numbers
+    let query = `SELECT vp.*, agency.title AS agency_name, vehicle.label AS vehicle_label, vehicle.id AS internal_vehicle_id FROM vehicle_position vp LEFT JOIN vehicle ON vehicle.id = vp.site_vehicle_id LEFT JOIN agency ON agency.id = vehicle.agency_id WHERE real_feed_id = $1 ORDER BY CASE WHEN vp.vehicle_id < 'A' THEN lpad(vp.vehicle_id, 64, '0') ELSE vp.vehicle_id END`
+
+    try {
+        let d = (await db.pgPool().query(query, [Number(id)])).rows;
+        res.status(200).json(d);
+    } catch (e) {
+        console.log(e)
+        res.status(500).json({status:"error", message: e})
+    }
+})
+
 
 router.get("/timezones", async (req, res)=>{
     let query = `SELECT id, name FROM timezone`
