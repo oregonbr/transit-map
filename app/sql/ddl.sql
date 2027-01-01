@@ -35,9 +35,9 @@ ALTER TABLE agency ADD CONSTRAINT fk_agency_timezone
 FOREIGN KEY (timezone_id) REFERENCES timezone(id);
 CREATE UNIQUE INDEX timezone_name_idx ON timezone(name);
 
-CREATE TYPE vehicle_service_type AS ENUM ('bus', 'lrv', 'train', 'streetcar', 'ferry');
+CREATE TYPE vehicle_service_type AS ENUM ('bus', 'lrv', 'rail', 'streetcar', 'ferry');
 CREATE TYPE vehicle_fuel AS ENUM ('diesel', 'diesel-electric', 'electric', 'coal', 'cng', 'trolley');
-CREATE TYPE vehicle_service_status AS ENUM ('in-service', 'contingency', 'retired', 'new', 'on-order', 'storage');
+CREATE TYPE vehicle_service_status AS ENUM ('in-service', 'contingency', 'retired', 'new', 'on-order', 'storage', 'referb', 'out-of-service');
 
 CREATE TABLE vehicle (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
