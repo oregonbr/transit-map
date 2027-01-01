@@ -80,7 +80,8 @@ router.get("/agency/:id/vehicles", async (req, res) => {
     let query = `
         SELECT vehicle.*, COALESCE(agency.title_short, agency.title) AS agency_title, agency.id AS agency_id FROM vehicle 
         JOIN agency ON agency.id = vehicle.agency_id
-        WHERE agency_id = $1 ORDER BY label ASC
+        WHERE agency_id = $1 
+        ORDER BY CASE WHEN vehicle.label < 'A' THEN lpad(vehicle.label, 32, '0') ELSE vehicle.label END
         `
 
     try {

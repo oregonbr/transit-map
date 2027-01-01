@@ -41,6 +41,8 @@ router.post('/agency/vehicles', async (req, res) => {
     VALUES ${db.pgPlaceholder(data.length, data[0].length)}
     ON CONFLICT (agency_id, label) DO UPDATE SET
         year_retired = EXCLUDED.year_retired,
+        series = EXCLUDED.series,
+        color_scheme = EXCLUDED.color_scheme,
         service_status = EXCLUDED.service_status,
         notes = EXCLUDED.notes
         
