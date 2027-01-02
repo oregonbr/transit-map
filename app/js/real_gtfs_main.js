@@ -364,16 +364,51 @@ async function upsertVehicles() {
         })
     }
     return [final_time, date]
-
-    
 }
+
+async function upsertFeedVehicles(real_feed_id) {
+    const seconds = new Date(); // get epoch time as timestamp for vehicles
+    //console.time("vehicleParse-"+seconds);
+    let startTime = performance.now();
+    const date = new Date();
+    let final_time = 0;
+
+    try{
+        let sqlquery = `
+        SELECT 
+            rf.id::integer,
+            rf.format AS type, 
+			rf.vehicles AS link, 
+            rf.vehicle_id_setup AS vehicle_id,
+			rfa.token, 
+			rfa.auth_link, 
+			rfa.valid_auth_link,
+			rfa.expires::bigint
+        FROM real_feed rf
+        LEFT JOIN real_feed_auth rfa 
+            ON rfa.real_feed_id = rf.id
+        WHERE id = $1
+       `
+          
+        let feed = (await db.pgPool().query(sqlquery, [real_feed_id])).rows[0];
+        if(feed) await upsertVehicle(feed);
+        //console.timeEnd("vehicleParse-"+seconds);
+
+        final_time = performance.now() - startTime;
+    }
+    catch(e){
+        console.error(e, new Date())
+    }
+    return [final_time, date]
+}
+
 async function upsertVehicle(feed){
     let feed_id = feed.id
 
     let data = await com.getFetchData(feed);
     if(!data ){return;}
 
-    let [parsed] = dp.vehicleParse(feed, data);
+    let parsed = dp.vehicleParse(feed, data);
 
     if(!parsed){return}
     if(!parsed.length) return;
@@ -391,7 +426,6 @@ async function postVehicles(parsed, feed_id){
      // add to db 
     const CHUNK_SIZE = 400;
     const WIDTH_MULT =10; // number of width
-
     for (let i = 0; i < parsed.length; i += (CHUNK_SIZE * WIDTH_MULT)){
         const chunk = parsed.slice((i), i + (CHUNK_SIZE * WIDTH_MULT));
         if(!chunk.length) continue;
@@ -493,6 +527,7 @@ module.exports= {
     upsertTrips,
     upsertAlerts,
     upsertVehicles,
+    upsertFeedVehicles,
     getRTParseTimes,
     upsertAmtrak
 }

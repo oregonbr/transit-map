@@ -386,6 +386,7 @@ async function getFetchData(feed){
         switch(feed.type){
             case "default": return await getProto(feed.link);
             case "trimet": 
+			case "hm":
 			case "umo": return await getExtJSON(feed.link); 
             case "swiftly": return await getSwiftProto(feed.link);
 			case "njt-bus": return await getNJTBus(feed);

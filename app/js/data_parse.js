@@ -14,7 +14,8 @@ function vehicleParse(feed,data){
             case "njt-bus":
             case "swiftly": return vehicleDefaultParse(feed,data);
             case "trimet" : return vehicleTriMetParse(feed, data.resultSet);
-            case "umo" : return vehicleUmoParse(feed, data)
+            case "umo" : return vehicleUmoParse(feed, data);
+            case "hm" : return vehicleHoParse(feed, data);
         }
     } catch(e){
         console.error(e)
@@ -26,7 +27,7 @@ function vehicleDefaultParse(feed,data){
     let vehicle_id=  feed.vehicle_id;
 
     let {header, entity} = data;
-    if(!entity.length){return [null, null]}
+    if(!entity.length){return null}
 
     let cur_time = header.timestamp.low;
     let passed = cur_time-60;
@@ -79,7 +80,7 @@ function vehicleDefaultParse(feed,data){
         }
         out.push(feed_id,vId,tId,r,bearing,s,timestamp,lon,lat,tStart);
     }
-    return [out];
+    return out;
 }
 function vehicleTriMetParse(feed, data){
     let feed_id = feed.id
@@ -124,11 +125,11 @@ function vehicleTriMetParse(feed, data){
 
         const lon= v.longitude;
         const lat= v.latitude;
-        const bearing = v.bearing ?? null; //nullish coalescing operator
+        const bearing = v.bearing ?? -1; //nullish coalescing operator
 
         out.push(feed_id,vId,tId,r,bearing,null,timestamp,lon,lat, tStart);
     }
-    return [out];
+    return out;
 }
 function vehicleUmoParse(feed, data){
     let feed_id = feed.id;
@@ -145,8 +146,35 @@ function vehicleUmoParse(feed, data){
             out.push(feed_id, v.id, "", r, v.heading, speed, (seconds - v.secsSinceReport), v.lon, v.lat, null)
         }
     }
-    catch(e){return [null]}
-    return [out]
+    catch(e){return null}
+    return out
+}
+function vehicleHoParse(feed, data){    
+    let feed_id = feed.id;
+	
+    const {value} = data;
+    let out = []
+	try{
+		for(const row of value){
+            let trip_id_parse = row.TripId.split("_")
+
+			let v_id = row.VehicleId;
+			let r_id = row.RouteName;
+            let t_id = trip_id_parse[2];
+            let lon = row.Longitude;
+            let lat = row.Latitude;
+            let time = Date.parse(row.VehicleReportTime) / 1000;
+
+            let start_parse = row.TripStartTimeLocal.split('-');
+            let start_date = Number(`${start_parse[0]}${start_parse[1]}${start_parse[2].slice(0, 2)}`)
+
+            out.push(feed_id, v_id, t_id, r_id, -1, null, time, lon, lat, start_date)
+		}
+	}
+	catch(e){
+		console.error("Issue with: Houson metro")
+	}
+	return out
 }
 
 function tripsParse(feed, data, seconds){
@@ -279,7 +307,6 @@ function tripsWorkerParse(feed, data, timestamp){
         // loop stop times
         let stop_times = t.stopTimeUpdate;
         for(const s of stop_times){
-            //if(i < 10) {console.log(s, s.stopSequence); i++;}
             let seq = s.stopSequence ?? -1
             let stop_id = s.stopId ?? ''
             let epochNewArrival = (s.arrival) ? (s.arrival.time)? s.arrival.time.low :null  : null;
