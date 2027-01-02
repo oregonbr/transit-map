@@ -1,6 +1,8 @@
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.mjs';
-import { agency_database, scheduleUI, uiOverlay } from '../globals.js';
+import { agency_database, scheduleUI, scheduleOverlay, settingsData } from '../globals.js';
 import * as util from "../util.js"
+import UIMapOverlay from './UI/UIMapOverlay.js';
+
 // TODO: document 
 export default class VehiclePopup {
 	constructor(map) {
@@ -11,14 +13,7 @@ export default class VehiclePopup {
 			offset: [0, -10]
 		});
         this.map = map // the map this is for
-	}
-
-	/**
-	 * Set html dom to popup
-	 * @param {DOM} DOM Document object
-	 */
-	setContent(DOM){
-		this.popup.setDOMContent(DOM)
+		this.uiPopupOverlay = new UIMapOverlay("map-vehicle-overlay");
 	}
 
 	/**
@@ -40,68 +35,26 @@ export default class VehiclePopup {
      */
 	closePopUp(){
 		this.popup.remove();
+		this.uiPopupOverlay.close();
 	}
 
-	setNIS(clicked){
-
-		// create main holder
-		let main = document.createElement("div")
-		main.classList.add("vehiclePopUp")
-		main.id = "mainClickedPopUp";
-
-		// create not in service
-		let head = document.createElement('div')
-		head.innerText = "Not In Service";
-		head.classList.add("nis", "lato-bold")
-
-		let title = this.createAgencyTitle(clicked.agency_title)
-		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let updated = this.createLastUpdated(clicked.last_updated)
-		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
-
-		main.append(head, title, v_id,model,updated)
-
-		this.popup.setDOMContent(main)
+	isPopup() {return settingsData.vehicle_popup_display}
+	
+	setContent(clicked){
+		// find where this goes
+		if(this.isPopup()) {
+			this.popup.setDOMContent(this.createMainContent(clicked));
+			this.uiPopupOverlay.close();
+		} else {
+			this.uiPopupOverlay.setHTML(this.createMainContent(clicked));
+			this.uiPopupOverlay.displayPopout();
+			// create a smaller element
+			this.popup.setDOMContent(this.createMin(clicked))
+		}
 	}
 
-	/**
-	 * 
-	 * @param {SelectedVehicle} clicked 
-	 */
-	setIS(clicked){
-		let main = document.createElement("div")
-		main.classList.add("vehiclePopUp");
-		main.id = "mainClickedPopUp"
+	
 
-		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(clicked.agency_title)
-		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
-		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
-		let updated = this.createLastUpdated(clicked.last_updated)
-		let delay = this.createDelay(clicked.trip)
-		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
-		main.append(headsign, title, v_id,model,block, alerts,delay, updated)
-		this.popup.setDOMContent(main)
-	}
-
-	setMin(clicked){
-		let main = document.createElement("div")
-		main.classList.add("vehiclePopUp");
-		main.id = "mainClickedPopUp"
-
-		let headsign = this.createHead(clicked)
-		let title = this.createAgencyTitle(clicked.agency_title)
-		let v_id = this.createVehicleId(clicked.vehicle_id)
-		let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
-		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
-
-		let updated = this.createLastUpdated(clicked.last_updated)
-
-		main.append(headsign, title, v_id,model,alerts, updated)
-		
-		this.popup.setDOMContent(main)
-	}
 
 	createIS_loading(clicked){
 		let main = document.createElement("div")
@@ -116,47 +69,91 @@ export default class VehiclePopup {
 
 		let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
 		main.append(headsign, title, v_id,model,block, updated)
-		this.popup.setDOMContent(main)
+		this.setContent(main)
+	}
+
+	createMin(clicked) {
+		let main = document.createElement("div")
+		main.classList.add("vehiclePopUp");
+		main.id = "mainClickedPopUp"
+
+		let headsign = this.createHead(clicked, !(clicked.onTrip || clicked.hasRoute))
+
+		main.append(headsign);
+		return main;
+	}
+
+	createMainContent(clicked) {
+		let main = document.createElement("div")
+		main.classList.add("vehiclePopUp", "lato-regular")
+		main.id = "mainClickedPopUp";
+
+		if(clicked.onTrip || clicked.hasRoute) {
+			let headsign = this.createHead(clicked)
+			let title = this.createAgencyTitle(clicked.agency_title)
+			let alerts = (clicked.route.has_alert)?this.createHasAlert(agency_database.getAgencyIdFromRealId(clicked.real_feed_id),clicked.route):''
+			let v_id = this.createVehicleId(clicked.vehicle_id)
+			let block = this.createBlockId(clicked.static_feed_id, clicked.trip, clicked.start_date, clicked.real_feed_id)
+			let updated = this.createLastUpdated(clicked.last_updated)
+			let delay = this.createDelay(clicked.trip)
+			let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
+			main.append(headsign, title, v_id,model,block, alerts,delay, updated)
+		} else {
+			// create not in service
+			let head = this.createHead(clicked, true);
+
+			let title = this.createAgencyTitle(clicked.agency_title)
+			let v_id = this.createVehicleId(clicked.vehicle_id)
+			let updated = this.createLastUpdated(clicked.last_updated)
+			let model = (clicked.vehicle_detail)?this.createVehicleInfo(clicked.vehicle_detail):'';
+			main.append(head, title, v_id,model,updated)
+		}
+		return main;
 	}
 
 	// Elements for popup
-	createHead(v){
-		let trip = v.trip
-		let short_name = v.route.short_name
-		let long_name = v.route.long_name
-		let back_color = v.route.color
-		let fore_color = v.route.color_text
-		// create container
-		let head = document.createElement("div");
-		head.classList.add('tripHead');
+	createHead(v, nis = false){
+		let main = document.createElement("div");
+		if(!nis) {
+			let trip = v.trip
+			let short_name = v.route.short_name
+			let long_name = v.route.long_name
+			let back_color = v.route.color
+			let fore_color = v.route.color_text
+			// create container
+			main.classList.add('tripHead');
 
-		// add number
-		let number = document.createElement("div");
-		number.innerText = util.filterText(short_name);
-		if(back_color== null){
-			number.classList.add("basicNumber");
-		}
-		else{
-			number.classList.add("routeNumber")
-			number.style.backgroundColor = "#"+back_color;
-			number.style.color = "#"+fore_color;
-		}
+			// add number
+			let number = document.createElement("div");
+			number.innerText = util.filterText(short_name);
+			if(back_color== null){
+				number.classList.add("basicNumber");
+			}
+			else{
+				number.classList.add("routeNumber")
+				number.style.backgroundColor = "#"+back_color;
+				number.style.color = "#"+fore_color;
+			}
 
-		// add line name
-		let title = document.createElement("div")
-		let text = long_name
-		if(v.trip){
-			if(trip.seq_headsign){text = trip.seq_headsign}
-			else if(trip.headsign) text = trip.headsign;
-		}
-		//console.log(trip_info.seq_headsign, trip_info.headsign, trip_info)
-		text = util.filterText(text)
-		
-		title.innerHTML = text.replace(short_name + " - ", '').replace(short_name + ' ', '');
-		title.classList.add('tripTitle',"lato-bold")
+			// add line name
+			let title = document.createElement("div")
+			let text = long_name
+			if(v.trip){
+				if(trip.seq_headsign){text = trip.seq_headsign}
+				else if(trip.headsign) text = trip.headsign;
+			}
+			//console.log(trip_info.seq_headsign, trip_info.headsign, trip_info)
+			text = util.filterText(text)
+			
+			title.innerHTML = text.replace(short_name + " - ", '').replace(short_name + ' ', '');
+			title.classList.add('title',"lato-black")
 
-		head.append(number, title)
-		return head;
+			main.append(number, title)
+		} else {
+			main.innerText = "Not In Service";
+			main.classList.add("nis")
+		}
+		return main;
 	}
 
 	createAgencyTitle(title)
@@ -187,11 +184,12 @@ export default class VehiclePopup {
 
 			t.addEventListener('click', async () => {
 				//let params = {agency: agency, blockId: id, startDate:startDate, stops:stops, routes:routes}
-				uiOverlay.setContent(scheduleUI,"schedule", true)
+				scheduleOverlay.setContent(scheduleUI,"schedule", true)
 				scheduleUI.getBlockContent(agency_id, trip.block_id, start_date, real);
 			});
 			return s;
 		}	
+		return ''
 	}
 	createDelay(trip){
 		if(trip.delay != null){

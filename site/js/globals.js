@@ -62,7 +62,8 @@ export let settingsData = {
 	"hide_stale":false,
     "stale_time_sec": 10,
 	"display_onlyonroute":false,
-	"display_bearing": true
+	"display_bearing": true,
+	"vehicle_popup_display" : false
 }
 
 export const G = {
@@ -72,7 +73,8 @@ export const G = {
 
 
 
-export const uiOverlay = new UIMapOverlay();
+export const uiOverlay = new UIMapOverlay("map-common-overlay", true);
+export const scheduleOverlay = new UIMapOverlay("map-schedule-overlay", true);
 export const settingsUI = new SettingContent("settings_content", "Settings");
 export const scheduleUI = new ScheduleContent("schedule_content");
 export const locationUI = new LocationContent("location_content", "Teleport");

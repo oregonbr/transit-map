@@ -39,11 +39,12 @@ export default class SettingContent extends UIContent {
             getVehicles();
             
         })
-        let onroute = this.createCheckmark("Dispaly On Route", settingsData, "display_onlyonroute", placeVehicleMarkers)
-        let bearing = this.createCheckmark("Dispaly Rotation", settingsData, "display_bearing", placeVehicleMarkers)
+        let onroute = this.createCheckmark("Display On Route", settingsData, "display_onlyonroute", placeVehicleMarkers)
+        let bearing = this.createCheckmark("Display Rotation", settingsData, "display_bearing", placeVehicleMarkers)
+        let vehicle_info = this.createCheckmark("Vehicle Side Popup", settingsData, "vehicle_popup_display", placeVehicleMarkers)
 
         
-        main.append(topDrop, bottomDrop, stale, stale_time, onroute, bearing)
+        main.append(topDrop, bottomDrop, stale, stale_time, onroute, bearing, vehicle_info)
         return main;
     }
 }

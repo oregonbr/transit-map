@@ -23,7 +23,7 @@ export default class SelectedVehicle {
 	async initialize() {
 		if(this.onTrip) {
 			// for loading 
-			vehiclePopup.createIS_loading(this)
+			vehiclePopup.setContent(this)
 			vehiclePopup.setLngLat([this.lon, this.lat])
 			vehiclePopup.openPopup();
 
@@ -55,14 +55,8 @@ export default class SelectedVehicle {
 			//stopAlertsController.forceUpdateLayer()
 
 			// set popup full
-			vehiclePopup.setIS(this)
-
-		} else if (this.hasRoute) {
-			vehiclePopup.setMin(this)
-		} else {
-			vehiclePopup.setNIS(this)
-		}
-		
+		} 
+		vehiclePopup.setContent(this)
 		vehiclePopup.setLngLat([this.lon, this.lat])
 		vehiclePopup.openPopup();
 	}
@@ -111,16 +105,13 @@ export default class SelectedVehicle {
 					stopInfoController.forceUpdateLayer()
 					//stopAlertsController.forceUpdateLayer()
 
-					vehiclePopup.setIS(this)
+					vehiclePopup.setContent(this)
 				}
 			}
-		} else if (this.hasRoute) {
-			vehiclePopup.setMin(this)
-		}
-		else{
-			vehiclePopup.setNIS(this)
-		}
-		vehiclePopup.setLngLat([this.lon, this.lat])
+		} 
+		vehiclePopup.setContent(this);
+		vehiclePopup.setLngLat([this.lon, this.lat]);
+		vehiclePopup.openPopup();
 	}
 
 	parseList(list, start_date){

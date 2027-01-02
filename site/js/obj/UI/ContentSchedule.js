@@ -115,6 +115,7 @@ export default class ScheduleContent extends UIContent {
 
             let stopName = document.createElement("td");
             stopName.textContent = stop.stop_name;
+            stopName.style.maxWidth = "200px";
             // cb for teleporting to stop
             stopName.onclick = (e) => {
                 map.jumpTo({center: [stop.stop_lng, stop.stop_lat], zoom:18})

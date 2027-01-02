@@ -262,7 +262,7 @@ map.on('load', async () => {
 
         // close if not div
         if (ele.classList.contains("maplibregl-canvas")) {
-            if(G.clickedVehicle) {G.clickedVehicle.close(); G.clickedVehicle = null; console.log("closed");}
+            if(G.clickedVehicle) {G.clickedVehicle.close(); G.clickedVehicle = null;}
         }
     })
 });

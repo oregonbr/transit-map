@@ -22,13 +22,17 @@
 		</style>
 	</head>
 	<body>
-		<div id="map_content">
+		<div id="map-content">
             <div id="map"></div>
-			<div id="mapContainer" class="lato-regular">
-				<div id="mainOverlay" class="mapUIPopout hide">
-					<div class="mapUIcloseButton">X</div>
-					<div id="mainOverlayContainer" class="mapUIPopoutContainer"></div>
+			<div id="map-ui-overlay" class="lato-regular">
+				<div class="overlay-left overlay-element">
+					<div id="map-vehicle-overlay" class="mapUIPopout vehicle element hide"></div>
+					<div id="map-schedule-overlay" class="mapUIPopout schedule element hide"></div>
 				</div>
+				<div class="overlay-common overlay-element">
+					<div id="map-common-overlay" class="mapUIPopout hide"></div>
+				</div>
+				
 			</div>
 		</div>
 		<script type="module" src="main.js"></script>
