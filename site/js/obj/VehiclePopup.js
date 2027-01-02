@@ -142,7 +142,6 @@ export default class VehiclePopup {
 				if(trip.seq_headsign){text = trip.seq_headsign}
 				else if(trip.headsign) text = trip.headsign;
 			}
-			//console.log(trip_info.seq_headsign, trip_info.headsign, trip_info)
 			text = util.filterText(text)
 			
 			title.innerHTML = text.replace(short_name + " - ", '').replace(short_name + ' ', '');
@@ -232,7 +231,6 @@ export default class VehiclePopup {
 		let main = document.createElement("div");
 		main.textContent = `${detail.year} ${detail.manufacturer} ${detail.model}`
 		main.classList.add("mapUIvehicleDetails");
-		console.log(detail);
 		return main;
 	}
 }
