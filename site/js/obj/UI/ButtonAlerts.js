@@ -17,7 +17,7 @@ export default class AlertsButton {
                 uiOverlay.close()
             } else {
                 uiOverlay.setContent(alertsUI, "medium", true)
-                //alertsUI.updateContent();
+                alertsDatabase.update();
             }
             if (uiOverlay.onDisplay()) alertsDatabase.update();
         });

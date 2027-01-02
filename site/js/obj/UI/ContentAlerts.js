@@ -32,14 +32,11 @@ export default class AlertsContent extends UIContent {
     }
 
     updateContent() {
-        //if(!this.alerts_list){this.initialize()}
-
-        //let data = alertsDatabase.getAlerts()
         let visable = visableAgencies.getIsOnDisplay()
 
         if(visable){
             //console.log("show alerts", alertsDatabase.getVisableAlerts().length)
-            if(alertsDatabase.getVisableAlerts().length){this.refresh()}
+            if(alertsDatabase.getVisableAlerts().length){this.refresh();}
             else {this.createNoAlerts();}
         }
         else{
@@ -50,12 +47,10 @@ export default class AlertsContent extends UIContent {
     }
 
     refresh(){
-        console.log("0",this.header_list)
         this.showHeader()
         let visable_agencies = alertsDatabase.getVisableAlerts();
-        console.log(visable_agencies)
-
-        let p = []
+        console.log(visable_agencies);
+        let p = []  
         for(let id of visable_agencies){
             let y = this.createAgencyIcon(id)
             // console.log(y)
@@ -66,22 +61,6 @@ export default class AlertsContent extends UIContent {
             this.header_list.innerHTML = '';
             this.header_list.append(...p)
         }
-        console.log("1",this.header_list, p)
-        //remove not here
-        // for(let r of agency_icons){
-        //     let o = r.id.split("-");
-        //     let id = o[1]
-        //     r.remove()            
-        //     // we don't have this one
-        //     // if (linearSearch(visable_agencies, id) == -1){
-        //     //     console.log("removed", id)
-        //     //     document.getElementById("alerts_agency_icon-" + id).remove()
-        //     // }
-        // }
-        
-        // add missing
-        
-
     }
 
     createNoAlerts(){
@@ -131,6 +110,7 @@ export default class AlertsContent extends UIContent {
     }
 
     async setAlert(id){
+        // if empty, no alerts or expired
         if(!alertsDatabase.hasAlerts(id)){
             await alertsDatabase.fetchAgencyAlerts(id)
         }
@@ -139,7 +119,6 @@ export default class AlertsContent extends UIContent {
 
         let agency_container = this.alerts_list
         agency_container.innerHTML = ''
-        console.log(agency_container)
 
         let alerts = value.alerts
         let routes = value.routes
@@ -176,8 +155,7 @@ export default class AlertsContent extends UIContent {
                 if(route_alert.description) t += `<p>${route_alert.description}</h4>`
                 desc.innerHTML = t;
                 agency_container.append(desc)
-            }
-            
+            }   
         }
     }
 

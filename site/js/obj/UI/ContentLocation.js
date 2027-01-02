@@ -1,6 +1,5 @@
 import UIContent from "./UIContent.js";
-import { uiOverlay } from "../../globals.js";
-import { map } from "../../globals.js";
+import { map, alertsDatabase} from "../../globals.js";
 
 export default class LocationContent extends UIContent {
     constructor(id, title = null) {
@@ -73,6 +72,7 @@ export default class LocationContent extends UIContent {
             // add listeners
             ele.addEventListener("click", ()=>{
                 map.jumpTo({center: [loc.lng, loc.lat], zoom:loc.zoom})
+                alertsDatabase.update();
 
                 const url = new URL(window.location.href);
                 url.searchParams.set("region", loc.code);
