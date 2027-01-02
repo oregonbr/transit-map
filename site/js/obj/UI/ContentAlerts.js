@@ -5,12 +5,12 @@ import { visableAgencies , alertsDatabase, agency_database} from "../../globals.
 
 export default class AlertsContent extends UIContent {
     constructor(id, title = null) {
-        super(id, title)
+        super(id, title);
         this.alerts_list_id = "mapUIAlertList"
-        this.alerts_list = null;
-        this.header_list = null;
+        this.alerts_list;
+        this.header_list;
 
-        this.selected_agency = null
+        this.selected_agency;
     }
     
     createContentBody() {
@@ -21,6 +21,7 @@ export default class AlertsContent extends UIContent {
         let header_list = document.createElement('div')
         header_list.classList.add("mapUIalertsAgencyTab", "no-scrollbar", 'hide')
         this.header_list = header_list;
+        console.log("sdafd",this.header_list)
 
         let alerts_container = document.createElement('div')
         alerts_container.classList.add("mapUIalertsList")
@@ -48,6 +49,41 @@ export default class AlertsContent extends UIContent {
         
     }
 
+    refresh(){
+        console.log("0",this.header_list)
+        this.showHeader()
+        let visable_agencies = alertsDatabase.getVisableAlerts();
+        console.log(visable_agencies)
+
+        let p = []
+        for(let id of visable_agencies){
+            let y = this.createAgencyIcon(id)
+            // console.log(y)
+            p.push(y)
+        }
+
+        if(this.header_list) {
+            this.header_list.innerHTML = '';
+            this.header_list.append(...p)
+        }
+        console.log("1",this.header_list, p)
+        //remove not here
+        // for(let r of agency_icons){
+        //     let o = r.id.split("-");
+        //     let id = o[1]
+        //     r.remove()            
+        //     // we don't have this one
+        //     // if (linearSearch(visable_agencies, id) == -1){
+        //     //     console.log("removed", id)
+        //     //     document.getElementById("alerts_agency_icon-" + id).remove()
+        //     // }
+        // }
+        
+        // add missing
+        
+
+    }
+
     createNoAlerts(){
         this.hideHeader()
 
@@ -72,35 +108,6 @@ export default class AlertsContent extends UIContent {
         let display = document.getElementById(this.id)
         display.innerHTML = ''
         display.append(main)
-    }
-
-    refresh(){
-        this.showHeader()
-        let visable_agencies = alertsDatabase.getVisableAlerts();
-        console.log(visable_agencies)
-
-        let p = []
-        for(let id of visable_agencies){
-            let y = this.createAgencyIcon(id)
-            p.push(y)
-        }
-
-        if(this.header_list) this.header_list.replaceChildren(...p)
-        //remove not here
-        // for(let r of agency_icons){
-        //     let o = r.id.split("-");
-        //     let id = o[1]
-        //     r.remove()            
-        //     // we don't have this one
-        //     // if (linearSearch(visable_agencies, id) == -1){
-        //     //     console.log("removed", id)
-        //     //     document.getElementById("alerts_agency_icon-" + id).remove()
-        //     // }
-        // }
-        
-        // add missing
-        
-
     }
 
     createAgencyIcon(agency_id){

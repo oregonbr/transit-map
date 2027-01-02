@@ -52,7 +52,7 @@ export const passengerVehicleLayer = new ZoomToggler(MAX_ZOOM_DEFINTE, 8.5, map)
 // encapsulation
 export const visableAgencies = new VisableAgencies(MAX_ZOOM_AGENCIES, map);
 export const alertsDatabase = new AlertsDatabase()
-visableAgencies.addPostUpdate(alertsDatabase)
+visableAgencies.addUpdate_cb(alertsDatabase)
 
 export let settingsData = {
 	"bus_icon_layout":{
@@ -78,7 +78,7 @@ export const scheduleOverlay = new UIMapOverlay("map-schedule-overlay", true);
 export const settingsUI = new SettingContent("settings_content", "Settings");
 export const scheduleUI = new ScheduleContent("schedule_content");
 export const locationUI = new LocationContent("location_content", "Teleport");
-export const alertsUI = new AlertsContent("alerts_content");
+export const alertsUI = new AlertsContent("alerts_content", "Agency Alerts");
 
 
 /**

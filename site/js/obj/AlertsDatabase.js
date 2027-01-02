@@ -8,101 +8,19 @@ export default class AlertsDatabase {
 		this.timestamp_latest
 	}
 
-	async update2(){
-		// update only when on screen and ui is open
-		console.log(uiOverlay.getId())
-		if(uiOverlay.getId() != "alerts_content"){return;}
-		if(!visableAgencies.getIsOnDisplay()){alerts.createZoomToSee(); return}
-		let visable = visableAgencies.getAgencies();
-
-		const timestamp = Math.floor(Date.now() / 1000);
-		const timestamp_expire = timestamp - 30
-
-		// check if they are in "data base"
-		let agency_to_update = []
-		for(const agency_id of visable){
-			// is not in, add
-			if(!this.db[agency_id]){
-
-				this.db[agency_id] = {
-					timestamp: timestamp,
-					alerts: [],
-					routes: {}
-				}
-				// append to search
-				agency_to_update.push(agency_id)
-			}
-		}
-
-		// find old and outdated
-		for(const [agency_id, agency_value] of Object.entries(this.db)){
-			if(agency_value < timestamp_expire){delete this.db[agency_id]}
-		}
-
-		// if not in data base get the data
-		if(agency_to_update.length){
-			let [new_alerts, new_routes] = await getAgenciesAlerts(agency_to_update);
-			//console.log(new_alerts, new_routes)
-			let temp_alerts_list = {}
-
-			// format alerts
-			for(const row of new_alerts){
-				if(!temp_alerts_list[row.agency_id]){
-					temp_alerts_list[row.agency_id] = {}
-				}
-
-				let agency = temp_alerts_list[row.agency_id]
-				if(!agency[row.route_id]){
-					agency[row.route_id] = []
-				}
-				temp_alerts_list[row.agency_id][row.route_id].push(row)
-			}
-
-			// format routes
-			let temp_routes = {}
-			for(const row of new_routes) {
-				if(!temp_routes[row.agency_id]){
-					temp_routes[row.agency_id] = {}
-				}
-
-				let agency = temp_routes[row.agency_id]
-
-				agency[row.route_id] = row
-
-				// delete unwanted
-				delete agency[row.route_id].agency_id
-				delete agency[row.route_id].route_id
-			}
-			
-			// add to data base
-			for(const [key, value] of Object.entries(temp_alerts_list)){
-				this.db[key].alerts = value
-			}
-			for(const [key, value] of Object.entries(temp_routes)){
-				this.db[key].routes = value
-			}
-			//console.log(routes)
-			//console.log(this.db)
-			
-		}
-		console.log("update scrrem")
-		alertsUI.updateContent()
-	}
-
 	async update(){
 		// update only when on screen and ui is open
-		//console.log(uiOverlay.getId())
+		console.log(uiOverlay.getId())
 		if(uiOverlay.getId() != "alerts_content"){console.log("skip"); return;}
 		if(!visableAgencies.getIsOnDisplay()){alertsUI.updateContent(); return;}
-
+		console.log("sdds")
 		// set times
 		const timestamp = Math.floor(Date.now() / 1000);
 		const timestamp_expire = timestamp - (2*60)
 
 		// using viable, get ageives with alerts at this moment
 		let alert_agencies = visableAgencies.getAgenciesWAlerts();
-		//console.log("with",alert_agencies, "visable", visable)
-		//console.log(alert_agencies)
+		console.log(alert_agencies)
 
 
 		for(const agency_id of alert_agencies){

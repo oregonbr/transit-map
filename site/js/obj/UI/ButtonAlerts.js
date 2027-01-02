@@ -19,7 +19,7 @@ export default class AlertsButton {
                 uiOverlay.setContent(alertsUI, "medium", true)
                 //alertsUI.updateContent();
             }
-            if (uiOverlay.isDisplay()) alertsDatabase.update();
+            if (uiOverlay.onDisplay()) alertsDatabase.update();
         });
 
         this._container.appendChild(button);

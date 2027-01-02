@@ -227,7 +227,11 @@ export default class UIContent {
      * @param {HTMLDocument} content 
      */
     setContent(content){ this.clearContent(); this.content_body.append(content);}
-    clearContent() {this.content_body.innerHTML = ""}
+    clearContent() {
+        for(const child of this.content_body.children) {
+            child.remove();
+        }
+    }
     /**
      * Set the title of the body
      * @param {String} title header of body

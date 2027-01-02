@@ -1,6 +1,9 @@
 import { getAreaAgenciesCenter } from "../util.js"
 
-// encapusalte what is seen on map
+/**
+ * This is to see all the visable transit agencies on the map
+ * and also hold details such as if they have alerts
+ */
 // TODO document
 
 export default class VisableAgencies {
@@ -29,18 +32,19 @@ export default class VisableAgencies {
 
 	async updateAgencies(){
 		let {success, data} = await getAreaAgenciesCenter(this.map)
-		if(!success){return}
+		if(!success){console.log("there was an error!");return}
 		const {agencies, has_alerts} = data
 		this.agencies = agencies; this.hasAlerts = has_alerts;
-		//console.log(this.agencies)
+		console.log(this.agencies)
 		
+		// update all that needs updating
 		for(let item of this.postUpdates){
 			//console.log("items to update", item)
 			item.update()
 		}
 	}
 
-	addPostUpdate(...itemsToUpdate){
+	addUpdate_cb(...itemsToUpdate){
 		for(const item of itemsToUpdate){
 			this.postUpdates.push(item)
 		}

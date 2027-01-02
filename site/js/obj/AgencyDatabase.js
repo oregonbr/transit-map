@@ -19,6 +19,7 @@ export default class AgencyDatabase {
 	 */
 	async initialize(){
 		let {agencies, agency_real_site_map} = await this.fetchData();
+		console.log(agencies);
 		this.agencies = agencies;
 		this.agency_real_site_map = agency_real_site_map;
 		for (const [real_id, value] of Object.entries(this.agency_real_site_map)){
